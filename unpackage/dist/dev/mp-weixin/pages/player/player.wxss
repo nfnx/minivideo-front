@@ -1,0 +1,90 @@
+
+.player-container {
+	height: 100vh;
+	display: flex;
+	flex-direction: column;
+	background-color: #000;
+	color: white;
+}
+.video-player {
+	flex: 1;
+	background-color: #000;
+}
+.video {
+	width: 100%;
+	height: 100%;
+}
+.player-controls {
+	padding: 20rpx;
+	background-color: #111;
+	border-top: 1rpx solid #333;
+}
+.episode-info {
+	margin-bottom: 15rpx;
+}
+.current-episode {
+	font-size: 32rpx;
+	font-weight: bold;
+	margin-right: 20rpx;
+}
+.episode-title {
+	font-size: 28rpx;
+	color: #ccc;
+}
+.control-buttons {
+	display: flex;
+	gap: 20rpx;
+}
+.control-btn {
+	flex: 1;
+	height: 60rpx;
+	border-radius: 30rpx;
+	font-size: 28rpx;
+	background-color: #333;
+	color: white;
+}
+.control-btn:disabled {
+	opacity: 0.5;
+}
+.episode-list {
+	padding: 20rpx;
+	background-color: #111;
+	border-top: 1rpx solid #333;
+}
+.list-title {
+	font-size: 32rpx;
+	font-weight: bold;
+	margin-bottom: 20rpx;
+	display: block;
+}
+.episode-grid {
+	display: grid;
+	grid-template-columns: repeat(5, 1fr);
+	gap: 15rpx;
+}
+.episode-item {
+	width: 100%;
+	padding: 20rpx 0;
+	background-color: #333;
+	border-radius: 10rpx;
+	text-align: center;
+}
+.episode-item.current {
+	background-color: #007AFF;
+}
+.episode-item.watched {
+	background-color: #4CAF50;
+}
+.episode-number {
+		font-size: 28rpx;
+		font-weight: bold;
+}
+.debug-info {
+		padding: 20rpx;
+		background-color: #222;
+		color: #fff;
+		font-size: 24rpx;
+		line-height: 40rpx;
+}
+
+
