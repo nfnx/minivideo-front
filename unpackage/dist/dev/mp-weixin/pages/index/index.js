@@ -155,33 +155,235 @@ exports.default = void 0;
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 var _default = {
   data: function data() {
     return {
-      title: 'Hello',
-      responseData: null,
-      responseMessage: ''
+      banners: [{
+        image: "https://via.placeholder.com/750x300?prompt=drama%20banner%201&image_size=landscape_16_9",
+        title: "都市爱情故事",
+        description: "热播短剧，不容错过"
+      }, {
+        image: "https://via.placeholder.com/750x300?prompt=drama%20banner%202&image_size=landscape_16_9",
+        title: "古装玄幻剧",
+        description: "穿越时空的爱恋"
+      }, {
+        image: "https://via.placeholder.com/750x300?prompt=drama%20banner%203&image_size=landscape_16_9",
+        title: "悬疑推理剧",
+        description: "烧脑剧情，等你来解"
+      }],
+      categories: [{
+        id: "1",
+        name: "都市",
+        icon: "🏙️"
+      }, {
+        id: "2",
+        name: "古装",
+        icon: "👑"
+      }, {
+        id: "3",
+        name: "悬疑",
+        icon: "🔍"
+      }, {
+        id: "4",
+        name: "科幻",
+        icon: "🚀"
+      }, {
+        id: "5",
+        name: "喜剧",
+        icon: "😂"
+      }],
+      recommendedDramas: [],
+      activeCategory: null
     };
   },
-  onLoad: function onLoad() {},
+  onLoad: function onLoad(options) {
+    // 如果从分类页面跳转携带了分类ID，则使用该分类
+    if (options.categoryId) {
+      this.activeCategory = options.categoryId;
+      this.loadDramasByCategory();
+    } else {
+      this.loadRecommendedDramas();
+    }
+  },
   methods: {
-    testConnection: function testConnection() {
+    loadRecommendedDramas: function loadRecommendedDramas() {
       var _this = this;
+      // 调用后端接口获取推荐短剧
       uni.request({
-        url: 'http://localhost:8081/api/test/ping',
+        url: 'http://localhost:8081/api/v1/drama/recommend',
         method: 'GET',
         success: function success(res) {
-          console.log('请求成功:', res);
-          _this.responseData = res.data;
-          _this.responseMessage = res.data.message + ' - ' + res.data.data;
+          console.log('推荐短剧请求成功:', res);
+          // 后端只返回成功标志，使用本地模拟数据
+          _this.recommendedDramas = _this.getMockRecommendedDramas();
         },
         fail: function fail(err) {
-          console.log('请求失败:', err);
-          _this.responseData = {
-            success: false
-          };
-          _this.responseMessage = '连接失败，请检查后端服务是否运行';
+          console.log('推荐短剧请求失败:', err);
+          // 使用本地模拟数据
+          _this.recommendedDramas = _this.getMockRecommendedDramas();
         }
+      });
+    },
+    loadDramasByCategory: function loadDramasByCategory() {
+      var _this2 = this;
+      // 调用后端接口获取分类短剧
+      uni.request({
+        url: "http://localhost:8081/api/v1/drama/category/".concat(this.activeCategory),
+        method: 'GET',
+        success: function success(res) {
+          console.log('分类短剧请求成功:', res);
+          // 后端只返回成功标志，使用本地模拟数据
+          _this2.recommendedDramas = _this2.getMockCategoryDramas();
+        },
+        fail: function fail(err) {
+          console.log('分类短剧请求失败:', err);
+          // 使用本地模拟数据
+          _this2.recommendedDramas = _this2.getMockCategoryDramas();
+        }
+      });
+    },
+    getMockRecommendedDramas: function getMockRecommendedDramas() {
+      return [{
+        id: "1",
+        title: "都市爱情故事",
+        cover: "https://via.placeholder.com/300x400?prompt=urban%20romance%20drama%20cover&image_size=portrait_4_3",
+        category: "都市",
+        totalEpisodes: 20,
+        playCount: 12345,
+        rate: 4.8
+      }, {
+        id: "2",
+        title: "古装玄幻剧",
+        cover: "https://via.placeholder.com/300x400?prompt=ancient%20fantasy%20drama%20cover&image_size=portrait_4_3",
+        category: "古装",
+        totalEpisodes: 18,
+        playCount: 9876,
+        rate: 4.6
+      }, {
+        id: "3",
+        title: "悬疑推理剧",
+        cover: "https://via.placeholder.com/300x400?prompt=mystery%20drama%20cover&image_size=portrait_4_3",
+        category: "悬疑",
+        totalEpisodes: 24,
+        playCount: 8765,
+        rate: 4.9
+      }, {
+        id: "4",
+        title: "科幻未来剧",
+        cover: "https://via.placeholder.com/300x400?prompt=sci-fi%20drama%20cover&image_size=portrait_4_3",
+        category: "科幻",
+        totalEpisodes: 16,
+        playCount: 7654,
+        rate: 4.7
+      }];
+    },
+    getMockCategoryDramas: function getMockCategoryDramas() {
+      // 根据分类ID返回对应的短剧
+      var categoryMap = {
+        "1": [{
+          id: "1",
+          title: "都市爱情故事",
+          cover: "https://via.placeholder.com/300x400?prompt=urban%20romance%20drama%20cover&image_size=portrait_4_3",
+          category: "都市",
+          totalEpisodes: 20,
+          playCount: 12345,
+          rate: 4.8
+        }, {
+          id: "5",
+          title: "现代都市情感剧",
+          cover: "https://via.placeholder.com/300x400?prompt=modern%20city%20drama%20cover&image_size=portrait_4_3",
+          category: "都市",
+          totalEpisodes: 18,
+          playCount: 6543,
+          rate: 4.5
+        }],
+        "2": [{
+          id: "2",
+          title: "古装玄幻剧",
+          cover: "https://via.placeholder.com/300x400?prompt=ancient%20fantasy%20drama%20cover&image_size=portrait_4_3",
+          category: "古装",
+          totalEpisodes: 18,
+          playCount: 9876,
+          rate: 4.6
+        }, {
+          id: "6",
+          title: "宫廷秘史",
+          cover: "https://via.placeholder.com/300x400?prompt=palace%20drama%20cover&image_size=portrait_4_3",
+          category: "古装",
+          totalEpisodes: 22,
+          playCount: 7890,
+          rate: 4.7
+        }],
+        "3": [{
+          id: "3",
+          title: "悬疑推理剧",
+          cover: "https://via.placeholder.com/300x400?prompt=mystery%20drama%20cover&image_size=portrait_4_3",
+          category: "悬疑",
+          totalEpisodes: 24,
+          playCount: 8765,
+          rate: 4.9
+        }],
+        "4": [{
+          id: "4",
+          title: "科幻未来剧",
+          cover: "https://via.placeholder.com/300x400?prompt=sci-fi%20drama%20cover&image_size=portrait_4_3",
+          category: "科幻",
+          totalEpisodes: 16,
+          playCount: 7654,
+          rate: 4.7
+        }],
+        "5": [{
+          id: "7",
+          title: "喜剧搞笑剧",
+          cover: "https://via.placeholder.com/300x400?prompt=comedy%20drama%20cover&image_size=portrait_4_3",
+          category: "喜剧",
+          totalEpisodes: 20,
+          playCount: 5432,
+          rate: 4.4
+        }]
+      };
+      return categoryMap[this.activeCategory] || this.getMockRecommendedDramas();
+    },
+    goToSearch: function goToSearch() {
+      uni.switchTab({
+        url: '/pages/search/search'
+      });
+    },
+    goToCategory: function goToCategory(categoryId, categoryName) {
+      uni.switchTab({
+        url: "/pages/category/category?categoryId=".concat(categoryId, "&categoryName=").concat(categoryName)
+      });
+    },
+    goToDetail: function goToDetail(dramaId) {
+      uni.navigateTo({
+        url: "/pages/detail/detail?id=".concat(dramaId)
       });
     }
   }
