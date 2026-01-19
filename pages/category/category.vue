@@ -78,19 +78,9 @@ export default {
 			}
 		},
 	onLoad(options) {
-			// 初始化数据
-			this.initData(options);
-		},
-		onShow() {
-			// 当从首页切换到分类页面时，检查是否有选中的分类
-			if (this.selectedCategory) {
-				this.fetchDramasByCategory({
-					categoryId: this.selectedCategory.id,
-					page: 1,
-					pageSize: 10
-				});
-			}
-		},
+		// 初始化数据
+		this.initData(options);
+	},
 	methods: {
 			...mapActions('category', ['fetchCategories', 'selectCategory']),
 			...mapActions('drama', ['fetchDramasByCategory', 'loadMoreCategoryDramas']),
@@ -142,19 +132,6 @@ export default {
 			onReachBottom() {
 				if (this.selectedCategory && this.hasMoreResults && !this.loading) {
 					this.loadMoreCategoryDramas(this.selectedCategory.id);
-				}
-			},
-			
-			// 下拉刷新
-			onPullDownRefresh() {
-				if (this.selectedCategory) {
-					this.fetchDramasByCategory({
-						categoryId: this.selectedCategory.id,
-						page: 1,
-						pageSize: 10
-					}).then(() => {
-						uni.stopPullDownRefresh();
-					});
 				}
 			},
 			

@@ -215,16 +215,6 @@ var _default = {
     // 初始化数据
     this.initData(options);
   },
-  onShow: function onShow() {
-    // 当从首页切换到分类页面时，检查是否有选中的分类
-    if (this.selectedCategory) {
-      this.fetchDramasByCategory({
-        categoryId: this.selectedCategory.id,
-        page: 1,
-        pageSize: 10
-      });
-    }
-  },
   methods: _objectSpread(_objectSpread(_objectSpread({}, (0, _vuex.mapActions)('category', ['fetchCategories', 'selectCategory'])), (0, _vuex.mapActions)('drama', ['fetchDramasByCategory', 'loadMoreCategoryDramas'])), {}, {
     // 初始化数据
     initData: function initData(options) {
@@ -360,18 +350,6 @@ var _default = {
     onReachBottom: function onReachBottom() {
       if (this.selectedCategory && this.hasMoreResults && !this.loading) {
         this.loadMoreCategoryDramas(this.selectedCategory.id);
-      }
-    },
-    // 下拉刷新
-    onPullDownRefresh: function onPullDownRefresh() {
-      if (this.selectedCategory) {
-        this.fetchDramasByCategory({
-          categoryId: this.selectedCategory.id,
-          page: 1,
-          pageSize: 10
-        }).then(function () {
-          uni.stopPullDownRefresh();
-        });
       }
     },
     // 跳转到详情页
