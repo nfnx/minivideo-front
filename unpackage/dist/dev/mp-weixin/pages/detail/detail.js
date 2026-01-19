@@ -137,33 +137,53 @@ __webpack_require__.r(__webpack_exports__);
 "use strict";
 /* WEBPACK VAR INJECTION */(function(uni) {
 
-var _interopRequireDefault = __webpack_require__(/*! @babel/runtime/helpers/interopRequireDefault */ 4);
 Object.defineProperty(exports, "__esModule", {
   value: true
 });
 exports.default = void 0;
-var _defineProperty2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/defineProperty */ 11));
 var _index = __webpack_require__(/*! ../../api/index.js */ 96);
-var _vuex = __webpack_require__(/*! vuex */ 90);
-function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); enumerableOnly && (symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; })), keys.push.apply(keys, symbols); } return keys; }
-function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = null != arguments[i] ? arguments[i] : {}; i % 2 ? ownKeys(Object(source), !0).forEach(function (key) { (0, _defineProperty2.default)(target, key, source[key]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)) : ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } return target; }
+var _mockData = __webpack_require__(/*! ../../data/mockData.js */ 97);
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 var _default = {
-  computed: _objectSpread(_objectSpread({}, (0, _vuex.mapGetters)('favorite', ['isFavorited'])), (0, _vuex.mapState)('favorite', ['loading'])),
   data: function data() {
     return {
       dramaId: '',
-      dramaInfo: {
-        id: "1",
-        title: "都市爱情故事",
-        cover: "https://picsum.photos/300/400?random=1",
-        description: "讲述都市男女的爱情故事，充满浪漫与温馨，展现了现代年轻人的情感生活和职场挑战。",
-        category: "都市",
-        totalEpisodes: 20,
-        playCount: 12345,
-        rate: 4.8,
-        updateTime: "2026-01-13"
-      },
-      episodes: []
+      dramaInfo: {},
+      episodes: [],
+      isFavorited: false
     };
   },
   onLoad: function onLoad(options) {
@@ -176,15 +196,19 @@ var _default = {
   },
   methods: {
     loadDramaDetail: function loadDramaDetail() {
-      // 调用后端接口获取短剧详情
+      // 根据ID获取短剧详情
+      var drama = (0, _mockData.getDramaById)(this.dramaId);
+      if (drama) {
+        this.dramaInfo = drama;
+      }
+
+      // 调用后端接口获取短剧详情（保留用于模拟）
       uni.request({
         url: "".concat(_index.API_BASE_URL, "/drama/detail/").concat(this.dramaId),
         method: 'GET',
         success: function success(res) {
           console.log('短剧详情请求成功:', res);
-          // 后端只返回成功标志，使用本地模拟数据
         },
-
         fail: function fail(err) {
           console.log('短剧详情请求失败:', err);
         }
@@ -228,6 +252,8 @@ var _default = {
           },
           success: function success(res) {
             console.log('取消收藏请求成功:', res);
+            // 更新Vuex store
+            _this2.$store.commit('favorite/REMOVE_FAVORITE', _this2.dramaId);
           },
           fail: function fail(err) {
             console.log('取消收藏请求失败:', err);
@@ -245,6 +271,8 @@ var _default = {
           },
           success: function success(res) {
             console.log('添加收藏请求成功:', res);
+            // 更新Vuex store
+            _this2.$store.commit('favorite/ADD_FAVORITE', _this2.dramaInfo);
           },
           fail: function fail(err) {
             console.log('添加收藏请求失败:', err);

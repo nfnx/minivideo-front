@@ -34,27 +34,14 @@
 
 <script>
 	import { API_BASE_URL } from '../../api/index.js';
-	import { mapState, mapGetters, mapActions } from 'vuex';
+	import { getDramaById } from '../../data/mockData.js';
 	export default {
-		computed: {
-			...mapGetters('favorite', ['isFavorited']),
-			...mapState('favorite', ['loading'])
-		},
 		data() {
 			return {
 				dramaId: '',
-				dramaInfo: {
-					id: "1",
-					title: "都市爱情故事",
-					cover: "https://picsum.photos/300/400?random=1",
-					description: "讲述都市男女的爱情故事，充满浪漫与温馨，展现了现代年轻人的情感生活和职场挑战。",
-					category: "都市",
-					totalEpisodes: 20,
-					playCount: 12345,
-					rate: 4.8,
-					updateTime: "2026-01-13"
-				},
-				episodes: []
+				dramaInfo: {},
+				episodes: [],
+				isFavorited: false
 			}
 		},
 		onLoad(options) {
@@ -67,13 +54,18 @@
 			},
 		methods: {
 			loadDramaDetail() {
-				// 调用后端接口获取短剧详情
+				// 根据ID获取短剧详情
+				const drama = getDramaById(this.dramaId);
+				if (drama) {
+					this.dramaInfo = drama;
+				}
+				
+				// 调用后端接口获取短剧详情（保留用于模拟）
 				uni.request({
 					url: `${API_BASE_URL}/drama/detail/${this.dramaId}`,
 					method: 'GET',
 					success: (res) => {
 						console.log('短剧详情请求成功:', res);
-						// 后端只返回成功标志，使用本地模拟数据
 					},
 					fail: (err) => {
 						console.log('短剧详情请求失败:', err);
@@ -113,6 +105,8 @@
 						data: { dramaId: this.dramaId },
 						success: (res) => {
 							console.log('取消收藏请求成功:', res);
+							// 更新Vuex store
+							this.$store.commit('favorite/REMOVE_FAVORITE', this.dramaId);
 						},
 						fail: (err) => {
 							console.log('取消收藏请求失败:', err);
@@ -128,6 +122,8 @@
 						data: { dramaId: this.dramaId },
 						success: (res) => {
 							console.log('添加收藏请求成功:', res);
+							// 更新Vuex store
+							this.$store.commit('favorite/ADD_FAVORITE', this.dramaInfo);
 						},
 						fail: (err) => {
 							console.log('添加收藏请求失败:', err);

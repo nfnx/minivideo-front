@@ -151,7 +151,9 @@
 								// 清除本地存储和Vuex状态
 								uni.clearStorageSync();
 								await this.$store.dispatch('history/clearHistory');
-								await this.$store.dispatch('favorite/fetchFavorites');
+								// 清除收藏列表
+								this.$store.commit('favorite/SET_FAVORITES', []);
+								this.$store.commit('favorite/RESET_PAGINATION');
 								uni.showToast({
 									title: '缓存已清除',
 									icon: 'success'

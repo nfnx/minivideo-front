@@ -242,9 +242,9 @@ var _default = {
                     _context.next = 5;
                     return _this.$store.dispatch('history/clearHistory');
                   case 5:
-                    _context.next = 7;
-                    return _this.$store.dispatch('favorite/fetchFavorites');
-                  case 7:
+                    // 清除收藏列表
+                    _this.$store.commit('favorite/SET_FAVORITES', []);
+                    _this.$store.commit('favorite/RESET_PAGINATION');
                     uni.showToast({
                       title: '缓存已清除',
                       icon: 'success'
