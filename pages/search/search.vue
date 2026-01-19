@@ -1,26 +1,75 @@
 <template>
 	<view class="search-container">
+		<!-- 搜索栏 -->
 		<view class="search-bar">
 			<view class="search-input">
 				<text class="search-icon">🔍</text>
-				<input type="text" v-model="keyword" placeholder="搜索短剧名称" class="input" />
+				<input 
+					type="text" 
+					v-model="keyword" 
+					placeholder="搜索短剧名称" 
+					class="input" 
+					@confirm="search"
+				/>
+				<text v-if="keyword" class="clear-btn" @click="clearKeyword">×</text>
 			</view>
 			<button class="search-btn" @click="search">搜索</button>
 		</view>
-		<view v-if="searchResults.length > 0" class="search-results">
-			<view v-for="drama in searchResults" :key="drama.id" class="drama-item" @click="goToDetail(drama.id)">
-				<image src="@/static/logo.png" class="drama-cover" mode="aspectFill"></image>
-				<view class="drama-info">
-					<text class="drama-title">{{ drama.title }}</text>
-					<text class="drama-desc">{{ drama.description }}</text>
-					<text class="drama-meta">{{ drama.category }} | {{ drama.totalEpisodes }}集</text>
-				</view>
+		
+		<!-- 搜索历史 -->
+		<view v-if="searchHistory.length > 0 && !keyword && !searchResults.length" class="search-history">
+			<view class="history-header">
+				<text class="history-title">搜索历史</text>
+				<text class="clear-history" @click="clearSearchHistory">清空</text>
+			</view>
+			<view class="history-tags">
+				<text 
+					v-for="(history, index) in searchHistory" 
+					:key="index" 
+					class="history-tag"
+					@click="searchByHistory(history)"
+				>
+					{{ history }}
+					<text class="delete-tag" @click.stop="deleteHistory(index)">×</text>
+				</text>
 			</view>
 		</view>
-		<view v-else-if="keyword" class="no-results">
-			<text>未找到相关短剧</text>
+		
+		<!-- 搜索结果 -->
+		<view v-if="searchResults.length > 0" class="search-results">
+			<view class="results-header">
+				<text class="results-count">找到 {{ searchResults.length }} 个相关结果</text>
+			</view>
+			<drama-card 
+				v-for="drama in searchResults" 
+				:key="drama.id" 
+				:drama="drama" 
+				@click="goToDetail(drama.id)"
+			></drama-card>
+			
+			<!-- 加载更多 -->
+			<view v-if="hasMoreResults" class="load-more">
+				<view class="load-more-btn" @click="loadMore">
+					<text v-if="loading">加载中...</text>
+					<text v-else>加载更多</text>
+				</view>
+			</view>
+			
+			<view v-else-if="searchResults.length > 0" class="no-more">
+				<text>已加载全部内容</text>
+			</view>
 		</view>
-		<view v-else class="hot-search">
+		
+		<!-- 无结果 -->
+		<view v-else-if="keyword" class="no-results">
+			<empty-state 
+				icon="🔍"
+				text="未找到相关短剧"
+			></empty-state>
+		</view>
+		
+		<!-- 热门搜索 -->
+		<view v-else-if="hotTags.length > 0" class="hot-search">
 			<text class="hot-title">热门搜索</text>
 			<view class="hot-tags">
 				<text v-for="(tag, index) in hotTags" :key="index" class="hot-tag" @click="searchByTag(tag)">{{ tag }}</text>
@@ -30,76 +79,177 @@
 </template>
 
 <script>
-	export default {
-		data() {
-			return {
-				keyword: '',
-				searchResults: [],
-				hotTags: ['都市爱情', '古装玄幻', '悬疑推理', '科幻未来', '喜剧搞笑']
+import { mapState, mapGetters, mapActions } from 'vuex';
+import DramaCard from '../../components/DramaCard.vue';
+import Loading from '../../components/Loading.vue';
+import EmptyState from '../../components/EmptyState.vue';
+
+export default {
+	name: 'Search',
+	components: {
+		DramaCard,
+		Loading,
+		EmptyState
+	},
+	data() {
+		return {
+			keyword: '',
+			hotTags: ['都市爱情', '古装玄幻', '悬疑推理', '科幻未来', '喜剧搞笑'],
+			searchHistory: []
+		}
+	},
+	computed: {
+		...mapState('drama', ['loading', 'error']),
+		...mapGetters('drama', ['getSearchResults', 'hasMoreResults', 'getPagination']),
+		
+		// 别名，方便在模板中使用
+		searchResults() {
+			return this.getSearchResults;
+		},
+		pagination() {
+			return this.getPagination;
+		}
+	},
+	onLoad() {
+		// 加载搜索历史
+		this.loadSearchHistory();
+	},
+	methods: {
+		...mapActions('drama', ['searchDramas']),
+		
+		// 搜索
+		async search() {
+			if (!this.keyword.trim()) return;
+			
+			// 添加到搜索历史
+			this.addToSearchHistory(this.keyword.trim());
+			
+			// 执行搜索
+			await this.searchDramas({
+				keyword: this.keyword.trim(),
+				page: 1,
+				pageSize: 10
+			});
+		},
+		
+		// 加载更多
+		async loadMore() {
+			if (!this.keyword.trim() || this.loading || !this.hasMoreResults) return;
+			
+			// 执行加载更多
+			await this.searchDramas({
+				keyword: this.keyword.trim(),
+				page: this.pagination.currentPage + 1,
+				pageSize: this.pagination.pageSize
+			});
+		},
+		
+		// 通过标签搜索
+		searchByTag(tag) {
+			this.keyword = tag;
+			this.search();
+		},
+		
+		// 通过历史记录搜索
+		searchByHistory(history) {
+			this.keyword = history;
+			this.search();
+		},
+		
+		// 清空关键词
+		clearKeyword() {
+			this.keyword = '';
+		},
+		
+		// 跳转到详情页
+		goToDetail(dramaId) {
+			uni.navigateTo({
+				url: `/pages/detail/detail?id=${dramaId}`
+			});
+		},
+		
+		// 加载搜索历史
+		loadSearchHistory() {
+			try {
+				const history = uni.getStorageSync('searchHistory');
+				if (history) {
+					this.searchHistory = JSON.parse(history);
+				}
+			} catch (error) {
+				console.error('加载搜索历史失败:', error);
+				this.searchHistory = [];
 			}
 		},
-		methods: {
-			search() {
-				if (!this.keyword.trim()) return;
-				
-				// 调用后端搜索接口
-				uni.request({
-					url: `http://localhost:8081/api/v1/drama/search?keyword=${encodeURIComponent(this.keyword)}`,
-					method: 'GET',
-					success: (res) => {
-						console.log('搜索请求成功:', res);
-						// 后端只返回成功标志，使用本地模拟数据
-						this.searchResults = this.getMockSearchResults();
-					},
-					fail: (err) => {
-						console.log('搜索请求失败:', err);
-						// 使用本地模拟数据
-						this.searchResults = this.getMockSearchResults();
+		
+		// 添加到搜索历史
+		addToSearchHistory(keyword) {
+			// 移除重复项
+			const index = this.searchHistory.indexOf(keyword);
+			if (index > -1) {
+				this.searchHistory.splice(index, 1);
+			}
+			
+			// 添加到开头
+			this.searchHistory.unshift(keyword);
+			
+			// 限制最多保存10条
+			if (this.searchHistory.length > 10) {
+				this.searchHistory.pop();
+			}
+			
+			// 保存到本地存储
+			this.saveSearchHistory();
+		},
+		
+		// 删除单条搜索历史
+		deleteHistory(index) {
+			this.searchHistory.splice(index, 1);
+			this.saveSearchHistory();
+		},
+		
+		// 清空搜索历史
+		clearSearchHistory() {
+			uni.showModal({
+				title: '确认清空',
+				content: '确定要清空所有搜索历史吗？',
+				confirmText: '清空',
+				cancelText: '取消',
+				success: (res) => {
+					if (res.confirm) {
+						this.searchHistory = [];
+						this.saveSearchHistory();
 					}
-				});
-			},
-			searchByTag(tag) {
-				this.keyword = tag;
-				this.search();
-			},
-			goToDetail(dramaId) {
-				uni.navigateTo({
-					url: `/pages/detail/detail?id=${dramaId}`
-				});
-			},
-			getMockSearchResults() {
-				return [
-					{
-						id: "1",
-						title: "都市爱情故事",
-						cover: "https://via.placeholder.com/300x400?prompt=urban%20romance%20drama%20cover&image_size=portrait_4_3",
-						description: "讲述都市男女的爱情故事，充满浪漫与温馨",
-						category: "都市",
-						totalEpisodes: 20
-					},
-					{
-						id: "2",
-						title: "现代都市情感剧",
-						cover: "https://via.placeholder.com/300x400?prompt=modern%20city%20drama%20cover&image_size=portrait_4_3",
-						description: "都市职场人的情感纠葛与成长",
-						category: "都市",
-						totalEpisodes: 18
-					}
-				];
+				}
+			});
+		},
+		
+		// 保存搜索历史到本地存储
+		saveSearchHistory() {
+			try {
+				uni.setStorageSync('searchHistory', JSON.stringify(this.searchHistory));
+			} catch (error) {
+				console.error('保存搜索历史失败:', error);
 			}
 		}
 	}
+}
 </script>
 
-<style>
+<style scoped>
 	.search-container {
 		padding: 20rpx;
+		background-color: #f5f5f5;
+		min-height: 100vh;
 	}
 	
 	.search-bar {
 		display: flex;
 		align-items: center;
-		margin-bottom: 30rpx;
+		margin-bottom: 20rpx;
+		padding: 20rpx 0;
+		background-color: #fff;
+		border-radius: 10rpx;
+		padding: 20rpx;
 	}
 	
 	.search-input {
@@ -111,6 +261,7 @@
 		padding: 0 20rpx;
 		height: 60rpx;
 		margin-right: 10rpx;
+		position: relative;
 	}
 	
 	.search-icon {
@@ -125,6 +276,12 @@
 		font-size: 28rpx;
 	}
 	
+	.clear-btn {
+		font-size: 30rpx;
+		color: #999;
+		padding: 0 10rpx;
+	}
+	
 	.search-btn {
 		width: 100rpx;
 		height: 60rpx;
@@ -136,60 +293,85 @@
 		font-size: 28rpx;
 	}
 	
-	.search-results {
-		margin-top: 20rpx;
+	/* 搜索历史 */
+	.search-history {
+		background-color: #fff;
+		border-radius: 10rpx;
+		padding: 20rpx;
+		margin-bottom: 20rpx;
 	}
 	
-	.drama-item {
+	.history-header {
 		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		margin-bottom: 20rpx;
+	}
+	
+	.history-title {
+		font-size: 32rpx;
+		font-weight: bold;
+	}
+	
+	.clear-history {
+		font-size: 24rpx;
+		color: #999;
+	}
+	
+	.history-tags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 15rpx;
+	}
+	
+	.history-tag {
+		padding: 10rpx 20rpx;
+		background-color: #f5f5f5;
+		border-radius: 20rpx;
+		font-size: 24rpx;
+		color: #666;
+		display: flex;
+		align-items: center;
+		gap: 8rpx;
+	}
+	
+	.delete-tag {
+		font-size: 24rpx;
+		color: #999;
+	}
+	
+	/* 搜索结果 */
+	.search-results {
+		background-color: #fff;
+		border-radius: 10rpx;
 		padding: 20rpx;
+		margin-bottom: 20rpx;
+	}
+	
+	.results-header {
+		margin-bottom: 20rpx;
+		padding-bottom: 15rpx;
 		border-bottom: 1rpx solid #eee;
 	}
 	
-	.drama-cover {
-		width: 150rpx;
-		height: 200rpx;
-		border-radius: 10rpx;
-		margin-right: 20rpx;
-	}
-	
-	.drama-info {
-		flex: 1;
-		display: flex;
-		flex-direction: column;
-		justify-content: space-between;
-	}
-	
-	.drama-title {
-		font-size: 32rpx;
-		font-weight: bold;
-		margin-bottom: 10rpx;
-	}
-	
-	.drama-desc {
+	.results-count {
 		font-size: 24rpx;
 		color: #666;
-		margin-bottom: 10rpx;
-		display: -webkit-box;
-		-webkit-line-clamp: 2;
-		-webkit-box-orient: vertical;
-		overflow: hidden;
 	}
 	
-	.drama-meta {
-		font-size: 20rpx;
-		color: #999;
-	}
-	
+	/* 无结果 */
 	.no-results {
-		text-align: center;
+		background-color: #fff;
+		border-radius: 10rpx;
 		padding: 100rpx 0;
-		color: #999;
-		font-size: 28rpx;
+		margin-bottom: 20rpx;
 	}
 	
+	/* 热门搜索 */
 	.hot-search {
-		margin-top: 30rpx;
+		background-color: #fff;
+		border-radius: 10rpx;
+		padding: 20rpx;
 	}
 	
 	.hot-title {
@@ -211,5 +393,28 @@
 		border-radius: 20rpx;
 		font-size: 24rpx;
 		color: #666;
+	}
+	
+	/* 加载更多 */
+	.load-more {
+		padding: 30rpx 0;
+		text-align: center;
+	}
+	
+	.load-more-btn {
+		padding: 15rpx 30rpx;
+		background-color: #f5f5f5;
+		border-radius: 30rpx;
+		font-size: 24rpx;
+		color: #666;
+		display: inline-block;
+	}
+	
+	/* 没有更多 */
+	.no-more {
+		padding: 30rpx 0;
+		text-align: center;
+		font-size: 24rpx;
+		color: #999;
 	}
 </style>

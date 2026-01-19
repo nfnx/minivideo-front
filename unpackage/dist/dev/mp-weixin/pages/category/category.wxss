@@ -1,26 +1,50 @@
 
-.category-container {
-	padding: 20rpx;
-}
-.category-list {
-	display: grid;
-	grid-template-columns: repeat(4, 1fr);
-	gap: 30rpx;
-}
-.category-item {
+.category-container.data-v-682a9774 {
 	display: flex;
 	flex-direction: column;
-	align-items: center;
-	padding: 20rpx;
+	min-height: 100vh;
 	background-color: #f5f5f5;
+}
+
+/* 分类导航 */
+.category-nav.data-v-682a9774 {
+	white-space: nowrap;
+	padding: 20rpx;
+	background-color: #fff;
+	border-bottom: 1rpx solid #eee;
+}
+.category-nav-item.data-v-682a9774 {
+	display: inline-flex;
+	flex-direction: column;
+	align-items: center;
+	padding: 15rpx 25rpx;
+	margin-right: 20rpx;
+	cursor: pointer;
 	border-radius: 10rpx;
+	transition: all 0.3s ease;
 }
-.category-icon {
-	font-size: 60rpx;
-	margin-bottom: 10rpx;
+.category-nav-item.active.data-v-682a9774 {
+	background-color: #007AFF;
+	color: #fff;
 }
-.category-name {
+.category-icon.data-v-682a9774 {
+	font-size: 50rpx;
+	margin-bottom: 8rpx;
+}
+.category-name.data-v-682a9774 {
 	font-size: 24rpx;
-	color: #333;
+}
+
+/* 分类内容 */
+.category-content.data-v-682a9774 {
+	flex: 1;
+	padding: 20rpx;
+}
+
+/* 短剧列表 */
+.drama-list.data-v-682a9774 {
+	display: grid;
+	grid-template-columns: repeat(2, 1fr);
+	gap: 20rpx;
 }
 

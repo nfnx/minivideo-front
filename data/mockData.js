@@ -15,17 +15,17 @@ export const categories = [
 // Banner数据
 export const banners = [
   {
-    image: "https://via.placeholder.com/750x300?prompt=drama%20banner%201&image_size=landscape_16_9",
+    image: "https://picsum.photos/750/300?random=1",
     title: "都市爱情故事",
     description: "热播短剧，不容错过"
   },
   {
-    image: "https://via.placeholder.com/750x300?prompt=drama%20banner%202&image_size=landscape_16_9",
+    image: "https://picsum.photos/750/300?random=2",
     title: "古装玄幻剧",
     description: "穿越时空的爱恋"
   },
   {
-    image: "https://via.placeholder.com/750x300?prompt=drama%20banner%203&image_size=landscape_16_9",
+    image: "https://picsum.photos/750/300?random=3",
     title: "悬疑推理剧",
     description: "烧脑剧情，等你来解"
   }
@@ -36,7 +36,7 @@ export const dramas = [
   {
     id: "1",
     title: "都市爱情故事",
-    cover: "https://via.placeholder.com/300x400?prompt=urban%20romance%20drama%20cover&image_size=portrait_4_3",
+    cover: "https://picsum.photos/300/400?random=1",
     description: "讲述都市男女的爱情故事，充满浪漫与温馨，展现了现代年轻人的情感生活和职场挑战。",
     category: "都市",
     totalEpisodes: 20,
@@ -47,7 +47,7 @@ export const dramas = [
   {
     id: "2",
     title: "古装玄幻剧",
-    cover: "https://via.placeholder.com/300x400?prompt=ancient%20fantasy%20drama%20cover&image_size=portrait_4_3",
+    cover: "https://picsum.photos/300/400?random=2",
     description: "穿越时空的爱恋，讲述现代女孩穿越到古代的奇幻故事，充满了浪漫与冒险。",
     category: "古装",
     totalEpisodes: 18,
@@ -58,7 +58,7 @@ export const dramas = [
   {
     id: "3",
     title: "悬疑推理剧",
-    cover: "https://via.placeholder.com/300x400?prompt=mystery%20drama%20cover&image_size=portrait_4_3",
+    cover: "https://picsum.photos/300/400?random=3",
     description: "烧脑剧情，讲述刑警与心理学家联手破解连环杀人案的故事，充满了悬疑与惊悚。",
     category: "悬疑",
     totalEpisodes: 24,
@@ -69,7 +69,7 @@ export const dramas = [
   {
     id: "4",
     title: "科幻未来剧",
-    cover: "https://via.placeholder.com/300x400?prompt=sci-fi%20drama%20cover&image_size=portrait_4_3",
+    cover: "https://picsum.photos/300/400?random=4",
     description: "未来世界的冒险，讲述人类与人工智能的关系，充满了科技与想象。",
     category: "科幻",
     totalEpisodes: 16,
@@ -80,7 +80,7 @@ export const dramas = [
   {
     id: "5",
     title: "喜剧搞笑剧",
-    cover: "https://via.placeholder.com/300x400?prompt=comedy%20drama%20cover&image_size=portrait_4_3",
+    cover: "https://picsum.photos/300/400?random=5",
     description: "轻松搞笑的家庭喜剧，讲述一家人的日常生活趣事，充满了欢声笑语。",
     category: "喜剧",
     totalEpisodes: 22,
@@ -91,7 +91,7 @@ export const dramas = [
   {
     id: "6",
     title: "动作冒险剧",
-    cover: "https://via.placeholder.com/300x400?prompt=action%20drama%20cover&image_size=portrait_4_3",
+    cover: "https://picsum.photos/300/400?random=6",
     description: "刺激的动作冒险，讲述特种兵执行任务的故事，充满了紧张与刺激。",
     category: "动作",
     totalEpisodes: 14,
@@ -115,7 +115,7 @@ export const generateEpisodes = (dramaId, totalEpisodes) => {
       dramaId: dramaId,
       episodeNumber: i,
       title: `第${i}集：${titles[i - 1] || `剧情发展${i}`}`,
-      videoUrl: `https://via.placeholder.com/640x360?prompt=drama%20episode%20${i}&image_size=landscape_16_9`,
+      videoUrl: `https://picsum.photos/640/360?random=${i}`,
       duration: 600,
       watched: i <= 2 // 模拟前两集已观看
     });

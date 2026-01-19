@@ -1,11 +1,11 @@
 <template>
 	<view class="index-container">
-		<view class="search-bar">
-			<view class="search-input" @click="goToSearch">
-				<text class="search-icon">🔍</text>
-				<text class="search-placeholder">搜索短剧名称</text>
-			</view>
+		
+		<view class="search-input" @click="goToSearch">
+			<text class="search-icon">🔍</text>
+			<text class="search-placeholder">搜索短剧名称</text>
 		</view>
+		
 		<view class="banner-section">
 			<swiper class="banner-swiper" autoplay interval="3000" circular>
 				<swiper-item v-for="(banner, index) in banners" :key="index">
@@ -17,6 +17,7 @@
 				</swiper-item>
 			</swiper>
 		</view>
+		
 		<view class="category-section">
 			<text class="section-title">分类</text>
 			<view class="category-list">
@@ -26,6 +27,7 @@
 				</view>
 			</view>
 		</view>
+		
 		<view class="recommend-section">
 			<text class="section-title">推荐短剧</text>
 			<view class="drama-list">
@@ -45,17 +47,17 @@
 			return {
 				banners: [
 					{
-						image: "https://via.placeholder.com/750x300?prompt=drama%20banner%201&image_size=landscape_16_9",
+						image: "https://picsum.photos/750/300?random=1",
 						title: "都市爱情故事",
 						description: "热播短剧，不容错过"
 					},
 					{
-						image: "https://via.placeholder.com/750x300?prompt=drama%20banner%202&image_size=landscape_16_9",
+						image: "https://picsum.photos/750/300?random=2",
 						title: "古装玄幻剧",
 						description: "穿越时空的爱恋"
 					},
 					{
-						image: "https://via.placeholder.com/750x300?prompt=drama%20banner%203&image_size=landscape_16_9",
+						image: "https://picsum.photos/750/300?random=3",
 						title: "悬疑推理剧",
 						description: "烧脑剧情，等你来解"
 					}
@@ -120,7 +122,7 @@
 					{
 						id: "1",
 						title: "都市爱情故事",
-						cover: "https://via.placeholder.com/300x400?prompt=urban%20romance%20drama%20cover&image_size=portrait_4_3",
+						cover: "https://picsum.photos/300/400?random=1",
 						category: "都市",
 						totalEpisodes: 20,
 						playCount: 12345,
@@ -129,7 +131,7 @@
 					{
 						id: "2",
 						title: "古装玄幻剧",
-						cover: "https://via.placeholder.com/300x400?prompt=ancient%20fantasy%20drama%20cover&image_size=portrait_4_3",
+						cover: "https://picsum.photos/300/400?random=2",
 						category: "古装",
 						totalEpisodes: 18,
 						playCount: 9876,
@@ -138,7 +140,7 @@
 					{
 						id: "3",
 						title: "悬疑推理剧",
-						cover: "https://via.placeholder.com/300x400?prompt=mystery%20drama%20cover&image_size=portrait_4_3",
+						cover: "https://picsum.photos/300/400?random=3",
 						category: "悬疑",
 						totalEpisodes: 24,
 						playCount: 8765,
@@ -147,7 +149,7 @@
 					{
 						id: "4",
 						title: "科幻未来剧",
-						cover: "https://via.placeholder.com/300x400?prompt=sci-fi%20drama%20cover&image_size=portrait_4_3",
+						cover: "https://picsum.photos/300/400?random=4",
 						category: "科幻",
 						totalEpisodes: 16,
 						playCount: 7654,
@@ -162,7 +164,7 @@
 						{
 							id: "1",
 							title: "都市爱情故事",
-							cover: "https://via.placeholder.com/300x400?prompt=urban%20romance%20drama%20cover&image_size=portrait_4_3",
+							cover: "https://picsum.photos/300/400?random=1",
 							category: "都市",
 							totalEpisodes: 20,
 							playCount: 12345,
@@ -171,7 +173,7 @@
 						{
 							id: "5",
 							title: "现代都市情感剧",
-							cover: "https://via.placeholder.com/300x400?prompt=modern%20city%20drama%20cover&image_size=portrait_4_3",
+							cover: "https://picsum.photos/300/400?random=5",
 							category: "都市",
 							totalEpisodes: 18,
 							playCount: 6543,
@@ -182,7 +184,7 @@
 						{
 							id: "2",
 							title: "古装玄幻剧",
-							cover: "https://via.placeholder.com/300x400?prompt=ancient%20fantasy%20drama%20cover&image_size=portrait_4_3",
+							cover: "https://picsum.photos/300/400?random=2",
 							category: "古装",
 							totalEpisodes: 18,
 							playCount: 9876,
@@ -191,7 +193,7 @@
 						{
 							id: "6",
 							title: "宫廷秘史",
-							cover: "https://via.placeholder.com/300x400?prompt=palace%20drama%20cover&image_size=portrait_4_3",
+							cover: "https://picsum.photos/300/400?random=6",
 							category: "古装",
 							totalEpisodes: 22,
 							playCount: 7890,
@@ -202,7 +204,7 @@
 						{
 							id: "3",
 							title: "悬疑推理剧",
-							cover: "https://via.placeholder.com/300x400?prompt=mystery%20drama%20cover&image_size=portrait_4_3",
+							cover: "https://picsum.photos/300/400?random=3",
 							category: "悬疑",
 							totalEpisodes: 24,
 							playCount: 8765,
@@ -213,7 +215,7 @@
 						{
 							id: "4",
 							title: "科幻未来剧",
-							cover: "https://via.placeholder.com/300x400?prompt=sci-fi%20drama%20cover&image_size=portrait_4_3",
+							cover: "https://picsum.photos/300/400?random=4",
 							category: "科幻",
 							totalEpisodes: 16,
 							playCount: 7654,
@@ -224,7 +226,7 @@
 						{
 							id: "7",
 							title: "喜剧搞笑剧",
-							cover: "https://via.placeholder.com/300x400?prompt=comedy%20drama%20cover&image_size=portrait_4_3",
+							cover: "https://picsum.photos/300/400?random=7",
 							category: "喜剧",
 							totalEpisodes: 20,
 							playCount: 5432,
@@ -261,16 +263,13 @@
 		min-height: 100vh;
 	}
 	
-	.search-bar {
-		padding: 20rpx 0;
-	}
-	
 	.search-input {
 		display: flex;
 		align-items: center;
 		background-color: #e5e5e5;
 		border-radius: 30rpx;
 		padding: 15rpx 20rpx;
+		margin: 20rpx 0;
 	}
 	
 	.search-icon {

@@ -123,7 +123,7 @@
 				this.favorites = favoriteIds.map(id => ({
 					id: id,
 					title: `收藏的短剧${id}`,
-					cover: `https://via.placeholder.com/300x400?prompt=favorite%20drama%20${id}&image_size=portrait_4_3`,
+					cover: `https://picsum.photos/300/400?random=${id}`,
 					category: "都市",
 					totalEpisodes: 20
 				}));

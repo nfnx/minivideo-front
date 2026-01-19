@@ -1,85 +1,173 @@
 <template>
 	<view class="category-container">
-		<view class="category-list">
-			<view v-for="category in categories" :key="category.id" class="category-item" @click="selectCategory(category)">
+		<!-- 分类导航 -->
+		<scroll-view scroll-x class="category-nav">
+			<view 
+				v-for="category in categories" 
+				:key="category.id" 
+				class="category-nav-item"
+				:class="{ 'active': isCategorySelected(category.id) }"
+				@click="handleSelectCategory(category)"
+			>
 				<view class="category-icon">{{ category.icon }}</view>
 				<text class="category-name">{{ category.name }}</text>
 			</view>
+		</scroll-view>
+		
+		<!-- 分类短剧列表 -->
+		<view class="category-content">
+			<loading :visible="loading" message="加载中..." v-if="loading"></loading>
+			
+			<view v-else-if="categoryDramas.length > 0" class="drama-list">
+				<drama-card 
+					v-for="drama in categoryDramas" 
+					:key="drama.id" 
+					:drama="drama" 
+					@click="goToDetail(drama.id)"
+				></drama-card>
+			</view>
+			
+			<empty-state 
+				v-else
+				icon="tv"
+				text="该分类下暂无短剧"
+			></empty-state>
 		</view>
 	</view>
 </template>
 
 <script>
-	export default {
-		data() {
-			return {
-				categories: [
-					{ id: "1", name: "都市", icon: "🏙️" },
-					{ id: "2", name: "古装", icon: "👑" },
-					{ id: "3", name: "悬疑", icon: "🔍" },
-					{ id: "4", name: "科幻", icon: "🚀" },
-					{ id: "5", name: "喜剧", icon: "😂" },
-					{ id: "6", name: "动作", icon: "💥" },
-					{ id: "7", name: "爱情", icon: "❤️" },
-					{ id: "8", name: "奇幻", icon: "🧙" }
-				]
+import { mapState, mapGetters, mapActions } from 'vuex';
+import DramaCard from '../../components/DramaCard.vue';
+import Loading from '../../components/Loading.vue';
+import EmptyState from '../../components/EmptyState.vue';
+
+export default {
+	name: 'Category',
+	components: {
+		DramaCard,
+		Loading,
+		EmptyState
+	},
+	computed: {
+		...mapState('category', ['loading', 'error']),
+		...mapGetters('category', ['getCategories', 'getSelectedCategory']),
+		...mapGetters('drama', ['getCategoryDramas']),
+		
+		// 别名，方便在模板中使用
+		categories() {
+			return this.getCategories;
+		},
+		selectedCategory() {
+			return this.getSelectedCategory;
+		},
+		categoryDramas() {
+			return this.getCategoryDramas;
+		}
+	},
+	onLoad(options) {
+		// 初始化数据
+		this.initData(options);
+	},
+	methods: {
+		...mapActions('category', ['fetchCategories', 'selectCategory']),
+		...mapActions('drama', ['fetchDramasByCategory']),
+		
+		// 初始化数据
+		async initData(options) {
+			// 获取分类列表
+			await this.fetchCategories();
+			
+			// 如果有传入分类ID，则直接选中该分类
+			if (options.categoryId && this.categories.length > 0) {
+				const category = this.categories.find(c => c.id === options.categoryId);
+				if (category) {
+					await this.selectCategory(category);
+					await this.fetchDramasByCategory(category.id);
+				} else {
+					// 如果找不到指定的分类，则默认选中第一个分类
+					await this.selectCategory(this.categories[0]);
+					await this.fetchDramasByCategory(this.categories[0].id);
+				}
+			} else if (this.categories.length > 0) {
+				// 默认选中第一个分类
+				await this.selectCategory(this.categories[0]);
+				await this.fetchDramasByCategory(this.categories[0].id);
 			}
 		},
-		onLoad() {
-			this.loadCategories();
+		
+		// 选择分类
+		async handleSelectCategory(category) {
+			await this.selectCategory(category);
+			await this.fetchDramasByCategory(category.id);
 		},
-		methods: {
-			loadCategories() {
-				// 调用后端接口获取分类列表
-				uni.request({
-					url: 'http://localhost:8081/api/v1/category/list',
-					method: 'GET',
-					success: (res) => {
-						console.log('分类列表请求成功:', res);
-						// 后端只返回成功标志，使用本地模拟数据
-					},
-					fail: (err) => {
-						console.log('分类列表请求失败:', err);
-					}
-				});
-			},
-			selectCategory(category) {
-				// 跳转到分类详情页
-				uni.switchTab({
-					url: `/pages/index/index?categoryId=${category.id}&categoryName=${category.name}`
-				});
-			}
+		
+		// 跳转到详情页
+		goToDetail(dramaId) {
+			uni.navigateTo({
+				url: `/pages/detail/detail?id=${dramaId}`
+			});
+		},
+		
+		// 检查分类是否被选中
+		isCategorySelected(categoryId) {
+			return this.selectedCategory && this.selectedCategory.id === categoryId;
 		}
 	}
+};
 </script>
 
-<style>
-	.category-container {
-		padding: 20rpx;
-	}
-	
-	.category-list {
-		display: grid;
-		grid-template-columns: repeat(4, 1fr);
-		gap: 30rpx;
-	}
-	
-	.category-item {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		padding: 20rpx;
-		background-color: #f5f5f5;
-		border-radius: 10rpx;
-	}
-	
-	.category-icon {
-		font-size: 60rpx;
-		margin-bottom: 10rpx;
-	}
-	
-	.category-name {
-		font-size: 24rpx;
-		color: #333;
-	}
+<style scoped>
+.category-container {
+	display: flex;
+	flex-direction: column;
+	min-height: 100vh;
+	background-color: #f5f5f5;
+}
+
+/* 分类导航 */
+.category-nav {
+	white-space: nowrap;
+	padding: 20rpx;
+	background-color: #fff;
+	border-bottom: 1rpx solid #eee;
+}
+
+.category-nav-item {
+	display: inline-flex;
+	flex-direction: column;
+	align-items: center;
+	padding: 15rpx 25rpx;
+	margin-right: 20rpx;
+	cursor: pointer;
+	border-radius: 10rpx;
+	transition: all 0.3s ease;
+}
+
+.category-nav-item.active {
+	background-color: #007AFF;
+	color: #fff;
+}
+
+.category-icon {
+	font-size: 50rpx;
+	margin-bottom: 8rpx;
+}
+
+.category-name {
+	font-size: 24rpx;
+}
+
+/* 分类内容 */
+.category-content {
+	flex: 1;
+	padding: 20rpx;
+}
+
+/* 短剧列表 */
+.drama-list {
+	display: grid;
+	grid-template-columns: repeat(2, 1fr);
+	gap: 20rpx;
+}
 </style>

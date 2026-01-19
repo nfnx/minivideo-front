@@ -40,7 +40,7 @@
 				dramaInfo: {
 					id: "1",
 					title: "都市爱情故事",
-					cover: "https://via.placeholder.com/300x400?prompt=urban%20romance%20drama%20cover&image_size=portrait_4_3",
+					cover: "https://picsum.photos/300/400?random=1",
 					description: "讲述都市男女的爱情故事，充满浪漫与温馨，展现了现代年轻人的情感生活和职场挑战。",
 					category: "都市",
 					totalEpisodes: 20,
@@ -166,7 +166,7 @@
 						dramaId: this.dramaId,
 						episodeNumber: i,
 						title: `第${i}集：${this.getEpisodeTitle(i)}`,
-						videoUrl: `https://via.placeholder.com/640x360?prompt=drama%20episode%20${i}&image_size=landscape_16_9`,
+						videoUrl: `https://picsum.photos/640/360?random=${i}`,
 						duration: 600,
 						watched: i <= 2 // 模拟前两集已观看
 					});

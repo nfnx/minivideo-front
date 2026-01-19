@@ -1,4 +1,8 @@
 {
   "navigationBarTitleText": "搜索",
-  "usingComponents": {}
+  "usingComponents": {
+    "drama-card": "/components/DramaCard",
+    "loading": "/components/Loading",
+    "empty-state": "/components/EmptyState"
+  }
 }
