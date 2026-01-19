@@ -1,7 +1,7 @@
 <template>
 	<view class="detail-container">
 		<view class="drama-header">
-			<image src="@/static/logo.png" class="drama-cover" mode="aspectFill"></image>
+			<image :src="dramaInfo.cover" class="drama-cover" mode="aspectFill"></image>
 			<view class="drama-info">
 				<text class="drama-title">{{ dramaInfo.title }}</text>
 				<text class="drama-desc">{{ dramaInfo.description }}</text>
@@ -49,8 +49,6 @@
 				this.loadDramaDetail();
 				this.loadEpisodes();
 				this.checkFavoriteStatus();
-				// 页面加载时自动记录历史记录
-				this.recordHistory();
 			},
 		methods: {
 			loadDramaDetail() {
@@ -144,22 +142,25 @@
 				this.recordHistory();
 			},
 			recordHistory() {
-				// 简单的历史记录实现
+				// 记录观看历史
 				let history = uni.getStorageSync('history') || [];
 				// 移除已存在的记录
 				history = history.filter(item => item.id !== this.dramaId);
 				// 添加到历史记录开头
-				history.unshift({
+				const historyItem = {
 					id: this.dramaId,
 					title: this.dramaInfo.title,
 					cover: this.dramaInfo.cover,
 					lastWatchTime: new Date().toISOString()
-				});
+				};
+				history.unshift(historyItem);
 				// 限制历史记录数量
 				if (history.length > 20) {
 					history = history.slice(0, 20);
 				}
 				uni.setStorageSync('history', history);
+				// 更新Vuex store，同步到个人中心
+				this.$store.dispatch('history/addHistoryItem', historyItem);
 			},
 			getMockEpisodes() {
 				const episodes = [];

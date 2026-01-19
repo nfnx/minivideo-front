@@ -145,20 +145,24 @@
 				uni.showModal({
 					title: '清除缓存',
 					content: '确定要清除所有缓存数据吗？',
-					async success(res) {
+					success: (res) => {
 						if (res.confirm) {
 							try {
-								// 清除本地存储和Vuex状态
+								// 清除本地存储
 								uni.clearStorageSync();
-								await this.$store.dispatch('history/clearHistory');
-								// 清除收藏列表
+								// 清除Vuex中的历史记录
+								this.$store.commit('history/CLEAR_HISTORY');
+								this.$store.commit('history/RESET_PAGINATION');
+								// 清除Vuex中的收藏列表
 								this.$store.commit('favorite/SET_FAVORITES', []);
 								this.$store.commit('favorite/RESET_PAGINATION');
+								// 显示清除成功提示
 								uni.showToast({
 									title: '缓存已清除',
 									icon: 'success'
 								});
 							} catch (error) {
+								console.error('清除缓存失败:', error);
 								uni.showToast({
 									title: '清除失败',
 									icon: 'error'
@@ -171,7 +175,7 @@
 			aboutUs() {
 				uni.showModal({
 					title: '关于我们',
-					content: '微信短剧小程序 v1.0.0\n专注于提供优质短剧内容',
+					content: '云端微剧小程序 v1.0.0\n专注于提供优质短剧内容',
 					showCancel: false
 				});
 			}

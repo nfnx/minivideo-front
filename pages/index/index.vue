@@ -8,11 +8,10 @@
 		
 		<view class="banner-section">
 			<swiper class="banner-swiper" autoplay interval="3000" circular>
-				<swiper-item v-for="(banner, index) in banners" :key="index">
-					<image src="@/static/logo.png" class="banner-image" mode="aspectFill"></image>
+				<swiper-item v-for="(banner, index) in banners" :key="index" @click="goToDetail(banner.id)">
+					<image :src="banner.image" class="banner-image" mode="aspectFill"></image>
 					<view class="banner-content">
 						<text class="banner-title">{{ banner.title }}</text>
-						<text class="banner-desc">{{ banner.description }}</text>
 					</view>
 				</swiper-item>
 			</swiper>
@@ -64,31 +63,26 @@
 			},
 			pagination() {
 				return this.getPagination;
+			},
+			// 使用推荐短剧中的前3个作为轮播图
+			banners() {
+				return this.recommendedDramas.slice(0, 3).map(drama => ({
+					id: drama.id,
+					image: drama.cover,
+					title: drama.title,
+					description: drama.description
+				}));
 			}
 		},
 		data() {
 			return {
-				banners: [
-					{
-						image: "https://picsum.photos/750/300?random=1",
-						title: "都市爱情故事",
-						description: "热播短剧，不容错过"
-					},
-					{
-						image: "https://picsum.photos/750/300?random=2",
-						title: "古装玄幻剧",
-						description: "穿越时空的爱恋"
-					},
-					{
-						image: "https://picsum.photos/750/300?random=3",
-						title: "悬疑推理剧",
-						description: "烧脑剧情，等你来解"
-					}
-				],
 				activeCategory: null
 			}
 		},
 		onLoad(options) {
+			// 加载分类数据
+			this.fetchCategories();
+			
 			// 如果从分类页面跳转携带了分类ID，则使用该分类
 			if (options.categoryId) {
 				this.activeCategory = options.categoryId;

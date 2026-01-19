@@ -1,8 +1,9 @@
-{"pages": [ 
+{
+	"pages": [ 
 		{
 			"path": "pages/index/index",
 			"style": {
-				"navigationBarTitleText": "微信短剧",
+				"navigationBarTitleText": "云端微剧",
 				"enablePullDownRefresh": true,
 				"backgroundTextStyle": "dark"
 			}
@@ -59,7 +60,7 @@
 	],
 	"globalStyle": {
 		"navigationBarTextStyle": "black",
-		"navigationBarTitleText": "微信短剧",
+		"navigationBarTitleText": "云端微剧",
 		"navigationBarBackgroundColor": "#F8F8F8",
 		"backgroundColor": "#F8F8F8"
 	},
@@ -72,26 +73,26 @@
 				{
 					"pagePath": "pages/index/index",
 					"text": "首页",
-					"iconPath": "static/logo.png",
-					"selectedIconPath": "static/logo.png"
+					"iconPath": "static/OIP-C.png",
+					"selectedIconPath": "static/OIP-C.png"
 				},
 				{
 					"pagePath": "pages/category/category",
 					"text": "分类",
-					"iconPath": "static/logo.png",
-					"selectedIconPath": "static/logo.png"
+					"iconPath": "static/OIP-C (1).png",
+					"selectedIconPath": "static/OIP-C (1).png"
 				},
 				{
 					"pagePath": "pages/search/search",
 					"text": "搜索",
-					"iconPath": "static/logo.png",
-					"selectedIconPath": "static/logo.png"
+					"iconPath": "static/OIP-C (2).png",
+					"selectedIconPath": "static/OIP-C (2).png"
 				},
 				{
 					"pagePath": "pages/profile/profile",
 					"text": "我的",
-					"iconPath": "static/logo.png",
-					"selectedIconPath": "static/logo.png"
+					"iconPath": "static/OIP-C (3).png",
+					"selectedIconPath": "static/OIP-C (3).png"
 				}
 			]
 		},

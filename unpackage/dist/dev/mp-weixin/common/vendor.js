@@ -9704,85 +9704,6 @@ function normalizeComponent (
 
 /***/ }),
 /* 33 */
-/*!******************************************************************!*\
-  !*** D:/uniappProjects/miniVideo/front/uni.promisify.adaptor.js ***!
-  \******************************************************************/
-/*! no static exports found */
-/***/ (function(module, exports, __webpack_require__) {
-
-/* WEBPACK VAR INJECTION */(function(uni) {var _typeof = __webpack_require__(/*! @babel/runtime/helpers/typeof */ 13);
-uni.addInterceptor({
-  returnValue: function returnValue(res) {
-    if (!(!!res && (_typeof(res) === "object" || typeof res === "function") && typeof res.then === "function")) {
-      return res;
-    }
-    return new Promise(function (resolve, reject) {
-      res.then(function (res) {
-        if (!res) return resolve(res);
-        return res[0] ? reject(res[0]) : resolve(res[1]);
-      });
-    });
-  }
-});
-/* WEBPACK VAR INJECTION */}.call(this, __webpack_require__(/*! ./node_modules/@dcloudio/uni-mp-weixin/dist/index.js */ 2)["default"]))
-
-/***/ }),
-/* 34 */,
-/* 35 */,
-/* 36 */,
-/* 37 */,
-/* 38 */,
-/* 39 */,
-/* 40 */,
-/* 41 */,
-/* 42 */,
-/* 43 */,
-/* 44 */,
-/* 45 */,
-/* 46 */,
-/* 47 */,
-/* 48 */,
-/* 49 */,
-/* 50 */,
-/* 51 */,
-/* 52 */,
-/* 53 */,
-/* 54 */,
-/* 55 */,
-/* 56 */,
-/* 57 */,
-/* 58 */,
-/* 59 */,
-/* 60 */,
-/* 61 */,
-/* 62 */,
-/* 63 */,
-/* 64 */,
-/* 65 */,
-/* 66 */,
-/* 67 */,
-/* 68 */,
-/* 69 */,
-/* 70 */,
-/* 71 */,
-/* 72 */,
-/* 73 */,
-/* 74 */,
-/* 75 */,
-/* 76 */,
-/* 77 */,
-/* 78 */,
-/* 79 */,
-/* 80 */,
-/* 81 */,
-/* 82 */,
-/* 83 */,
-/* 84 */,
-/* 85 */,
-/* 86 */,
-/* 87 */,
-/* 88 */,
-/* 89 */
 /*!********************************************************!*\
   !*** D:/uniappProjects/miniVideo/front/store/index.js ***!
   \********************************************************/
@@ -9798,12 +9719,12 @@ Object.defineProperty(exports, "__esModule", {
 });
 exports.default = void 0;
 var _vue = _interopRequireDefault(__webpack_require__(/*! vue */ 25));
-var _vuex = _interopRequireDefault(__webpack_require__(/*! vuex */ 90));
-var _drama = _interopRequireDefault(__webpack_require__(/*! ./modules/drama.js */ 91));
-var _category = _interopRequireDefault(__webpack_require__(/*! ./modules/category.js */ 98));
-var _favorite = _interopRequireDefault(__webpack_require__(/*! ./modules/favorite.js */ 100));
-var _history = _interopRequireDefault(__webpack_require__(/*! ./modules/history.js */ 102));
-var _user = _interopRequireDefault(__webpack_require__(/*! ./modules/user.js */ 104));
+var _vuex = _interopRequireDefault(__webpack_require__(/*! vuex */ 34));
+var _drama = _interopRequireDefault(__webpack_require__(/*! ./modules/drama.js */ 35));
+var _category = _interopRequireDefault(__webpack_require__(/*! ./modules/category.js */ 42));
+var _favorite = _interopRequireDefault(__webpack_require__(/*! ./modules/favorite.js */ 44));
+var _history = _interopRequireDefault(__webpack_require__(/*! ./modules/history.js */ 46));
+var _user = _interopRequireDefault(__webpack_require__(/*! ./modules/user.js */ 48));
 // Vuex状态管理主文件
 
 _vue.default.use(_vuex.default);
@@ -9820,7 +9741,7 @@ var _default = new _vuex.default.Store({
 exports.default = _default;
 
 /***/ }),
-/* 90 */
+/* 34 */
 /*!**************************************************************************************!*\
   !*** ./node_modules/@dcloudio/vue-cli-plugin-uni/packages/vuex3/dist/vuex.common.js ***!
   \**************************************************************************************/
@@ -11076,7 +10997,7 @@ module.exports = index_cjs;
 /* WEBPACK VAR INJECTION */}.call(this, __webpack_require__(/*! ./../../../../../webpack/buildin/global.js */ 3)))
 
 /***/ }),
-/* 91 */
+/* 35 */
 /*!****************************************************************!*\
   !*** D:/uniappProjects/miniVideo/front/store/modules/drama.js ***!
   \****************************************************************/
@@ -11091,11 +11012,11 @@ Object.defineProperty(exports, "__esModule", {
   value: true
 });
 exports.default = void 0;
-var _regenerator = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/regenerator */ 92));
+var _regenerator = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/regenerator */ 36));
 var _toConsumableArray2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/toConsumableArray */ 18));
-var _asyncToGenerator2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/asyncToGenerator */ 94));
+var _asyncToGenerator2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/asyncToGenerator */ 38));
 var _defineProperty2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/defineProperty */ 11));
-var _drama = __webpack_require__(/*! ../../api/drama.js */ 95);
+var _drama = __webpack_require__(/*! ../../api/drama.js */ 39);
 function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); enumerableOnly && (symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; })), keys.push.apply(keys, symbols); } return keys; }
 function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = null != arguments[i] ? arguments[i] : {}; i % 2 ? ownKeys(Object(source), !0).forEach(function (key) { (0, _defineProperty2.default)(target, key, source[key]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)) : ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } return target; }
 var state = {
@@ -11476,7 +11397,7 @@ var _default = {
 exports.default = _default;
 
 /***/ }),
-/* 92 */
+/* 36 */
 /*!************************************************************************************************!*\
   !*** ./node_modules/@dcloudio/vue-cli-plugin-uni/packages/@babel/runtime/regenerator/index.js ***!
   \************************************************************************************************/
@@ -11485,11 +11406,11 @@ exports.default = _default;
 
 // TODO(Babel 8): Remove this file.
 
-var runtime = __webpack_require__(/*! @babel/runtime/helpers/regeneratorRuntime */ 93)();
+var runtime = __webpack_require__(/*! @babel/runtime/helpers/regeneratorRuntime */ 37)();
 module.exports = runtime;
 
 /***/ }),
-/* 93 */
+/* 37 */
 /*!*******************************************************************!*\
   !*** ./node_modules/@babel/runtime/helpers/regeneratorRuntime.js ***!
   \*******************************************************************/
@@ -11810,7 +11731,7 @@ function _regeneratorRuntime() {
 module.exports = _regeneratorRuntime, module.exports.__esModule = true, module.exports["default"] = module.exports;
 
 /***/ }),
-/* 94 */
+/* 38 */
 /*!*****************************************************************!*\
   !*** ./node_modules/@babel/runtime/helpers/asyncToGenerator.js ***!
   \*****************************************************************/
@@ -11850,7 +11771,7 @@ function _asyncToGenerator(fn) {
 module.exports = _asyncToGenerator, module.exports.__esModule = true, module.exports["default"] = module.exports;
 
 /***/ }),
-/* 95 */
+/* 39 */
 /*!******************************************************!*\
   !*** D:/uniappProjects/miniVideo/front/api/drama.js ***!
   \******************************************************/
@@ -11865,10 +11786,10 @@ Object.defineProperty(exports, "__esModule", {
   value: true
 });
 exports.searchDramasApi = exports.getRecommendedDramasApi = exports.getDramasByCategoryApi = exports.getDramaDetail = void 0;
-var _regenerator = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/regenerator */ 92));
-var _asyncToGenerator2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/asyncToGenerator */ 94));
-var _index = __webpack_require__(/*! ./index.js */ 96);
-var _mockData = __webpack_require__(/*! ../data/mockData.js */ 97);
+var _regenerator = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/regenerator */ 36));
+var _asyncToGenerator2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/asyncToGenerator */ 38));
+var _index = __webpack_require__(/*! ./index.js */ 40);
+var _mockData = __webpack_require__(/*! ../data/mockData.js */ 41);
 // 短剧相关API
 
 // 获取推荐短剧
@@ -11987,7 +11908,7 @@ var searchDramasApi = /*#__PURE__*/function () {
 exports.searchDramasApi = searchDramasApi;
 
 /***/ }),
-/* 96 */
+/* 40 */
 /*!******************************************************!*\
   !*** D:/uniappProjects/miniVideo/front/api/index.js ***!
   \******************************************************/
@@ -12003,10 +11924,10 @@ Object.defineProperty(exports, "__esModule", {
   value: true
 });
 exports.request = exports.mockData = exports.getApiResult = exports.API_BASE_URL = void 0;
-var _regenerator = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/regenerator */ 92));
-var _asyncToGenerator2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/asyncToGenerator */ 94));
+var _regenerator = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/regenerator */ 36));
+var _asyncToGenerator2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/asyncToGenerator */ 38));
 var _typeof2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/typeof */ 13));
-var mockData = _interopRequireWildcard(__webpack_require__(/*! ../data/mockData.js */ 97));
+var mockData = _interopRequireWildcard(__webpack_require__(/*! ../data/mockData.js */ 41));
 exports.mockData = mockData;
 function _getRequireWildcardCache(nodeInterop) { if (typeof WeakMap !== "function") return null; var cacheBabelInterop = new WeakMap(); var cacheNodeInterop = new WeakMap(); return (_getRequireWildcardCache = function _getRequireWildcardCache(nodeInterop) { return nodeInterop ? cacheNodeInterop : cacheBabelInterop; })(nodeInterop); }
 function _interopRequireWildcard(obj, nodeInterop) { if (!nodeInterop && obj && obj.__esModule) { return obj; } if (obj === null || _typeof3(obj) !== "object" && typeof obj !== "function") { return { default: obj }; } var cache = _getRequireWildcardCache(nodeInterop); if (cache && cache.has(obj)) { return cache.get(obj); } var newObj = {}; var hasPropertyDescriptor = Object.defineProperty && Object.getOwnPropertyDescriptor; for (var key in obj) { if (key !== "default" && Object.prototype.hasOwnProperty.call(obj, key)) { var desc = hasPropertyDescriptor ? Object.getOwnPropertyDescriptor(obj, key) : null; if (desc && (desc.get || desc.set)) { Object.defineProperty(newObj, key, desc); } else { newObj[key] = obj[key]; } } } newObj.default = obj; if (cache) { cache.set(obj, newObj); } return newObj; }
@@ -12119,7 +12040,7 @@ exports.getApiResult = getApiResult;
 /* WEBPACK VAR INJECTION */}.call(this, __webpack_require__(/*! ./node_modules/@dcloudio/uni-mp-weixin/dist/index.js */ 2)["default"]))
 
 /***/ }),
-/* 97 */
+/* 41 */
 /*!**********************************************************!*\
   !*** D:/uniappProjects/miniVideo/front/data/mockData.js ***!
   \**********************************************************/
@@ -12302,7 +12223,8 @@ var getDramasByCategory = function getDramasByCategory(categoryId) {
 // 根据ID获取短剧
 exports.getDramasByCategory = getDramasByCategory;
 var getDramaById = function getDramaById(dramaId) {
-  return dramas.find(function (drama) {
+  var allDramas = generateMoreDramas(50);
+  return allDramas.find(function (drama) {
     return drama.id === dramaId;
   });
 };
@@ -12489,7 +12411,7 @@ exports.storage = storage;
 /* WEBPACK VAR INJECTION */}.call(this, __webpack_require__(/*! ./node_modules/@dcloudio/uni-mp-weixin/dist/index.js */ 2)["default"]))
 
 /***/ }),
-/* 98 */
+/* 42 */
 /*!*******************************************************************!*\
   !*** D:/uniappProjects/miniVideo/front/store/modules/category.js ***!
   \*******************************************************************/
@@ -12504,9 +12426,9 @@ Object.defineProperty(exports, "__esModule", {
   value: true
 });
 exports.default = void 0;
-var _regenerator = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/regenerator */ 92));
-var _asyncToGenerator2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/asyncToGenerator */ 94));
-var _category = __webpack_require__(/*! ../../api/category.js */ 99);
+var _regenerator = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/regenerator */ 36));
+var _asyncToGenerator2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/asyncToGenerator */ 38));
+var _category = __webpack_require__(/*! ../../api/category.js */ 43);
 // 分类相关状态管理
 
 var state = {
@@ -12596,7 +12518,7 @@ var _default = {
 exports.default = _default;
 
 /***/ }),
-/* 99 */
+/* 43 */
 /*!*********************************************************!*\
   !*** D:/uniappProjects/miniVideo/front/api/category.js ***!
   \*********************************************************/
@@ -12611,10 +12533,10 @@ Object.defineProperty(exports, "__esModule", {
   value: true
 });
 exports.getCategories = void 0;
-var _regenerator = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/regenerator */ 92));
-var _asyncToGenerator2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/asyncToGenerator */ 94));
-var _index = __webpack_require__(/*! ./index.js */ 96);
-var _mockData = __webpack_require__(/*! ../data/mockData.js */ 97);
+var _regenerator = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/regenerator */ 36));
+var _asyncToGenerator2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/asyncToGenerator */ 38));
+var _index = __webpack_require__(/*! ./index.js */ 40);
+var _mockData = __webpack_require__(/*! ../data/mockData.js */ 41);
 // 分类相关API
 
 // 获取分类列表
@@ -12643,7 +12565,7 @@ var getCategories = /*#__PURE__*/function () {
 exports.getCategories = getCategories;
 
 /***/ }),
-/* 100 */
+/* 44 */
 /*!*******************************************************************!*\
   !*** D:/uniappProjects/miniVideo/front/store/modules/favorite.js ***!
   \*******************************************************************/
@@ -12658,12 +12580,12 @@ Object.defineProperty(exports, "__esModule", {
   value: true
 });
 exports.default = void 0;
-var _regenerator = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/regenerator */ 92));
-var _asyncToGenerator2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/asyncToGenerator */ 94));
+var _regenerator = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/regenerator */ 36));
+var _asyncToGenerator2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/asyncToGenerator */ 38));
 var _defineProperty2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/defineProperty */ 11));
 var _toConsumableArray2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/toConsumableArray */ 18));
-var _favorite = __webpack_require__(/*! ../../api/favorite.js */ 101);
-var _index = __webpack_require__(/*! ../../api/index.js */ 96);
+var _favorite = __webpack_require__(/*! ../../api/favorite.js */ 45);
+var _index = __webpack_require__(/*! ../../api/index.js */ 40);
 function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); enumerableOnly && (symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; })), keys.push.apply(keys, symbols); } return keys; }
 function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = null != arguments[i] ? arguments[i] : {}; i % 2 ? ownKeys(Object(source), !0).forEach(function (key) { (0, _defineProperty2.default)(target, key, source[key]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)) : ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } return target; }
 var state = {
@@ -12897,7 +12819,7 @@ var _default = {
 exports.default = _default;
 
 /***/ }),
-/* 101 */
+/* 45 */
 /*!*********************************************************!*\
   !*** D:/uniappProjects/miniVideo/front/api/favorite.js ***!
   \*********************************************************/
@@ -12912,9 +12834,9 @@ Object.defineProperty(exports, "__esModule", {
   value: true
 });
 exports.removeFavorite = exports.isFavorited = exports.getFavorites = exports.addFavorite = void 0;
-var _regenerator = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/regenerator */ 92));
-var _asyncToGenerator2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/asyncToGenerator */ 94));
-var _index = __webpack_require__(/*! ./index.js */ 96);
+var _regenerator = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/regenerator */ 36));
+var _asyncToGenerator2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/asyncToGenerator */ 38));
+var _index = __webpack_require__(/*! ./index.js */ 40);
 // 收藏相关API
 
 // 添加收藏
@@ -13029,7 +12951,7 @@ var isFavorited = /*#__PURE__*/function () {
 exports.isFavorited = isFavorited;
 
 /***/ }),
-/* 102 */
+/* 46 */
 /*!******************************************************************!*\
   !*** D:/uniappProjects/miniVideo/front/store/modules/history.js ***!
   \******************************************************************/
@@ -13044,11 +12966,11 @@ Object.defineProperty(exports, "__esModule", {
   value: true
 });
 exports.default = void 0;
-var _regenerator = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/regenerator */ 92));
-var _asyncToGenerator2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/asyncToGenerator */ 94));
+var _regenerator = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/regenerator */ 36));
+var _asyncToGenerator2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/asyncToGenerator */ 38));
 var _defineProperty2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/defineProperty */ 11));
 var _toConsumableArray2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/toConsumableArray */ 18));
-var _history = __webpack_require__(/*! ../../api/history.js */ 103);
+var _history = __webpack_require__(/*! ../../api/history.js */ 47);
 function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); enumerableOnly && (symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; })), keys.push.apply(keys, symbols); } return keys; }
 function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = null != arguments[i] ? arguments[i] : {}; i % 2 ? ownKeys(Object(source), !0).forEach(function (key) { (0, _defineProperty2.default)(target, key, source[key]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)) : ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } return target; }
 var state = {
@@ -13286,7 +13208,7 @@ var _default = {
 exports.default = _default;
 
 /***/ }),
-/* 103 */
+/* 47 */
 /*!********************************************************!*\
   !*** D:/uniappProjects/miniVideo/front/api/history.js ***!
   \********************************************************/
@@ -13301,9 +13223,9 @@ Object.defineProperty(exports, "__esModule", {
   value: true
 });
 exports.getHistory = exports.clearHistory = exports.addHistory = void 0;
-var _regenerator = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/regenerator */ 92));
-var _asyncToGenerator2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/asyncToGenerator */ 94));
-var _index = __webpack_require__(/*! ./index.js */ 96);
+var _regenerator = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/regenerator */ 36));
+var _asyncToGenerator2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/asyncToGenerator */ 38));
+var _index = __webpack_require__(/*! ./index.js */ 40);
 // 历史记录相关API
 
 // 获取历史记录
@@ -13386,7 +13308,7 @@ var addHistory = /*#__PURE__*/function () {
 exports.addHistory = addHistory;
 
 /***/ }),
-/* 104 */
+/* 48 */
 /*!***************************************************************!*\
   !*** D:/uniappProjects/miniVideo/front/store/modules/user.js ***!
   \***************************************************************/
@@ -13401,8 +13323,8 @@ Object.defineProperty(exports, "__esModule", {
   value: true
 });
 exports.default = void 0;
-var _regenerator = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/regenerator */ 92));
-var _asyncToGenerator2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/asyncToGenerator */ 94));
+var _regenerator = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/regenerator */ 36));
+var _asyncToGenerator2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/asyncToGenerator */ 38));
 // 用户相关状态管理
 
 var state = {
@@ -13506,6 +13428,30 @@ var _default = {
   getters: getters
 };
 exports.default = _default;
+/* WEBPACK VAR INJECTION */}.call(this, __webpack_require__(/*! ./node_modules/@dcloudio/uni-mp-weixin/dist/index.js */ 2)["default"]))
+
+/***/ }),
+/* 49 */
+/*!******************************************************************!*\
+  !*** D:/uniappProjects/miniVideo/front/uni.promisify.adaptor.js ***!
+  \******************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+/* WEBPACK VAR INJECTION */(function(uni) {var _typeof = __webpack_require__(/*! @babel/runtime/helpers/typeof */ 13);
+uni.addInterceptor({
+  returnValue: function returnValue(res) {
+    if (!(!!res && (_typeof(res) === "object" || typeof res === "function") && typeof res.then === "function")) {
+      return res;
+    }
+    return new Promise(function (resolve, reject) {
+      res.then(function (res) {
+        if (!res) return resolve(res);
+        return res[0] ? reject(res[0]) : resolve(res[1]);
+      });
+    });
+  }
+});
 /* WEBPACK VAR INJECTION */}.call(this, __webpack_require__(/*! ./node_modules/@dcloudio/uni-mp-weixin/dist/index.js */ 2)["default"]))
 
 /***/ })

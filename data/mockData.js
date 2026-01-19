@@ -146,7 +146,8 @@ export const getDramasByCategory = (categoryId) => {
 
 // 根据ID获取短剧
 export const getDramaById = (dramaId) => {
-  return dramas.find(drama => drama.id === dramaId);
+  const allDramas = generateMoreDramas(50);
+  return allDramas.find(drama => drama.id === dramaId);
 };
 
 // 搜索短剧
