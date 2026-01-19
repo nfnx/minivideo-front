@@ -3,18 +3,18 @@
 		<!-- 视频播放器 -->
 		<view class="video-player" @touchstart="onTouchStart" @touchend="onTouchEnd" @click="togglePlayPause">
 			<video
-				id="videoPlayer"
-				:src="currentEpisode.videoUrl"
-				autoplay
-				class="video"
-				@error="onVideoError"
-				@loadedmetadata="onVideoLoaded"
-				@play="onVideoPlay"
-				@pause="onVideoPause"
-				@ended="onVideoEnded"
-				object-fit="cover"
-				controls="false"
-			></video>
+					id="videoPlayer"
+					:src="currentEpisode.videoUrl"
+					class="video"
+					@error="onVideoError"
+					@loadedmetadata="onVideoLoaded"
+					@play="onVideoPlay"
+					@pause="onVideoPause"
+					@ended="onVideoEnded"
+					object-fit="cover"
+					controls="false"
+					preload="metadata"
+				></video>
 			
 			<!-- 视频覆盖层 -->
 			<view class="video-overlay">
@@ -161,13 +161,13 @@
 			return {
 				dramaId: '',
 				currentEpisodeNumber: 1,
-				totalEpisodes: 20,
+				totalEpisodes: 96,
 				currentEpisode: {
 					id: "1",
 					dramaId: "",
 					episodeNumber: 1,
 					title: "第一集：相遇",
-					videoUrl: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+					videoUrl: "/static/mp4/1.mp4",
 					duration: 600
 				},
 				episodes: [],
@@ -212,10 +212,12 @@
 			}
 		},
 		onLoad(options) {
-			this.dramaId = options.id || options.dramaId;
-			this.currentEpisodeNumber = parseInt(options.episodeNumber) || 1;
-			this.loadEpisodes();
-		},
+				this.dramaId = options.id || options.dramaId;
+				this.currentEpisodeNumber = parseInt(options.episodeNumber) || 1;
+				console.log('onLoad - Current episode number:', this.currentEpisodeNumber);
+				console.log('onLoad - Current video URL:', this.currentEpisode.videoUrl);
+				this.loadEpisodes();
+			},
 		onReady() {
 			// 获取视频上下文
 			this.videoContext = uni.createVideoContext('videoPlayer');
@@ -231,12 +233,16 @@
 						// 后端只返回成功标志，使用本地模拟数据
 						this.episodes = this.getMockEpisodes();
 						this.updateCurrentEpisode();
+            // 打印episodes
+            console.log('episodes:', this.episodes);
 					},
 					fail: (err) => {
 						console.log('剧集列表请求失败:', err);
 						// 使用本地模拟数据
 						this.episodes = this.getMockEpisodes();
 						this.updateCurrentEpisode();
+            // 打印episodes
+            console.log('episodes:', this.episodes);
 					}
 				});
 			},
@@ -247,22 +253,35 @@
 					this.currentEpisode = episode;
 					
 					// 重置视频播放状态
-					this.isPlaying = true;
+					this.isPlaying = false;
 					this.playbackRate = 1.0;
 					this.showSpeedMenu = false;
 					this.showEpisodeList = false;
 					this.showCommentsPanel = false;
 					
-					// 重新加载视频并从头播放
+					// 重新加载视频并从头播放 - 优化播放控制顺序
 					setTimeout(() => {
-						// 先暂停当前播放
-						this.videoContext.pause();
-						// 设置播放位置为0（从头开始）
-						this.videoContext.seek(0);
-						// 重新设置播放速率
-						this.videoContext.playbackRate(this.playbackRate);
-						// 开始播放新视频
-						this.videoContext.play();
+						try {
+							// 先暂停当前播放（如果正在播放）
+							this.videoContext.pause();
+						} catch (e) {
+							// 忽略暂停错误
+						}
+						
+						// 延迟一小段时间确保暂停完成
+						setTimeout(() => {
+							try {
+								// 设置播放位置为0（从头开始）
+								this.videoContext.seek(0);
+								// 重新设置播放速率
+								this.videoContext.playbackRate(this.playbackRate);
+								// 开始播放新视频
+								this.videoContext.play();
+								this.isPlaying = true;
+							} catch (e) {
+								console.log('视频播放控制错误:', e);
+							}
+						}, 100);
 					}, 200);
 				}
 			},
@@ -284,30 +303,15 @@
 				this.showEpisodeList = false;
 			},
 			getMockEpisodes() {
-				// 准备多个不同的视频源
-				const videoUrls = [
-					"https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
-					"https://interactive-examples.mdn.mozilla.net/media/cc0-videos/big-buck-bunny.mp4",
-					"https://assets.mixkit.co/videos/preview/mixkit-woman-walking-with-her-dog-in-the-park-398-large.mp4",
-					"https://assets.mixkit.co/videos/preview/mixkit-man-running-on-the-beach-at-sunset-31-large.mp4",
-					"https://assets.mixkit.co/videos/preview/mixkit-girl-smiling-in-a-park-12-large.mp4",
-					"https://assets.mixkit.co/videos/preview/mixkit-a-tree-with-yellow-flowers-blooming-1173-large.mp4",
-					"https://assets.mixkit.co/videos/preview/mixkit-forest-stream-in-the-sunlight-529-large.mp4",
-					"https://assets.mixkit.co/videos/preview/mixkit-waterfall-in-the-middle-of-the-forest-12-large.mp4",
-					"https://assets.mixkit.co/videos/preview/mixkit-field-of-yellow-flowers-1416-large.mp4",
-					"https://assets.mixkit.co/videos/preview/mixkit-little-girl-laughing-in-a-car-4115-large.mp4"
-				];
-				
 				const episodes = [];
 				for (let i = 1; i <= this.totalEpisodes; i++) {
-					// 为每集分配不同的视频源，循环使用
-					const videoIndex = (i - 1) % videoUrls.length;
+					// 使用本地mp4文件夹中的视频文件
 					episodes.push({
 						id: i.toString(),
 						dramaId: this.dramaId,
 						episodeNumber: i,
-						title: `第${i}集：${this.getEpisodeTitle(i)}`,
-						videoUrl: videoUrls[videoIndex],
+						title: `第${i}集`,
+						videoUrl: `/static/mp4/${i}.mp4`,
 						duration: 600,
 						watched: i <= this.currentEpisodeNumber
 					});
@@ -315,13 +319,32 @@
 				return episodes;
 			},
 			onVideoError(e) {
-				console.log('视频播放错误:', e);
-				this.playStatus = '播放错误';
-				this.isPlaying = false;
-				uni.showToast({
-					title: '视频加载失败',
-					icon: 'none'
-				});
+				console.log('视频播放错误 - 错误对象:', e);
+				console.log('视频播放错误 - 错误类型:', e.detail ? e.detail.errMsg : '未知错误');
+				console.log('当前视频URL:', this.currentEpisode.videoUrl);
+				
+				// 尝试使用已知能正常工作的视频URL作为回退
+				if (this.currentEpisode.videoUrl.startsWith('/static/mp4/')) {
+					console.log('尝试使用回退视频URL...');
+					this.currentEpisode.videoUrl = 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4';
+					uni.showToast({
+						title: '本地视频加载失败，使用回退视频',
+						icon: 'none'
+					});
+					
+					// 重新加载视频
+					setTimeout(() => {
+						this.videoContext = uni.createVideoContext('videoPlayer');
+						this.videoContext.play();
+					}, 100);
+				} else {
+					this.playStatus = '播放错误';
+					this.isPlaying = false;
+					uni.showToast({
+						title: '视频加载失败',
+						icon: 'none'
+					});
+				}
 			},
 			onVideoLoaded(e) {
 				console.log('视频加载成功:', e);

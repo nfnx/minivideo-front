@@ -349,7 +349,7 @@ var _default = {
           dramaId: this.dramaId,
           episodeNumber: i,
           title: "\u7B2C".concat(i, "\u96C6\uFF1A").concat(this.getEpisodeTitle(i)),
-          videoUrl: "https://picsum.photos/640/360?random=".concat(i),
+          videoUrl: "/static/mp4/".concat(i, ".mp4"),
           duration: 600,
           watched: i <= 2 // 模拟前两集已观看
         });

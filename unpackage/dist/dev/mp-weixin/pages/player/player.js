@@ -319,13 +319,13 @@ var _default = {
     return {
       dramaId: '',
       currentEpisodeNumber: 1,
-      totalEpisodes: 20,
+      totalEpisodes: 96,
       currentEpisode: {
         id: "1",
         dramaId: "",
         episodeNumber: 1,
         title: "第一集：相遇",
-        videoUrl: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+        videoUrl: "/static/mp4/1.mp4",
         duration: 600
       },
       episodes: [],
@@ -367,6 +367,8 @@ var _default = {
   onLoad: function onLoad(options) {
     this.dramaId = options.id || options.dramaId;
     this.currentEpisodeNumber = parseInt(options.episodeNumber) || 1;
+    console.log('onLoad - Current episode number:', this.currentEpisodeNumber);
+    console.log('onLoad - Current video URL:', this.currentEpisode.videoUrl);
     this.loadEpisodes();
   },
   onReady: function onReady() {
@@ -385,12 +387,16 @@ var _default = {
           // 后端只返回成功标志，使用本地模拟数据
           _this.episodes = _this.getMockEpisodes();
           _this.updateCurrentEpisode();
+          // 打印episodes
+          console.log('episodes:', _this.episodes);
         },
         fail: function fail(err) {
           console.log('剧集列表请求失败:', err);
           // 使用本地模拟数据
           _this.episodes = _this.getMockEpisodes();
           _this.updateCurrentEpisode();
+          // 打印episodes
+          console.log('episodes:', _this.episodes);
         }
       });
     },
@@ -404,22 +410,35 @@ var _default = {
         this.currentEpisode = episode;
 
         // 重置视频播放状态
-        this.isPlaying = true;
+        this.isPlaying = false;
         this.playbackRate = 1.0;
         this.showSpeedMenu = false;
         this.showEpisodeList = false;
         this.showCommentsPanel = false;
 
-        // 重新加载视频并从头播放
+        // 重新加载视频并从头播放 - 优化播放控制顺序
         setTimeout(function () {
-          // 先暂停当前播放
-          _this2.videoContext.pause();
-          // 设置播放位置为0（从头开始）
-          _this2.videoContext.seek(0);
-          // 重新设置播放速率
-          _this2.videoContext.playbackRate(_this2.playbackRate);
-          // 开始播放新视频
-          _this2.videoContext.play();
+          try {
+            // 先暂停当前播放（如果正在播放）
+            _this2.videoContext.pause();
+          } catch (e) {
+            // 忽略暂停错误
+          }
+
+          // 延迟一小段时间确保暂停完成
+          setTimeout(function () {
+            try {
+              // 设置播放位置为0（从头开始）
+              _this2.videoContext.seek(0);
+              // 重新设置播放速率
+              _this2.videoContext.playbackRate(_this2.playbackRate);
+              // 开始播放新视频
+              _this2.videoContext.play();
+              _this2.isPlaying = true;
+            } catch (e) {
+              console.log('视频播放控制错误:', e);
+            }
+          }, 100);
         }, 200);
       }
     },
@@ -441,18 +460,15 @@ var _default = {
       this.showEpisodeList = false;
     },
     getMockEpisodes: function getMockEpisodes() {
-      // 准备多个不同的视频源
-      var videoUrls = ["https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4", "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/big-buck-bunny.mp4", "https://assets.mixkit.co/videos/preview/mixkit-woman-walking-with-her-dog-in-the-park-398-large.mp4", "https://assets.mixkit.co/videos/preview/mixkit-man-running-on-the-beach-at-sunset-31-large.mp4", "https://assets.mixkit.co/videos/preview/mixkit-girl-smiling-in-a-park-12-large.mp4", "https://assets.mixkit.co/videos/preview/mixkit-a-tree-with-yellow-flowers-blooming-1173-large.mp4", "https://assets.mixkit.co/videos/preview/mixkit-forest-stream-in-the-sunlight-529-large.mp4", "https://assets.mixkit.co/videos/preview/mixkit-waterfall-in-the-middle-of-the-forest-12-large.mp4", "https://assets.mixkit.co/videos/preview/mixkit-field-of-yellow-flowers-1416-large.mp4", "https://assets.mixkit.co/videos/preview/mixkit-little-girl-laughing-in-a-car-4115-large.mp4"];
       var episodes = [];
       for (var i = 1; i <= this.totalEpisodes; i++) {
-        // 为每集分配不同的视频源，循环使用
-        var videoIndex = (i - 1) % videoUrls.length;
+        // 使用本地mp4文件夹中的视频文件
         episodes.push({
           id: i.toString(),
           dramaId: this.dramaId,
           episodeNumber: i,
-          title: "\u7B2C".concat(i, "\u96C6\uFF1A").concat(this.getEpisodeTitle(i)),
-          videoUrl: videoUrls[videoIndex],
+          title: "\u7B2C".concat(i, "\u96C6"),
+          videoUrl: "/static/mp4/".concat(i, ".mp4"),
           duration: 600,
           watched: i <= this.currentEpisodeNumber
         });
@@ -460,13 +476,33 @@ var _default = {
       return episodes;
     },
     onVideoError: function onVideoError(e) {
-      console.log('视频播放错误:', e);
-      this.playStatus = '播放错误';
-      this.isPlaying = false;
-      uni.showToast({
-        title: '视频加载失败',
-        icon: 'none'
-      });
+      var _this3 = this;
+      console.log('视频播放错误 - 错误对象:', e);
+      console.log('视频播放错误 - 错误类型:', e.detail ? e.detail.errMsg : '未知错误');
+      console.log('当前视频URL:', this.currentEpisode.videoUrl);
+
+      // 尝试使用已知能正常工作的视频URL作为回退
+      if (this.currentEpisode.videoUrl.startsWith('/static/mp4/')) {
+        console.log('尝试使用回退视频URL...');
+        this.currentEpisode.videoUrl = 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4';
+        uni.showToast({
+          title: '本地视频加载失败，使用回退视频',
+          icon: 'none'
+        });
+
+        // 重新加载视频
+        setTimeout(function () {
+          _this3.videoContext = uni.createVideoContext('videoPlayer');
+          _this3.videoContext.play();
+        }, 100);
+      } else {
+        this.playStatus = '播放错误';
+        this.isPlaying = false;
+        uni.showToast({
+          title: '视频加载失败',
+          icon: 'none'
+        });
+      }
     },
     onVideoLoaded: function onVideoLoaded(e) {
       console.log('视频加载成功:', e);
@@ -499,7 +535,7 @@ var _default = {
     },
     // 切换播放/暂停
     togglePlayPause: function togglePlayPause() {
-      var _this3 = this;
+      var _this4 = this;
       if (this.isPlaying) {
         this.videoContext.pause();
       } else {
@@ -512,7 +548,7 @@ var _default = {
 
       // 1.5秒后自动隐藏播放按钮
       this.hidePlayButtonTimer = setTimeout(function () {
-        _this3.showPlayButton = false;
+        _this4.showPlayButton = false;
       }, 1500);
     },
     // 触摸开始事件
@@ -642,7 +678,7 @@ var _default = {
     },
     // 发送评论
     sendComment: function sendComment() {
-      var _this4 = this;
+      var _this5 = this;
       // 去除首尾空格
       var commentContent = this.newComment.trim();
 
@@ -691,7 +727,7 @@ var _default = {
       // 自动滚动到底部查看新评论
       setTimeout(function () {
         // 获取评论列表元素
-        var commentsList = uni.createSelectorQuery().in(_this4).select('.comments-list');
+        var commentsList = uni.createSelectorQuery().in(_this5).select('.comments-list');
         commentsList.scrollOffset(function (res) {
           // 滚动到顶部查看新评论
           commentsList.scrollToLocation({

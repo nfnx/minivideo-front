@@ -11935,8 +11935,8 @@ function _interopRequireWildcard(obj, nodeInterop) { if (!nodeInterop && obj && 
 
 // 基础配置
 // 注意：在真机调试时，请将 localhost 改为开发机的实际 IP 地址
-var API_BASE_URL = 'http://172.20.10.8:8081/api/v1';
-// const API_BASE_URL = 'http://localhost:8081/api/v1';
+// const API_BASE_URL = 'http://172.20.10.8:8081/api/v1';
+var API_BASE_URL = 'http://localhost:8081/api/v1';
 
 // 请求封装
 exports.API_BASE_URL = API_BASE_URL;
@@ -12192,7 +12192,7 @@ var generateEpisodes = function generateEpisodes(dramaId, totalEpisodes) {
       dramaId: dramaId,
       episodeNumber: i,
       title: "\u7B2C".concat(i, "\u96C6\uFF1A").concat(titles[i - 1] || "\u5267\u60C5\u53D1\u5C55".concat(i)),
-      videoUrl: "https://picsum.photos/640/360?random=".concat(i),
+      videoUrl: "/static/mp4/".concat(i, ".mp4"),
       duration: 600,
       watched: i <= 2 // 模拟前两集已观看
     });

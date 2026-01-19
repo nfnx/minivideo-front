@@ -116,7 +116,7 @@ export const generateEpisodes = (dramaId, totalEpisodes) => {
       dramaId: dramaId,
       episodeNumber: i,
       title: `第${i}集：${titles[i - 1] || `剧情发展${i}`}`,
-      videoUrl: `https://picsum.photos/640/360?random=${i}`,
+      videoUrl: `/static/mp4/${i}.mp4`,
       duration: 600,
       watched: i <= 2 // 模拟前两集已观看
     });

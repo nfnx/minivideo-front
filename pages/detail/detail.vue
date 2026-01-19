@@ -194,7 +194,7 @@
 						dramaId: this.dramaId,
 						episodeNumber: i,
 						title: `第${i}集：${this.getEpisodeTitle(i)}`,
-						videoUrl: `https://picsum.photos/640/360?random=${i}`,
+						videoUrl: `/static/mp4/${i}.mp4`,
 						duration: 600,
 						watched: i <= 2 // 模拟前两集已观看
 					});
