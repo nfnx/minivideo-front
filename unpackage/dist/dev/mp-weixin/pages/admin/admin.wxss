@@ -1,0 +1,125 @@
+
+.admin-container.data-v-14c8f526 {
+  min-height: 100vh;
+  background-color: #f5f5f5;
+  padding: 20rpx;
+}
+.admin-header.data-v-14c8f526 {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: white;
+  padding: 20rpx;
+  border-radius: 10rpx;
+  margin-bottom: 20rpx;
+}
+.admin-title.data-v-14c8f526 {
+  font-size: 32rpx;
+  font-weight: bold;
+}
+.logout-btn.data-v-14c8f526 {
+  background-color: #ff6b6b;
+  color: white;
+  border-radius: 20rpx;
+  padding: 0 30rpx;
+  height: 50rpx;
+  line-height: 50rpx;
+  font-size: 24rpx;
+}
+.admin-menu.data-v-14c8f526 {
+  display: flex;
+  background-color: white;
+  border-radius: 10rpx;
+  margin-bottom: 20rpx;
+  overflow: hidden;
+}
+.menu-item.data-v-14c8f526 {
+  flex: 1;
+  padding: 20rpx;
+  text-align: center;
+  font-size: 28rpx;
+  color: #666;
+  cursor: pointer;
+}
+.menu-item.active.data-v-14c8f526 {
+  color: #007AFF;
+  border-bottom: 3rpx solid #007AFF;
+}
+.admin-content.data-v-14c8f526 {
+  background-color: white;
+  border-radius: 10rpx;
+  padding: 20rpx;
+}
+.content-header.data-v-14c8f526 {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20rpx;
+}
+.content-title.data-v-14c8f526 {
+  font-size: 28rpx;
+  font-weight: bold;
+}
+.add-btn.data-v-14c8f526 {
+  background-color: #007AFF;
+  color: white;
+  border-radius: 20rpx;
+  padding: 0 30rpx;
+  height: 50rpx;
+  line-height: 50rpx;
+  font-size: 24rpx;
+}
+.drama-list.data-v-14c8f526 {
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+}
+.drama-item.data-v-14c8f526 {
+  display: flex;
+  align-items: center;
+  padding: 20rpx;
+  border: 1rpx solid #eee;
+  border-radius: 10rpx;
+}
+.drama-cover.data-v-14c8f526 {
+  width: 120rpx;
+  height: 160rpx;
+  border-radius: 10rpx;
+  margin-right: 20rpx;
+}
+.drama-info.data-v-14c8f526 {
+  flex: 1;
+}
+.drama-title.data-v-14c8f526 {
+  font-size: 28rpx;
+  font-weight: bold;
+  margin-bottom: 10rpx;
+}
+.drama-meta.data-v-14c8f526 {
+  font-size: 24rpx;
+  color: #999;
+}
+.drama-actions.data-v-14c8f526 {
+  display: flex;
+  flex-direction: column;
+  gap: 10rpx;
+}
+.edit-btn.data-v-14c8f526 {
+  background-color: #007AFF;
+  color: white;
+  border-radius: 20rpx;
+  padding: 0 20rpx;
+  height: 40rpx;
+  line-height: 40rpx;
+  font-size: 20rpx;
+}
+.delete-btn.data-v-14c8f526 {
+  background-color: #ff6b6b;
+  color: white;
+  border-radius: 20rpx;
+  padding: 0 20rpx;
+  height: 40rpx;
+  line-height: 40rpx;
+  font-size: 20rpx;
+}
+

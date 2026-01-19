@@ -1,0 +1,32 @@
+
+.drama-card.data-v-69946068 {
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+}
+.drama-cover.data-v-69946068 {
+  width: 100%;
+  height: 300rpx;
+  border-radius: 10rpx;
+  margin-bottom: 10rpx;
+}
+.drama-info.data-v-69946068 {
+  display: flex;
+  flex-direction: column;
+}
+.drama-title.data-v-69946068 {
+  font-size: 28rpx;
+  font-weight: bold;
+  margin-bottom: 5rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.drama-meta.data-v-69946068 {
+  font-size: 20rpx;
+  color: #999;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+

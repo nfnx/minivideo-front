@@ -1,0 +1,1 @@
+<view class="empty-state data-v-53738e42"><view class="empty-icon data-v-53738e42">{{icon}}</view><text class="empty-text data-v-53738e42">{{text}}</text><block wx:if="{{buttonText}}"><button data-event-opts="{{[['tap',[['handleButtonClick',['$event']]]]]}}" class="empty-button data-v-53738e42" bindtap="__e">{{''+buttonText+''}}</button></block></view>

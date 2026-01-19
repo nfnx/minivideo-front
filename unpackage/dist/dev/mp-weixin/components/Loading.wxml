@@ -1,0 +1,1 @@
+<block wx:if="{{visible}}"><view class="loading-container data-v-31d8889e"><view class="loading-spinner data-v-31d8889e"></view><text class="loading-text data-v-31d8889e">{{message}}</text></view></block>
