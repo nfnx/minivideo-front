@@ -102,6 +102,22 @@ var render = function () {
   var _vm = this
   var _h = _vm.$createElement
   var _c = _vm._self._c || _h
+  var l0 = _vm.__map(_vm.comments, function (comment, __i2__) {
+    var $orig = _vm.__get_orig(comment)
+    var g0 = comment.userName.charAt(0)
+    return {
+      $orig: $orig,
+      g0: g0,
+    }
+  })
+  _vm.$mp.data = Object.assign(
+    {},
+    {
+      $root: {
+        l0: l0,
+      },
+    }
+  )
 }
 var recyclableRender = false
 var staticRenderFns = []
@@ -193,6 +209,111 @@ var _index = __webpack_require__(/*! ../../api/index.js */ 40);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 var _default = {
   data: function data() {
     return {
@@ -204,16 +325,43 @@ var _default = {
         dramaId: "",
         episodeNumber: 1,
         title: "第一集：相遇",
-        videoUrl: "http://wxsnsdy.tc.qq.com/105/20210/snsdyvideodownload?filekey=30280201010421301f0201690402534804102ca905ce620b1241b726bc41dcff44e00204012882540400&bizid=1023&hy=SH&fileparam=302c020101042530230204136ffd93020457e3c4ff02024ef202031e8d7f02030f42400204045a320a0201000400",
+        videoUrl: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
         duration: 600
       },
       episodes: [],
-      videoUrl: "http://wxsnsdy.tc.qq.com/105/20210/snsdyvideodownload?filekey=30280201010421301f0201690402534804102ca905ce620b1241b726bc41dcff44e00204012882540400&bizid=1023&hy=SH&fileparam=302c020101042530230204136ffd93020457e3c4ff02024ef202031e8d7f02030f42400204045a320a0201000400",
       playStatus: '初始化中',
       showPlayButton: false,
       videoContext: null,
       touchStartY: 0,
-      touchEndY: 0
+      touchEndY: 0,
+      // 新添加的状态
+      isPlaying: true,
+      isLiked: false,
+      likeCount: 1234,
+      commentCount: 567,
+      showEpisodeList: false,
+      showCommentsPanel: false,
+      showSpeedMenu: false,
+      playbackRate: 1.0,
+      playbackRates: [0.5, 0.75, 1.0, 1.25, 1.5, 2.0],
+      hidePlayButtonTimer: null,
+      // 评论数据
+      comments: [{
+        id: 1,
+        userName: "用户123",
+        content: "剧情太精彩了！",
+        time: "2小时前",
+        likeCount: 123,
+        isLiked: false
+      }, {
+        id: 2,
+        userName: "追剧达人",
+        content: "演员演技在线，期待下一集！",
+        time: "4小时前",
+        likeCount: 89,
+        isLiked: true
+      }],
+      newComment: ""
     };
   },
   onLoad: function onLoad(options) {
@@ -252,7 +400,27 @@ var _default = {
         return e.episodeNumber === _this2.currentEpisodeNumber;
       });
       if (episode) {
+        // 保存当前剧集信息
         this.currentEpisode = episode;
+
+        // 重置视频播放状态
+        this.isPlaying = true;
+        this.playbackRate = 1.0;
+        this.showSpeedMenu = false;
+        this.showEpisodeList = false;
+        this.showCommentsPanel = false;
+
+        // 重新加载视频并从头播放
+        setTimeout(function () {
+          // 先暂停当前播放
+          _this2.videoContext.pause();
+          // 设置播放位置为0（从头开始）
+          _this2.videoContext.seek(0);
+          // 重新设置播放速率
+          _this2.videoContext.playbackRate(_this2.playbackRate);
+          // 开始播放新视频
+          _this2.videoContext.play();
+        }, 200);
       }
     },
     playPreviousEpisode: function playPreviousEpisode() {
@@ -270,16 +438,21 @@ var _default = {
     playSpecificEpisode: function playSpecificEpisode(episodeNumber) {
       this.currentEpisodeNumber = episodeNumber;
       this.updateCurrentEpisode();
+      this.showEpisodeList = false;
     },
     getMockEpisodes: function getMockEpisodes() {
+      // 准备多个不同的视频源
+      var videoUrls = ["https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4", "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/big-buck-bunny.mp4", "https://assets.mixkit.co/videos/preview/mixkit-woman-walking-with-her-dog-in-the-park-398-large.mp4", "https://assets.mixkit.co/videos/preview/mixkit-man-running-on-the-beach-at-sunset-31-large.mp4", "https://assets.mixkit.co/videos/preview/mixkit-girl-smiling-in-a-park-12-large.mp4", "https://assets.mixkit.co/videos/preview/mixkit-a-tree-with-yellow-flowers-blooming-1173-large.mp4", "https://assets.mixkit.co/videos/preview/mixkit-forest-stream-in-the-sunlight-529-large.mp4", "https://assets.mixkit.co/videos/preview/mixkit-waterfall-in-the-middle-of-the-forest-12-large.mp4", "https://assets.mixkit.co/videos/preview/mixkit-field-of-yellow-flowers-1416-large.mp4", "https://assets.mixkit.co/videos/preview/mixkit-little-girl-laughing-in-a-car-4115-large.mp4"];
       var episodes = [];
       for (var i = 1; i <= this.totalEpisodes; i++) {
+        // 为每集分配不同的视频源，循环使用
+        var videoIndex = (i - 1) % videoUrls.length;
         episodes.push({
           id: i.toString(),
           dramaId: this.dramaId,
           episodeNumber: i,
           title: "\u7B2C".concat(i, "\u96C6\uFF1A").concat(this.getEpisodeTitle(i)),
-          videoUrl: "https://samplelib.com/lib/preview/mp4/sample-5s.mp4",
+          videoUrl: videoUrls[videoIndex],
           duration: 600,
           watched: i <= this.currentEpisodeNumber
         });
@@ -289,6 +462,7 @@ var _default = {
     onVideoError: function onVideoError(e) {
       console.log('视频播放错误:', e);
       this.playStatus = '播放错误';
+      this.isPlaying = false;
       uni.showToast({
         title: '视频加载失败',
         icon: 'none'
@@ -297,6 +471,7 @@ var _default = {
     onVideoLoaded: function onVideoLoaded(e) {
       console.log('视频加载成功:', e);
       this.playStatus = '加载成功';
+      this.isPlaying = true;
       uni.showToast({
         title: '视频加载成功',
         icon: 'success'
@@ -305,10 +480,12 @@ var _default = {
     onVideoPlay: function onVideoPlay(e) {
       console.log('视频开始播放:', e);
       this.playStatus = '正在播放';
+      this.isPlaying = true;
     },
     onVideoPause: function onVideoPause(e) {
       console.log('视频暂停:', e);
       this.playStatus = '已暂停';
+      this.isPlaying = false;
     },
     getEpisodeTitle: function getEpisodeTitle(episodeNumber) {
       var titles = ["相遇", "相识", "相知", "相爱", "误会", "和解", "热恋", "考验", "分离", "重逢", "求婚", "婚礼", "蜜月", "生活", "挑战", "成长", "危机", "解决", "幸福", "结局"];
@@ -316,24 +493,27 @@ var _default = {
     },
     // 返回首页
     goBackHome: function goBackHome() {
-      uni.navigateBack({
-        delta: 1
+      uni.switchTab({
+        url: '/pages/index/index'
       });
     },
     // 切换播放/暂停
     togglePlayPause: function togglePlayPause() {
       var _this3 = this;
-      if (this.playStatus === '正在播放') {
+      if (this.isPlaying) {
         this.videoContext.pause();
-        this.showPlayButton = true;
-        // 1.5秒后自动隐藏播放按钮
-        setTimeout(function () {
-          _this3.showPlayButton = false;
-        }, 1500);
       } else {
         this.videoContext.play();
-        this.showPlayButton = false;
       }
+      this.showPlayButton = true;
+
+      // 清除之前的定时器
+      clearTimeout(this.hidePlayButtonTimer);
+
+      // 1.5秒后自动隐藏播放按钮
+      this.hidePlayButtonTimer = setTimeout(function () {
+        _this3.showPlayButton = false;
+      }, 1500);
     },
     // 触摸开始事件
     onTouchStart: function onTouchStart(e) {
@@ -347,16 +527,200 @@ var _default = {
     // 处理滑动手势
     handleSwipeGesture: function handleSwipeGesture() {
       var deltaY = this.touchEndY - this.touchStartY;
-      var swipeThreshold = 50; // 滑动阈值
+      var swipeThreshold = 100; // 滑动阈值
 
       if (Math.abs(deltaY) > swipeThreshold) {
+        // 关闭所有弹窗
+        this.showEpisodeList = false;
+        this.showCommentsPanel = false;
+        this.showSpeedMenu = false;
         if (deltaY < 0) {
           // 向上滑动，下一集
           this.playNextEpisode();
+          uni.showToast({
+            title: "\u7B2C".concat(this.currentEpisodeNumber, "\u96C6"),
+            icon: 'none'
+          });
         } else {
           // 向下滑动，上一集
           this.playPreviousEpisode();
+          uni.showToast({
+            title: "\u7B2C".concat(this.currentEpisodeNumber, "\u96C6"),
+            icon: 'none'
+          });
         }
+      }
+    },
+    // 新添加的方法
+    // 切换点赞状态
+    toggleLike: function toggleLike() {
+      this.isLiked = !this.isLiked;
+      this.likeCount += this.isLiked ? 1 : -1;
+      uni.showToast({
+        title: this.isLiked ? '已点赞' : '取消点赞',
+        icon: 'success'
+      });
+    },
+    // 显示评论面板
+    showComments: function showComments() {
+      // 确保状态正确更新
+      this.$set(this, 'showCommentsPanel', true);
+      this.$set(this, 'showEpisodeList', false);
+      this.$set(this, 'showSpeedMenu', false);
+
+      // 防止自动隐藏播放按钮
+      clearTimeout(this.hidePlayButtonTimer);
+      this.showPlayButton = false;
+    },
+    // 隐藏评论面板
+    hideComments: function hideComments() {
+      // 使用$set确保状态正确更新
+      this.$set(this, 'showCommentsPanel', false);
+      // 确保其他面板不会被意外影响
+      this.$set(this, 'showSpeedMenu', false);
+    },
+    // 切换剧集列表
+    toggleEpisodeList: function toggleEpisodeList() {
+      // 使用$set确保状态正确更新
+      this.$set(this, 'showEpisodeList', !this.showEpisodeList);
+      this.$set(this, 'showCommentsPanel', false);
+      this.$set(this, 'showSpeedMenu', false);
+
+      // 防止自动隐藏播放按钮
+      clearTimeout(this.hidePlayButtonTimer);
+      this.showPlayButton = false;
+    },
+    // 分享功能
+    onShare: function onShare() {
+      uni.share({
+        provider: 'weixin',
+        scene: 'WXSceneSession',
+        type: 0,
+        title: "\u6211\u6B63\u5728\u770B\u7B2C".concat(this.currentEpisode.episodeNumber, "\u96C6\uFF1A").concat(this.currentEpisode.title),
+        desc: '精彩短剧，快来一起看！',
+        path: "/pages/player/player?id=".concat(this.dramaId, "&episodeNumber=").concat(this.currentEpisode.episodeNumber),
+        imageUrl: '',
+        success: function success() {
+          uni.showToast({
+            title: '分享成功',
+            icon: 'success'
+          });
+        },
+        fail: function fail() {
+          uni.showToast({
+            title: '分享失败',
+            icon: 'none'
+          });
+        }
+      });
+    },
+    // 切换倍速菜单
+    toggleSpeedMenu: function toggleSpeedMenu() {
+      this.showSpeedMenu = !this.showSpeedMenu;
+      this.showEpisodeList = false;
+      this.showCommentsPanel = false;
+    },
+    // 设置播放速度
+    setPlaybackRate: function setPlaybackRate(rate) {
+      this.playbackRate = rate;
+      this.videoContext.playbackRate(rate);
+      this.showSpeedMenu = false;
+      uni.showToast({
+        title: "".concat(rate, "x"),
+        icon: 'none'
+      });
+    },
+    // 点赞评论
+    likeComment: function likeComment(commentId) {
+      var comment = this.comments.find(function (c) {
+        return c.id === commentId;
+      });
+      if (comment) {
+        comment.isLiked = !comment.isLiked;
+        comment.likeCount += comment.isLiked ? 1 : -1;
+      }
+    },
+    // 发送评论
+    sendComment: function sendComment() {
+      var _this4 = this;
+      // 去除首尾空格
+      var commentContent = this.newComment.trim();
+
+      // 验证评论内容
+      if (!commentContent) {
+        uni.showToast({
+          title: '评论内容不能为空',
+          icon: 'none'
+        });
+        return;
+      }
+
+      // 限制评论长度
+      if (commentContent.length > 200) {
+        uni.showToast({
+          title: '评论内容不能超过200字',
+          icon: 'none'
+        });
+        return;
+      }
+
+      // 创建新评论
+      var newComment = {
+        id: Date.now(),
+        userName: "当前用户",
+        content: commentContent,
+        time: "刚刚",
+        likeCount: 0,
+        isLiked: false
+      };
+
+      // 添加到评论列表（模拟发布成功）
+      this.comments.unshift(newComment);
+      // 更新评论数量
+      this.commentCount++;
+      // 清空输入框
+      this.newComment = "";
+
+      // 显示成功提示
+      uni.showToast({
+        title: '评论成功',
+        icon: 'success',
+        duration: 1500
+      });
+
+      // 自动滚动到底部查看新评论
+      setTimeout(function () {
+        // 获取评论列表元素
+        var commentsList = uni.createSelectorQuery().in(_this4).select('.comments-list');
+        commentsList.scrollOffset(function (res) {
+          // 滚动到顶部查看新评论
+          commentsList.scrollToLocation({
+            top: 0,
+            duration: 300
+          });
+        }).exec();
+      }, 100);
+    },
+    // 视频播放结束事件
+    onVideoEnded: function onVideoEnded() {
+      console.log('视频播放结束');
+      this.isPlaying = false;
+
+      // 检查是否有下一集
+      if (this.currentEpisodeNumber < this.totalEpisodes) {
+        // 自动播放下一集
+        this.currentEpisodeNumber++;
+        this.updateCurrentEpisode();
+        uni.showToast({
+          title: "\u6B63\u5728\u64AD\u653E\u7B2C".concat(this.currentEpisodeNumber, "\u96C6"),
+          icon: 'none'
+        });
+      } else {
+        // 全部剧集播放完毕
+        uni.showToast({
+          title: '已播放完所有剧集',
+          icon: 'success'
+        });
       }
     }
   }

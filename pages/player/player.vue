@@ -1,49 +1,154 @@
 <template>
 	<view class="player-container">
-		<view class="video-player" @touchstart="onTouchStart" @touchend="onTouchEnd">
+		<!-- 视频播放器 -->
+		<view class="video-player" @touchstart="onTouchStart" @touchend="onTouchEnd" @click="togglePlayPause">
 			<video
 				id="videoPlayer"
-				src="http://wxsnsdy.tc.qq.com/105/20210/snsdyvideodownload?filekey=30280201010421301f0201690402534804102ca905ce620b1241b726bc41dcff44e00204012882540400&bizid=1023&hy=SH&fileparam=302c020101042530230204136ffd93020457e3c4ff02024ef202031e8d7f02030f42400204045a320a0201000400"
+				:src="currentEpisode.videoUrl"
 				autoplay
 				class="video"
 				@error="onVideoError"
 				@loadedmetadata="onVideoLoaded"
 				@play="onVideoPlay"
 				@pause="onVideoPause"
-				@click="togglePlayPause"
+				@ended="onVideoEnded"
+				object-fit="cover"
+				controls="false"
 			></video>
+			
 			<!-- 视频覆盖层 -->
 			<view class="video-overlay">
-				<!-- 返回按钮 -->
-				<view class="back-button" @click="goBackHome">
-					<text class="back-arrow">←</text>
+				<!-- 顶部导航栏 -->
+				<view class="top-bar">
+					<!-- 返回首页按钮 -->
+					<view class="back-home-button" @click="goBackHome">
+						<text class="back-icon">←</text>
+						<text class="back-text">首页</text>
+					</view>
+					<!-- 剧集标题 -->
+					<view class="episode-title">
+						<text>第{{ currentEpisode.episodeNumber }}集</text>
+					</view>
+					<!-- 占位 -->
+					<view class="placeholder"></view>
 				</view>
-				<!-- 播放/暂停按钮 -->
-				<view class="play-pause-button" :class="{ 'show': showPlayButton }" @click="togglePlayPause">
-					<text class="play-icon">▶</text>
+				
+				<!-- 中央播放/暂停按钮 -->
+				<view class="play-pause-center" :class="{ 'show': showPlayButton }" @click.stop="togglePlayPause">
+					<text class="play-icon">{{ isPlaying ? '❚❚' : '▶' }}</text>
+				</view>
+				
+				<!-- 右侧功能按钮栏 -->
+				<view class="right-controls">
+					<!-- 点赞按钮 -->
+					<view class="control-item" @click.stop="toggleLike">
+						<text class="control-icon">{{ isLiked ? '❤️' : '🤍' }}</text>
+						<text class="control-text">{{ likeCount }}</text>
+					</view>
+					<!-- 评论按钮 -->
+					<view class="control-item" @click.stop="showComments">
+						<text class="control-icon">💬</text>
+						<text class="control-text">{{ commentCount }}</text>
+					</view>
+					<!-- 转发按钮 -->
+					<view class="control-item" @click.stop="onShare">
+						<text class="control-icon">🔄</text>
+						<text class="control-text">分享</text>
+					</view>
+					<!-- 选集按钮 -->
+					<view class="control-item" @click.stop="toggleEpisodeList">
+						<text class="control-icon">📺</text>
+						<text class="control-text">选集</text>
+					</view>
+				</view>
+				
+				<!-- 底部控制栏 -->
+				<view class="bottom-bar">
+					<!-- 剧集信息 -->
+					<view class="episode-info">
+						<text class="episode-name">{{ currentEpisode.title }}</text>
+						<text class="episode-desc">精彩内容，不容错过</text>
+					</view>
+					
+					<!-- 倍速选择按钮 -->
+					<view class="speed-control" @click.stop="toggleSpeedMenu">
+						<text class="speed-text">{{ playbackRate }}x</text>
+						<!-- 倍速选择菜单 -->
+						<view class="speed-menu" v-if="showSpeedMenu">
+							<view 
+								v-for="rate in playbackRates" 
+								:key="rate"
+								class="speed-item"
+								:class="{ 'active': playbackRate === rate }"
+								@click.stop="setPlaybackRate(rate)"
+							>
+								<text>{{ rate }}x</text>
+							</view>
+						</view>
+					</view>
 				</view>
 			</view>
-		</view>
-		<!-- 剧集信息和控制按钮 -->
-		<view class="player-info">
-			<text class="current-episode-info">第{{ currentEpisode.episodeNumber }}集: {{ currentEpisode.title }}</text>
 		</view>
 		
-		<!-- 底部剧集选择列表 -->
-		<view class="episode-list-container">
+		<!-- 剧集选择列表 -->
+		<view class="episode-list-container" :class="{ 'show': showEpisodeList }">
 			<view class="episode-list-header">
-				<text class="list-title">剧集选择</text>
-			</view>
-			<view class="episode-grid">
-				<view
-					v-for="episode in episodes"
-					:key="episode.id"
-					class="episode-item"
-					:class="{ 'current': episode.episodeNumber === currentEpisode.episodeNumber, 'watched': episode.watched }"
-					@click="playSpecificEpisode(episode.episodeNumber)"
-				>
-					<text class="episode-number">{{ episode.episodeNumber }}</text>
+					<text class="list-title">选集</text>
+					<text class="close-btn" @click.stop="toggleEpisodeList">✕</text>
 				</view>
+			<view class="episode-scroll">
+				<view class="episode-grid">
+					<view
+						v-for="episode in episodes"
+						:key="episode.id"
+						class="episode-item"
+						:class="{ 
+							'current': episode.episodeNumber === currentEpisode.episodeNumber, 
+							'watched': episode.watched 
+						}"
+						@click="playSpecificEpisode(episode.episodeNumber)"
+					>
+						<text class="episode-number">{{ episode.episodeNumber }}</text>
+					</view>
+				</view>
+			</view>
+		</view>
+		
+		<!-- 评论弹窗 -->
+		<view class="comments-container" :class="{ 'show': showCommentsPanel }">
+			<view class="comments-header">
+					<text class="comments-title">评论 ({{ commentCount }})</text>
+					<text class="close-btn" @click.stop="hideComments">✕</text>
+				</view>
+			<view class="comments-list">
+				<view v-for="comment in comments" :key="comment.id" class="comment-item">
+					<view class="comment-avatar">
+						<text class="avatar-text">{{ comment.userName.charAt(0) }}</text>
+					</view>
+					<view class="comment-content">
+						<view class="comment-header">
+							<text class="comment-username">{{ comment.userName }}</text>
+							<text class="comment-time">{{ comment.time }}</text>
+						</view>
+						<text class="comment-text">{{ comment.content }}</text>
+						<view class="comment-actions">
+							<text class="like-btn" @click="likeComment(comment.id)">
+								{{ comment.isLiked ? '❤️' : '🤍' }} {{ comment.likeCount }}
+							</text>
+						</view>
+					</view>
+				</view>
+			</view>
+			<view class="comment-input-area">
+				<input 
+	type="text" 
+	placeholder="写下你的评论..." 
+	class="comment-input" 
+	v-model="newComment" 
+	@confirm="sendComment"
+	:focus="showCommentsPanel"
+/>
+				<button class="send-btn" @click="sendComment">发送</button>
 			</view>
 		</view>
 	</view>
@@ -62,16 +167,48 @@
 					dramaId: "",
 					episodeNumber: 1,
 					title: "第一集：相遇",
-					videoUrl: "http://wxsnsdy.tc.qq.com/105/20210/snsdyvideodownload?filekey=30280201010421301f0201690402534804102ca905ce620b1241b726bc41dcff44e00204012882540400&bizid=1023&hy=SH&fileparam=302c020101042530230204136ffd93020457e3c4ff02024ef202031e8d7f02030f42400204045a320a0201000400",
+					videoUrl: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
 					duration: 600
 				},
 				episodes: [],
-				videoUrl: "http://wxsnsdy.tc.qq.com/105/20210/snsdyvideodownload?filekey=30280201010421301f0201690402534804102ca905ce620b1241b726bc41dcff44e00204012882540400&bizid=1023&hy=SH&fileparam=302c020101042530230204136ffd93020457e3c4ff02024ef202031e8d7f02030f42400204045a320a0201000400",
 				playStatus: '初始化中',
 				showPlayButton: false,
 				videoContext: null,
 				touchStartY: 0,
-				touchEndY: 0
+				touchEndY: 0,
+				
+				// 新添加的状态
+				isPlaying: true,
+				isLiked: false,
+				likeCount: 1234,
+				commentCount: 567,
+				showEpisodeList: false,
+				showCommentsPanel: false,
+				showSpeedMenu: false,
+				playbackRate: 1.0,
+				playbackRates: [0.5, 0.75, 1.0, 1.25, 1.5, 2.0],
+				hidePlayButtonTimer: null,
+				
+				// 评论数据
+				comments: [
+					{
+						id: 1,
+						userName: "用户123",
+						content: "剧情太精彩了！",
+						time: "2小时前",
+						likeCount: 123,
+						isLiked: false
+					},
+					{
+						id: 2,
+						userName: "追剧达人",
+						content: "演员演技在线，期待下一集！",
+						time: "4小时前",
+						likeCount: 89,
+						isLiked: true
+					}
+				],
+				newComment: ""
 			}
 		},
 		onLoad(options) {
@@ -106,7 +243,27 @@
 			updateCurrentEpisode() {
 				const episode = this.episodes.find(e => e.episodeNumber === this.currentEpisodeNumber);
 				if (episode) {
+					// 保存当前剧集信息
 					this.currentEpisode = episode;
+					
+					// 重置视频播放状态
+					this.isPlaying = true;
+					this.playbackRate = 1.0;
+					this.showSpeedMenu = false;
+					this.showEpisodeList = false;
+					this.showCommentsPanel = false;
+					
+					// 重新加载视频并从头播放
+					setTimeout(() => {
+						// 先暂停当前播放
+						this.videoContext.pause();
+						// 设置播放位置为0（从头开始）
+						this.videoContext.seek(0);
+						// 重新设置播放速率
+						this.videoContext.playbackRate(this.playbackRate);
+						// 开始播放新视频
+						this.videoContext.play();
+					}, 200);
 				}
 			},
 			playPreviousEpisode() {
@@ -124,16 +281,33 @@
 			playSpecificEpisode(episodeNumber) {
 				this.currentEpisodeNumber = episodeNumber;
 				this.updateCurrentEpisode();
+				this.showEpisodeList = false;
 			},
 			getMockEpisodes() {
+				// 准备多个不同的视频源
+				const videoUrls = [
+					"https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+					"https://interactive-examples.mdn.mozilla.net/media/cc0-videos/big-buck-bunny.mp4",
+					"https://assets.mixkit.co/videos/preview/mixkit-woman-walking-with-her-dog-in-the-park-398-large.mp4",
+					"https://assets.mixkit.co/videos/preview/mixkit-man-running-on-the-beach-at-sunset-31-large.mp4",
+					"https://assets.mixkit.co/videos/preview/mixkit-girl-smiling-in-a-park-12-large.mp4",
+					"https://assets.mixkit.co/videos/preview/mixkit-a-tree-with-yellow-flowers-blooming-1173-large.mp4",
+					"https://assets.mixkit.co/videos/preview/mixkit-forest-stream-in-the-sunlight-529-large.mp4",
+					"https://assets.mixkit.co/videos/preview/mixkit-waterfall-in-the-middle-of-the-forest-12-large.mp4",
+					"https://assets.mixkit.co/videos/preview/mixkit-field-of-yellow-flowers-1416-large.mp4",
+					"https://assets.mixkit.co/videos/preview/mixkit-little-girl-laughing-in-a-car-4115-large.mp4"
+				];
+				
 				const episodes = [];
 				for (let i = 1; i <= this.totalEpisodes; i++) {
+					// 为每集分配不同的视频源，循环使用
+					const videoIndex = (i - 1) % videoUrls.length;
 					episodes.push({
 						id: i.toString(),
 						dramaId: this.dramaId,
 						episodeNumber: i,
 						title: `第${i}集：${this.getEpisodeTitle(i)}`,
-						videoUrl: "https://samplelib.com/lib/preview/mp4/sample-5s.mp4",
+						videoUrl: videoUrls[videoIndex],
 						duration: 600,
 						watched: i <= this.currentEpisodeNumber
 					});
@@ -143,6 +317,7 @@
 			onVideoError(e) {
 				console.log('视频播放错误:', e);
 				this.playStatus = '播放错误';
+				this.isPlaying = false;
 				uni.showToast({
 					title: '视频加载失败',
 					icon: 'none'
@@ -151,6 +326,7 @@
 			onVideoLoaded(e) {
 				console.log('视频加载成功:', e);
 				this.playStatus = '加载成功';
+				this.isPlaying = true;
 				uni.showToast({
 					title: '视频加载成功',
 					icon: 'success'
@@ -159,10 +335,12 @@
 			onVideoPlay(e) {
 				console.log('视频开始播放:', e);
 				this.playStatus = '正在播放';
+				this.isPlaying = true;
 			},
 			onVideoPause(e) {
 				console.log('视频暂停:', e);
 				this.playStatus = '已暂停';
+				this.isPlaying = false;
 			},
 			getEpisodeTitle(episodeNumber) {
 				const titles = [
@@ -173,23 +351,26 @@
 			},
 			// 返回首页
 			goBackHome() {
-				uni.navigateBack({
-					delta: 1
+				uni.switchTab({
+					url: '/pages/index/index'
 				});
 			},
 			// 切换播放/暂停
 			togglePlayPause() {
-				if (this.playStatus === '正在播放') {
+				if (this.isPlaying) {
 					this.videoContext.pause();
-					this.showPlayButton = true;
-					// 1.5秒后自动隐藏播放按钮
-					setTimeout(() => {
-						this.showPlayButton = false;
-					}, 1500);
 				} else {
 					this.videoContext.play();
-					this.showPlayButton = false;
 				}
+				this.showPlayButton = true;
+				
+				// 清除之前的定时器
+				clearTimeout(this.hidePlayButtonTimer);
+				
+				// 1.5秒后自动隐藏播放按钮
+				this.hidePlayButtonTimer = setTimeout(() => {
+					this.showPlayButton = false;
+				}, 1500);
 			},
 			// 触摸开始事件
 			onTouchStart(e) {
@@ -203,16 +384,208 @@
 			// 处理滑动手势
 			handleSwipeGesture() {
 				const deltaY = this.touchEndY - this.touchStartY;
-				const swipeThreshold = 50; // 滑动阈值
+				const swipeThreshold = 100; // 滑动阈值
 				
 				if (Math.abs(deltaY) > swipeThreshold) {
+					// 关闭所有弹窗
+					this.showEpisodeList = false;
+					this.showCommentsPanel = false;
+					this.showSpeedMenu = false;
+					
 					if (deltaY < 0) {
 						// 向上滑动，下一集
 						this.playNextEpisode();
+						uni.showToast({
+							title: `第${this.currentEpisodeNumber}集`,
+							icon: 'none'
+						});
 					} else {
 						// 向下滑动，上一集
 						this.playPreviousEpisode();
+						uni.showToast({
+							title: `第${this.currentEpisodeNumber}集`,
+							icon: 'none'
+						});
 					}
+				}
+			},
+			
+			// 新添加的方法
+			// 切换点赞状态
+			toggleLike() {
+				this.isLiked = !this.isLiked;
+				this.likeCount += this.isLiked ? 1 : -1;
+				uni.showToast({
+					title: this.isLiked ? '已点赞' : '取消点赞',
+					icon: 'success'
+				});
+			},
+			
+			// 显示评论面板
+			showComments() {
+				// 确保状态正确更新
+				this.$set(this, 'showCommentsPanel', true);
+				this.$set(this, 'showEpisodeList', false);
+				this.$set(this, 'showSpeedMenu', false);
+				
+				// 防止自动隐藏播放按钮
+				clearTimeout(this.hidePlayButtonTimer);
+				this.showPlayButton = false;
+			},
+			
+			// 隐藏评论面板
+			hideComments() {
+				// 使用$set确保状态正确更新
+				this.$set(this, 'showCommentsPanel', false);
+				// 确保其他面板不会被意外影响
+				this.$set(this, 'showSpeedMenu', false);
+			},
+			
+			// 切换剧集列表
+			toggleEpisodeList() {
+				// 使用$set确保状态正确更新
+				this.$set(this, 'showEpisodeList', !this.showEpisodeList);
+				this.$set(this, 'showCommentsPanel', false);
+				this.$set(this, 'showSpeedMenu', false);
+				
+				// 防止自动隐藏播放按钮
+				clearTimeout(this.hidePlayButtonTimer);
+				this.showPlayButton = false;
+			},
+			
+			// 分享功能
+			onShare() {
+				uni.share({
+					provider: 'weixin',
+					scene: 'WXSceneSession',
+					type: 0,
+					title: `我正在看第${this.currentEpisode.episodeNumber}集：${this.currentEpisode.title}`,
+					desc: '精彩短剧，快来一起看！',
+					path: `/pages/player/player?id=${this.dramaId}&episodeNumber=${this.currentEpisode.episodeNumber}`,
+					imageUrl: '',
+					success: () => {
+						uni.showToast({
+							title: '分享成功',
+							icon: 'success'
+						});
+					},
+					fail: () => {
+						uni.showToast({
+							title: '分享失败',
+							icon: 'none'
+						});
+					}
+				});
+			},
+			
+			// 切换倍速菜单
+			toggleSpeedMenu() {
+				this.showSpeedMenu = !this.showSpeedMenu;
+				this.showEpisodeList = false;
+				this.showCommentsPanel = false;
+			},
+			
+			// 设置播放速度
+			setPlaybackRate(rate) {
+				this.playbackRate = rate;
+				this.videoContext.playbackRate(rate);
+				this.showSpeedMenu = false;
+				uni.showToast({
+					title: `${rate}x`,
+					icon: 'none'
+				});
+			},
+			
+			// 点赞评论
+			likeComment(commentId) {
+				const comment = this.comments.find(c => c.id === commentId);
+				if (comment) {
+					comment.isLiked = !comment.isLiked;
+					comment.likeCount += comment.isLiked ? 1 : -1;
+				}
+			},
+			
+			// 发送评论
+			sendComment() {
+				// 去除首尾空格
+				const commentContent = this.newComment.trim();
+				
+				// 验证评论内容
+				if (!commentContent) {
+					uni.showToast({
+						title: '评论内容不能为空',
+						icon: 'none'
+					});
+					return;
+				}
+				
+				// 限制评论长度
+				if (commentContent.length > 200) {
+					uni.showToast({
+						title: '评论内容不能超过200字',
+						icon: 'none'
+					});
+					return;
+				}
+				
+				// 创建新评论
+				const newComment = {
+					id: Date.now(),
+					userName: "当前用户",
+					content: commentContent,
+					time: "刚刚",
+					likeCount: 0,
+					isLiked: false
+				};
+				
+				// 添加到评论列表（模拟发布成功）
+				this.comments.unshift(newComment);
+				// 更新评论数量
+				this.commentCount++;
+				// 清空输入框
+				this.newComment = "";
+				
+				// 显示成功提示
+				uni.showToast({
+					title: '评论成功',
+					icon: 'success',
+					duration: 1500
+				});
+				
+				// 自动滚动到底部查看新评论
+				setTimeout(() => {
+					// 获取评论列表元素
+					const commentsList = uni.createSelectorQuery().in(this).select('.comments-list');
+					commentsList.scrollOffset((res) => {
+						// 滚动到顶部查看新评论
+						commentsList.scrollToLocation({
+							top: 0,
+							duration: 300
+						});
+					}).exec();
+				}, 100);
+			},
+			
+			// 视频播放结束事件
+			onVideoEnded() {
+				console.log('视频播放结束');
+				this.isPlaying = false;
+				
+				// 检查是否有下一集
+				if (this.currentEpisodeNumber < this.totalEpisodes) {
+					// 自动播放下一集
+					this.currentEpisodeNumber++;
+					this.updateCurrentEpisode();
+					uni.showToast({
+						title: `正在播放第${this.currentEpisodeNumber}集`,
+						icon: 'none'
+					});
+				} else {
+					// 全部剧集播放完毕
+					uni.showToast({
+						title: '已播放完所有剧集',
+						icon: 'success'
+					});
 				}
 			}
 		}
@@ -227,22 +600,23 @@
 		box-sizing: border-box;
 	}
 	
+	/* 主容器 */
 	.player-container {
 		width: 100vw;
 		height: 100vh;
-		display: flex;
-		flex-direction: column;
 		background-color: #000;
 		color: white;
 		overflow: hidden;
+		position: relative;
 	}
 	
-	/* 视频播放器样式 - 占满整个屏幕 */
+	/* 视频播放器 - 占满全屏 */
 	.video-player {
 		width: 100%;
 		height: 100vh;
 		position: relative;
 		background-color: #000;
+		touch-action: pan-y;
 	}
 	
 	.video {
@@ -259,131 +633,439 @@
 		width: 100%;
 		height: 100%;
 		display: flex;
-		justify-content: center;
-		align-items: center;
+		flex-direction: column;
+		justify-content: space-between;
 		pointer-events: none;
 	}
 	
-	/* 返回按钮 */
-	.back-button {
-		position: absolute;
-		top: 40rpx;
-		left: 30rpx;
-		width: 70rpx;
-		height: 70rpx;
-		border-radius: 50%;
-		background-color: rgba(0, 0, 0, 0.3);
+	/* 顶部导航栏 */
+	.top-bar {
 		display: flex;
-		justify-content: center;
+		justify-content: space-between;
 		align-items: center;
-		pointer-events: auto;
+		padding: 40rpx 30rpx 20rpx;
+		background: linear-gradient(to bottom, rgba(0, 0, 0, 0.7), transparent);
 		z-index: 10;
 	}
 	
-	.back-arrow {
-		color: rgba(255, 255, 255, 0.8);
-		font-size: 50rpx;
-		font-weight: bold;
+	/* 返回首页按钮 */
+	.back-home-button {
+		display: flex;
+		align-items: center;
+		padding: 10rpx 20rpx;
+		background-color: rgba(0, 0, 0, 0.5);
+		border-radius: 40rpx;
+		pointer-events: auto;
 	}
 	
-	/* 播放/暂停按钮 */
-	.play-pause-button {
+	.back-icon {
+		color: #fff;
+		font-size: 40rpx;
+		font-weight: bold;
+		margin-right: 5rpx;
+	}
+	
+	.back-text {
+		color: #fff;
+		font-size: 28rpx;
+		font-weight: 500;
+	}
+	
+	/* 剧集标题 */
+	.episode-title {
+		color: #fff;
+		font-size: 32rpx;
+		font-weight: bold;
+		text-shadow: 0 2rpx 4rpx rgba(0, 0, 0, 0.5);
+	}
+	
+	/* 占位 */
+	.placeholder {
+		width: 120rpx;
+	}
+	
+	/* 中央播放/暂停按钮 */
+	.play-pause-center {
+		position: absolute;
+		top: 50%;
+		left: 50%;
+		transform: translate(-50%, -50%);
 		width: 150rpx;
 		height: 150rpx;
 		border-radius: 50%;
-		background-color: rgba(0, 0, 0, 0.4);
+		background-color: rgba(0, 0, 0, 0.5);
 		display: flex;
 		justify-content: center;
 		align-items: center;
 		pointer-events: auto;
 		opacity: 0;
 		transition: opacity 0.3s ease;
+		z-index: 5;
 	}
 	
-	.play-pause-button.show {
+	.play-pause-center.show {
 		opacity: 1;
 	}
 	
 	.play-icon {
-		color: rgba(255, 255, 255, 0.9);
+		color: #fff;
 		font-size: 80rpx;
 		font-weight: bold;
 		margin-left: 10rpx;
 	}
 	
-	/* 剧集信息 */
-	.player-info {
+	/* 右侧功能按钮栏 */
+	.right-controls {
 		position: absolute;
-		bottom: 150rpx;
-		left: 0;
-		width: 100%;
-		padding: 20rpx 30rpx;
-		text-align: center;
-		background: linear-gradient(to top, rgba(0, 0, 0, 0.7), transparent);
+		right: 30rpx;
+		top: 50%;
+		transform: translateY(-50%);
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 40rpx;
+		pointer-events: auto;
 		z-index: 10;
 	}
 	
-	.current-episode-info {
+	/* 功能按钮项 */
+	.control-item {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 10rpx;
+		cursor: pointer;
+	}
+	
+	.control-icon {
+		font-size: 50rpx;
+		color: #fff;
+	}
+	
+	.control-text {
+		font-size: 24rpx;
+		color: #fff;
+		background-color: rgba(0, 0, 0, 0.5);
+		padding: 5rpx 15rpx;
+		border-radius: 20rpx;
+		white-space: nowrap;
+	}
+	
+	/* 底部控制栏 */
+	.bottom-bar {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		padding: 30rpx;
+		background: linear-gradient(to top, rgba(0, 0, 0, 0.8), transparent);
+		pointer-events: auto;
+		z-index: 10;
+	}
+	
+	/* 剧集信息 */
+	.episode-info {
+		display: flex;
+		flex-direction: column;
+		gap: 10rpx;
+	}
+	
+	.episode-name {
 		font-size: 32rpx;
 		font-weight: bold;
 		color: #fff;
 		text-shadow: 0 2rpx 4rpx rgba(0, 0, 0, 0.5);
 	}
 	
-	/* 底部剧集选择列表 */
-	.episode-list-container {
+	.episode-desc {
+		font-size: 24rpx;
+		color: rgba(255, 255, 255, 0.8);
+	}
+	
+	/* 倍速控制 */
+	.speed-control {
+		position: relative;
+		padding: 15rpx 25rpx;
+		background-color: rgba(255, 255, 255, 0.2);
+		border-radius: 30rpx;
+		cursor: pointer;
+	}
+	
+	.speed-text {
+		font-size: 28rpx;
+		font-weight: bold;
+		color: #fff;
+	}
+	
+	/* 倍速选择菜单 */
+	.speed-menu {
 		position: absolute;
-		bottom: 0;
-		left: 0;
-		width: 100%;
-		max-height: 300rpx;
-		overflow-y: auto;
+		bottom: 100%;
+		right: 0;
+		margin-bottom: 20rpx;
 		background-color: rgba(0, 0, 0, 0.9);
+		border-radius: 15rpx;
+		padding: 10rpx;
+		min-width: 120rpx;
 		z-index: 20;
 	}
 	
+	.speed-item {
+		padding: 15rpx 25rpx;
+		text-align: center;
+		border-radius: 10rpx;
+		cursor: pointer;
+		transition: background-color 0.2s ease;
+	}
+	
+	.speed-item.active {
+		background-color: rgba(255, 255, 255, 0.2);
+	}
+	
+	/* 剧集选择列表 */
+	.episode-list-container {
+		position: absolute;
+		bottom: -100%;
+		left: 0;
+		width: 100%;
+		height: 70%;
+		background-color: rgba(0, 0, 0, 0.95);
+		transition: bottom 0.3s ease;
+		z-index: 30;
+	}
+	
+	.episode-list-container.show {
+		bottom: 0;
+	}
+	
 	.episode-list-header {
-		padding: 20rpx 30rpx;
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		padding: 30rpx;
 		border-bottom: 1rpx solid #333;
 	}
 	
 	.list-title {
+		font-size: 36rpx;
+		font-weight: bold;
+		color: #fff;
+	}
+	
+	.close-btn {
+		font-size: 40rpx;
+		color: #fff;
+		cursor: pointer;
+	}
+	
+	.episode-scroll {
+		height: calc(100% - 100rpx);
+		overflow-y: auto;
+		padding: 20rpx;
+	}
+	
+	/* 剧集网格 */
+	.episode-grid {
+		display: grid;
+		grid-template-columns: repeat(5, 1fr);
+		gap: 20rpx;
+	}
+	
+	.episode-item {
+		padding: 25rpx 0;
+		background-color: #333;
+		border-radius: 15rpx;
+		text-align: center;
+		cursor: pointer;
+		transition: all 0.3s ease;
+	}
+	
+	.episode-item:hover {
+		background-color: #555;
+		transform: scale(1.05);
+	}
+	
+	.episode-item.current {
+		background-color: #FF6B6B;
+		box-shadow: 0 4rpx 12rpx rgba(255, 107, 107, 0.5);
+	}
+	
+	.episode-item.watched {
+		background-color: #4ECDC4;
+	}
+	
+	.episode-number {
 		font-size: 32rpx;
 		font-weight: bold;
 		color: #fff;
 	}
 	
-	.episode-grid {
-		display: grid;
-		grid-template-columns: repeat(5, 1fr);
-		gap: 15rpx;
+	/* 评论容器 */
+	.comments-container {
+		position: absolute;
+		bottom: -100%;
+		left: 0;
+		width: 100%;
+		height: 80%;
+		background-color: rgba(0, 0, 0, 0.95);
+		transition: bottom 0.3s ease;
+		z-index: 31; /* 比剧集列表高1 */
+	}
+	
+	.comments-container.show {
+		bottom: 0;
+	}
+	
+	.comments-header {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		padding: 30rpx;
+		border-bottom: 1rpx solid #333;
+	}
+	
+	.comments-title {
+		font-size: 36rpx;
+		font-weight: bold;
+		color: #fff;
+	}
+	
+	.comments-list {
+		height: calc(100% - 200rpx);
+		overflow-y: auto;
 		padding: 20rpx;
 	}
 	
-	.episode-item {
+	.comment-item {
+		display: flex;
+		gap: 20rpx;
 		padding: 20rpx 0;
-		background-color: #333;
-		border-radius: 10rpx;
-		text-align: center;
-		cursor: pointer;
-		transition: background-color 0.3s ease;
+		border-bottom: 1rpx solid #333;
 	}
 	
-	.episode-item:hover {
-		background-color: #555;
+	.comment-avatar {
+		width: 70rpx;
+		height: 70rpx;
+		border-radius: 50%;
+		background-color: #FF6B6B;
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		flex-shrink: 0;
 	}
 	
-	.episode-item.current {
-		background-color: #007AFF;
-	}
-	
-	.episode-item.watched {
-		background-color: #4CAF50;
-	}
-	
-	.episode-number {
-		font-size: 28rpx;
+	.avatar-text {
+		font-size: 32rpx;
 		font-weight: bold;
+		color: #fff;
 	}
-
+	
+	.comment-content {
+		flex: 1;
+		min-width: 0;
+	}
+	
+	.comment-header {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		margin-bottom: 10rpx;
+	}
+	
+	.comment-username {
+		font-size: 28rpx;
+		font-weight: 600;
+		color: #fff;
+	}
+	
+	.comment-time {
+		font-size: 22rpx;
+		color: rgba(255, 255, 255, 0.6);
+	}
+	
+	.comment-text {
+		font-size: 26rpx;
+		color: rgba(255, 255, 255, 0.9);
+		line-height: 1.5;
+		margin-bottom: 15rpx;
+		word-wrap: break-word;
+	}
+	
+	.comment-actions {
+		display: flex;
+		align-items: center;
+	}
+	
+	.like-btn {
+		font-size: 24rpx;
+		color: rgba(255, 255, 255, 0.6);
+		cursor: pointer;
+		display: flex;
+		align-items: center;
+		gap: 5rpx;
+	}
+	
+	/* 评论输入区域 */
+	.comment-input-area {
+		display: flex;
+		align-items: center;
+		gap: 20rpx;
+		padding: 20rpx 30rpx;
+		border-top: 1rpx solid #333;
+		background-color: rgba(0, 0, 0, 0.8);
+	}
+	
+	.comment-input {
+		flex: 1;
+		padding: 20rpx 30rpx;
+		background-color: rgba(255, 255, 255, 0.1);
+		border: none;
+		border-radius: 50rpx;
+		color: #fff;
+		font-size: 28rpx;
+	}
+	
+	.send-btn {
+		padding: 20rpx 40rpx;
+		background-color: #FF6B6B;
+		border: none;
+		border-radius: 50rpx;
+		color: #fff;
+		font-size: 28rpx;
+		font-weight: 600;
+		cursor: pointer;
+	}
+	
+	/* 滚动条样式 */
+	::-webkit-scrollbar {
+		width: 8rpx;
+	}
+	
+	::-webkit-scrollbar-track {
+		background: rgba(255, 255, 255, 0.1);
+	}
+	
+	::-webkit-scrollbar-thumb {
+		background: rgba(255, 255, 255, 0.3);
+		border-radius: 4rpx;
+	}
+	
+	::-webkit-scrollbar-thumb:hover {
+		background: rgba(255, 255, 255, 0.5);
+	}
+	
+	/* 适配不同屏幕 */
+	@media screen and (max-width: 375px) {
+		.episode-grid {
+			grid-template-columns: repeat(4, 1fr);
+			gap: 15rpx;
+		}
+		
+		.control-icon {
+			font-size: 45rpx;
+		}
+		
+		.control-text {
+			font-size: 22rpx;
+		}
+	}
 </style>
