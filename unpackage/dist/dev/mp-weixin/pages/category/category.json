@@ -1,5 +1,7 @@
 {
   "navigationBarTitleText": "分类",
+  "enablePullDownRefresh": true,
+  "backgroundTextStyle": "dark",
   "usingComponents": {
     "drama-card": "/components/DramaCard",
     "loading": "/components/Loading",

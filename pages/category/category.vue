@@ -135,6 +135,19 @@ export default {
 				}
 			},
 			
+			// 下拉刷新
+			onPullDownRefresh() {
+				if (this.selectedCategory) {
+					this.fetchDramasByCategory({
+						categoryId: this.selectedCategory.id,
+						page: 1,
+						pageSize: 10
+					}).then(() => {
+						uni.stopPullDownRefresh();
+					});
+				}
+			},
+			
 			// 跳转到详情页
 			goToDetail(dramaId) {
 				uni.navigateTo({

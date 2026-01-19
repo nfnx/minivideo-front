@@ -119,7 +119,17 @@ export default {
 		
 		// 搜索
 		async search() {
-			if (!this.keyword.trim()) return;
+			if (!this.keyword.trim()) {
+				// 清空搜索结果
+				this.$store.commit('drama/SET_SEARCH_RESULTS', []);
+				// 显示提示
+				uni.showToast({
+					title: '请输入想要搜索的短剧',
+					icon: 'none',
+					duration: 2000
+				});
+				return;
+			}
 			
 			// 添加到搜索历史
 			this.addToSearchHistory(this.keyword.trim());

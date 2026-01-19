@@ -218,22 +218,30 @@ var _default = {
             switch (_context.prev = _context.next) {
               case 0:
                 if (_this.keyword.trim()) {
-                  _context.next = 2;
+                  _context.next = 4;
                   break;
                 }
+                // 清空搜索结果
+                _this.$store.commit('drama/SET_SEARCH_RESULTS', []);
+                // 显示提示
+                uni.showToast({
+                  title: '请输入想要搜索的短剧',
+                  icon: 'none',
+                  duration: 2000
+                });
                 return _context.abrupt("return");
-              case 2:
+              case 4:
                 // 添加到搜索历史
                 _this.addToSearchHistory(_this.keyword.trim());
 
                 // 执行搜索
-                _context.next = 5;
+                _context.next = 7;
                 return _this.searchDramas({
                   keyword: _this.keyword.trim(),
                   page: 1,
                   pageSize: 10
                 });
-              case 5:
+              case 7:
               case "end":
                 return _context.stop();
             }

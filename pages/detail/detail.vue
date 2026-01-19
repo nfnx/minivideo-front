@@ -34,7 +34,12 @@
 
 <script>
 	import { API_BASE_URL } from '../../api/index.js';
+	import { mapState, mapGetters, mapActions } from 'vuex';
 	export default {
+		computed: {
+			...mapGetters('favorite', ['isFavorited']),
+			...mapState('favorite', ['loading'])
+		},
 		data() {
 			return {
 				dramaId: '',
@@ -49,18 +54,17 @@
 					rate: 4.8,
 					updateTime: "2026-01-13"
 				},
-				episodes: [],
-				isFavorited: false
+				episodes: []
 			}
 		},
 		onLoad(options) {
-			this.dramaId = options.id;
-			this.loadDramaDetail();
-			this.loadEpisodes();
-			this.checkFavoriteStatus();
-			// 页面加载时自动记录历史记录
-			this.recordHistory();
-		},
+				this.dramaId = options.id;
+				this.loadDramaDetail();
+				this.loadEpisodes();
+				this.checkFavoriteStatus();
+				// 页面加载时自动记录历史记录
+				this.recordHistory();
+			},
 		methods: {
 			loadDramaDetail() {
 				// 调用后端接口获取短剧详情
@@ -104,7 +108,7 @@
 					favorites = favorites.filter(id => id !== this.dramaId);
 					// 调用后端取消收藏接口
 					uni.request({
-					url: `${API_BASE_URL}/favorite/remove`,
+						url: `${API_BASE_URL}/favorite/remove`,
 						method: 'POST',
 						data: { dramaId: this.dramaId },
 						success: (res) => {
@@ -119,7 +123,7 @@
 					favorites.push(this.dramaId);
 					// 调用后端添加收藏接口
 					uni.request({
-					url: `${API_BASE_URL}/favorite/add`,
+						url: `${API_BASE_URL}/favorite/add`,
 						method: 'POST',
 						data: { dramaId: this.dramaId },
 						success: (res) => {

@@ -9,7 +9,8 @@ export const categories = [
   { id: "5", name: "喜剧", icon: "😂" },
   { id: "6", name: "动作", icon: "💥" },
   { id: "7", name: "爱情", icon: "❤️" },
-  { id: "8", name: "奇幻", icon: "🧙" }
+  { id: "8", name: "奇幻", icon: "🧙" },
+  { id: "9", name: "纪录片", icon: "📹" }
 ];
 
 // Banner数据

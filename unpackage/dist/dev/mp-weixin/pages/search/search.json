@@ -1,5 +1,7 @@
 {
   "navigationBarTitleText": "搜索",
+  "enablePullDownRefresh": true,
+  "backgroundTextStyle": "dark",
   "usingComponents": {
     "drama-card": "/components/DramaCard",
     "loading": "/components/Loading",

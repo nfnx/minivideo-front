@@ -12172,6 +12172,10 @@ var categories = [{
   id: "8",
   name: "奇幻",
   icon: "🧙"
+}, {
+  id: "9",
+  name: "纪录片",
+  icon: "📹"
 }];
 
 // Banner数据

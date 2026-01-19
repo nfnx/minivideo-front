@@ -352,6 +352,18 @@ var _default = {
         this.loadMoreCategoryDramas(this.selectedCategory.id);
       }
     },
+    // 下拉刷新
+    onPullDownRefresh: function onPullDownRefresh() {
+      if (this.selectedCategory) {
+        this.fetchDramasByCategory({
+          categoryId: this.selectedCategory.id,
+          page: 1,
+          pageSize: 10
+        }).then(function () {
+          uni.stopPullDownRefresh();
+        });
+      }
+    },
     // 跳转到详情页
     goToDetail: function goToDetail(dramaId) {
       uni.navigateTo({

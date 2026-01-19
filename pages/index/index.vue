@@ -125,6 +125,23 @@
 					}
 				}
 			},
+			
+			// 下拉刷新
+			onPullDownRefresh() {
+				if (this.activeCategory) {
+					this.fetchDramasByCategory({
+						categoryId: this.activeCategory,
+						page: 1,
+						pageSize: 10
+					}).then(() => {
+						uni.stopPullDownRefresh();
+					});
+				} else {
+					this.fetchRecommendedDramas({ page: 1, pageSize: 10 }).then(() => {
+						uni.stopPullDownRefresh();
+					});
+				}
+			},
 			goToSearch() {
 				uni.switchTab({
 					url: '/pages/search/search'
