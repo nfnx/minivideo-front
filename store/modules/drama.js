@@ -1,5 +1,5 @@
 // 短剧相关状态管理
-import { getRecommendedDramas, getDramasByCategory, getDramaDetail, searchDramas } from '../../api/drama.js';
+import { getRecommendedDramasApi, getDramasByCategoryApi, getDramaDetail, searchDramasApi } from '../../api/drama.js';
 
 const state = {
   recommendedDramas: [],
@@ -57,11 +57,24 @@ const mutations = {
 
 const actions = {
   // 获取推荐短剧
-  async fetchRecommendedDramas({ commit }) {
+  async fetchRecommendedDramas({ commit, state }, { page = 1, pageSize = 10, append = false } = {}) {
     commit('SET_LOADING', true);
     try {
-      const dramas = await getRecommendedDramas();
-      commit('SET_RECOMMENDED_DRAMAS', dramas);
+      const result = await getRecommendedDramasApi(page, pageSize);
+      
+      if (append) {
+        commit('SET_RECOMMENDED_DRAMAS', [...state.recommendedDramas, ...result.data]);
+      } else {
+        commit('SET_RECOMMENDED_DRAMAS', result.data);
+        commit('RESET_PAGINATION');
+      }
+      
+      commit('SET_PAGINATION', {
+        currentPage: result.currentPage,
+        pageSize: result.pageSize,
+        totalItems: result.totalItems,
+        totalPages: result.totalPages
+      });
     } catch (error) {
       commit('SET_ERROR', error.message);
       console.error('获取推荐短剧失败:', error);
@@ -71,11 +84,24 @@ const actions = {
   },
   
   // 根据分类获取短剧
-  async fetchDramasByCategory({ commit }, categoryId) {
+  async fetchDramasByCategory({ commit, state }, { categoryId, page = 1, pageSize = 10, append = false } = {}) {
     commit('SET_LOADING', true);
     try {
-      const dramas = await getDramasByCategory(categoryId);
-      commit('SET_CATEGORY_DRAMAS', dramas);
+      const result = await getDramasByCategoryApi(categoryId, page, pageSize);
+      
+      if (append) {
+        commit('SET_CATEGORY_DRAMAS', [...state.categoryDramas, ...result.data]);
+      } else {
+        commit('SET_CATEGORY_DRAMAS', result.data);
+        commit('RESET_PAGINATION');
+      }
+      
+      commit('SET_PAGINATION', {
+        currentPage: result.currentPage,
+        pageSize: result.pageSize,
+        totalItems: result.totalItems,
+        totalPages: result.totalPages
+      });
     } catch (error) {
       commit('SET_ERROR', error.message);
       console.error('根据分类获取短剧失败:', error);
@@ -107,17 +133,17 @@ const actions = {
         commit('RESET_PAGINATION');
       }
       
-      const results = await searchDramas(keyword, page, pageSize);
+      const result = await searchDramasApi(keyword, page, pageSize);
       
       // 更新搜索结果
-      commit('SET_SEARCH_RESULTS', page === 1 ? results.data : [...state.searchResults, ...results.data]);
+      commit('SET_SEARCH_RESULTS', page === 1 ? result.data : [...state.searchResults, ...result.data]);
       
       // 更新分页信息
       commit('SET_PAGINATION', {
-        currentPage: page,
-        pageSize: pageSize,
-        totalItems: results.total,
-        totalPages: Math.ceil(results.total / pageSize)
+        currentPage: result.currentPage,
+        pageSize: result.pageSize,
+        totalItems: result.totalItems,
+        totalPages: result.totalPages
       });
     } catch (error) {
       commit('SET_ERROR', error.message);
@@ -136,6 +162,31 @@ const actions = {
       keyword,
       page: nextPage,
       pageSize: state.pagination.pageSize
+    });
+  },
+  
+  // 加载更多推荐短剧
+  async loadMoreRecommendedDramas({ commit, state, dispatch }) {
+    if (state.pagination.currentPage >= state.pagination.totalPages) return;
+    
+    const nextPage = state.pagination.currentPage + 1;
+    await dispatch('fetchRecommendedDramas', {
+      page: nextPage,
+      pageSize: state.pagination.pageSize,
+      append: true
+    });
+  },
+  
+  // 加载更多分类短剧
+  async loadMoreCategoryDramas({ commit, state, dispatch }, categoryId) {
+    if (state.pagination.currentPage >= state.pagination.totalPages) return;
+    
+    const nextPage = state.pagination.currentPage + 1;
+    await dispatch('fetchDramasByCategory', {
+      categoryId,
+      page: nextPage,
+      pageSize: state.pagination.pageSize,
+      append: true
     });
   }
 };

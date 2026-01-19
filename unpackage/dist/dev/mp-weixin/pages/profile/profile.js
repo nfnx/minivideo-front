@@ -103,13 +103,27 @@ var render = function () {
   var _h = _vm.$createElement
   var _c = _vm._self._c || _h
   var g0 = _vm.showFavorites ? _vm.favorites.length : null
-  var g1 = _vm.showHistory ? _vm.history.length : null
+  var g1 = _vm.showFavorites ? _vm.loading && _vm.favorites.length > 0 : null
+  var g2 =
+    _vm.showFavorites && !g1
+      ? !_vm.hasMoreResults && _vm.favorites.length > 0
+      : null
+  var g3 = _vm.showHistory ? _vm.history.length : null
+  var g4 = _vm.showHistory ? _vm.loading && _vm.history.length > 0 : null
+  var g5 =
+    _vm.showHistory && !g4
+      ? !_vm.hasMoreResults && _vm.history.length > 0
+      : null
   _vm.$mp.data = Object.assign(
     {},
     {
       $root: {
         g0: g0,
         g1: g1,
+        g2: g2,
+        g3: g3,
+        g4: g4,
+        g5: g5,
       },
     }
   )
@@ -148,145 +162,51 @@ __webpack_require__.r(__webpack_exports__);
 "use strict";
 /* WEBPACK VAR INJECTION */(function(uni) {
 
+var _interopRequireDefault = __webpack_require__(/*! @babel/runtime/helpers/interopRequireDefault */ 4);
 Object.defineProperty(exports, "__esModule", {
   value: true
 });
 exports.default = void 0;
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+var _regenerator = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/regenerator */ 92));
+var _asyncToGenerator2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/asyncToGenerator */ 94));
+var _defineProperty2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/defineProperty */ 11));
+var _vuex = __webpack_require__(/*! vuex */ 90);
+function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); enumerableOnly && (symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; })), keys.push.apply(keys, symbols); } return keys; }
+function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = null != arguments[i] ? arguments[i] : {}; i % 2 ? ownKeys(Object(source), !0).forEach(function (key) { (0, _defineProperty2.default)(target, key, source[key]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)) : ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } return target; }
 var _default = {
+  computed: _objectSpread(_objectSpread(_objectSpread(_objectSpread({}, (0, _vuex.mapState)('history', ['history', 'loading'])), (0, _vuex.mapState)('favorite', ['favorites'])), (0, _vuex.mapGetters)('history', ['hasMoreResults'])), (0, _vuex.mapGetters)('favorite', {
+    hasMoreFavorites: 'hasMoreResults'
+  })),
   data: function data() {
     return {
       showFavorites: false,
-      showHistory: false,
-      favorites: [],
-      history: []
+      showHistory: false
     };
   },
   onLoad: function onLoad() {
-    this.loadFavorites();
-    this.loadHistory();
+    this.loadData();
   },
-  methods: {
-    loadFavorites: function loadFavorites() {
-      var _this = this;
-      // 调用后端接口获取收藏列表
-      uni.request({
-        url: 'http://localhost:8081/api/v1/favorite/list',
-        method: 'GET',
-        success: function success(res) {
-          console.log('收藏列表请求成功:', res);
-          // 后端只返回成功标志，使用本地存储数据
-          _this.getLocalFavorites();
-        },
-        fail: function fail(err) {
-          console.log('收藏列表请求失败:', err);
-          _this.getLocalFavorites();
+  methods: _objectSpread(_objectSpread(_objectSpread({}, (0, _vuex.mapActions)('history', ['fetchHistory', 'loadMoreHistory'])), (0, _vuex.mapActions)('favorite', ['fetchFavorites', 'loadMoreFavorites'])), {}, {
+    loadData: function loadData() {
+      // 加载历史记录和收藏列表
+      this.fetchHistory({
+        page: 1,
+        pageSize: 10
+      });
+      this.fetchFavorites({
+        page: 1,
+        pageSize: 10
+      });
+    },
+    // 触底加载更多
+    onReachBottom: function onReachBottom() {
+      if (!this.loading) {
+        if (this.showHistory && this.hasMoreResults) {
+          this.loadMoreHistory();
+        } else if (this.showFavorites && this.hasMoreFavorites) {
+          this.loadMoreFavorites();
         }
-      });
-    },
-    loadHistory: function loadHistory() {
-      var _this2 = this;
-      // 调用后端接口获取历史记录
-      uni.request({
-        url: 'http://localhost:8081/api/v1/history/list',
-        method: 'GET',
-        success: function success(res) {
-          console.log('历史记录请求成功:', res);
-          // 后端只返回成功标志，使用本地存储数据
-          _this2.getLocalHistory();
-        },
-        fail: function fail(err) {
-          console.log('历史记录请求失败:', err);
-          _this2.getLocalHistory();
-        }
-      });
-    },
-    getLocalFavorites: function getLocalFavorites() {
-      var favoriteIds = uni.getStorageSync('favorites') || [];
-      // 模拟收藏数据
-      this.favorites = favoriteIds.map(function (id) {
-        return {
-          id: id,
-          title: "\u6536\u85CF\u7684\u77ED\u5267".concat(id),
-          cover: "https://picsum.photos/300/400?random=".concat(id),
-          category: "都市",
-          totalEpisodes: 20
-        };
-      });
-    },
-    getLocalHistory: function getLocalHistory() {
-      this.history = uni.getStorageSync('history') || [];
+      }
     },
     goToFavorites: function goToFavorites() {
       this.showFavorites = true;
@@ -302,13 +222,51 @@ var _default = {
       });
     },
     clearCache: function clearCache() {
-      uni.clearStorageSync();
-      uni.showToast({
-        title: '缓存已清除',
-        icon: 'success'
+      uni.showModal({
+        title: '清除缓存',
+        content: '确定要清除所有缓存数据吗？',
+        success: function success(res) {
+          var _this = this;
+          return (0, _asyncToGenerator2.default)( /*#__PURE__*/_regenerator.default.mark(function _callee() {
+            return _regenerator.default.wrap(function _callee$(_context) {
+              while (1) {
+                switch (_context.prev = _context.next) {
+                  case 0:
+                    if (!res.confirm) {
+                      _context.next = 13;
+                      break;
+                    }
+                    _context.prev = 1;
+                    // 清除本地存储和Vuex状态
+                    uni.clearStorageSync();
+                    _context.next = 5;
+                    return _this.$store.dispatch('history/clearHistory');
+                  case 5:
+                    _context.next = 7;
+                    return _this.$store.dispatch('favorite/fetchFavorites');
+                  case 7:
+                    uni.showToast({
+                      title: '缓存已清除',
+                      icon: 'success'
+                    });
+                    _context.next = 13;
+                    break;
+                  case 10:
+                    _context.prev = 10;
+                    _context.t0 = _context["catch"](1);
+                    uni.showToast({
+                      title: '清除失败',
+                      icon: 'error'
+                    });
+                  case 13:
+                  case "end":
+                    return _context.stop();
+                }
+              }
+            }, _callee, null, [[1, 10]]);
+          }))();
+        }
       });
-      this.favorites = [];
-      this.history = [];
     },
     aboutUs: function aboutUs() {
       uni.showModal({
@@ -317,7 +275,7 @@ var _default = {
         showCancel: false
       });
     }
-  }
+  })
 };
 exports.default = _default;
 /* WEBPACK VAR INJECTION */}.call(this, __webpack_require__(/*! ./node_modules/@dcloudio/uni-mp-weixin/dist/index.js */ 2)["default"]))

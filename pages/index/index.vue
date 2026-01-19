@@ -32,17 +32,40 @@
 			<text class="section-title">推荐短剧</text>
 			<view class="drama-list">
 				<view v-for="drama in recommendedDramas" :key="drama.id" class="drama-item" @click="goToDetail(drama.id)">
-					<image src="@/static/logo.png" class="drama-cover" mode="aspectFill"></image>
-					<text class="drama-title">{{ drama.title }}</text>
-					<text class="drama-info">{{ drama.totalEpisodes }}集 | {{ drama.playCount }}次播放</text>
-				</view>
+						<image :src="drama.cover" class="drama-cover" mode="aspectFill"></image>
+						<text class="drama-title">{{ drama.title }}</text>
+						<text class="drama-info">{{ drama.totalEpisodes }}集 | {{ drama.playCount }}次播放</text>
+					</view>
+					
+					<!-- 加载更多 -->
+					<view v-if="loading && recommendedDramas.length > 0" class="loading-more">
+						<text>加载中...</text>
+					</view>
+					
+					<view v-else-if="!hasMoreResults && recommendedDramas.length > 0" class="no-more">
+						<text>已加载全部内容</text>
+					</view>
 			</view>
 		</view>
 	</view>
 </template>
 
 <script>
+	import { mapState, mapGetters, mapActions } from 'vuex';
+	import { API_BASE_URL } from '../../api/index.js';
 	export default {
+		computed: {
+			...mapState('category', ['categories', 'loading']),
+			...mapGetters('drama', ['getRecommendedDramas', 'getPagination', 'hasMoreResults']),
+			
+			// 别名，方便在模板中使用
+			recommendedDramas() {
+				return this.getRecommendedDramas;
+			},
+			pagination() {
+				return this.getPagination;
+			}
+		},
 		data() {
 			return {
 				banners: [
@@ -62,14 +85,6 @@
 						description: "烧脑剧情，等你来解"
 					}
 				],
-				categories: [
-					{ id: "1", name: "都市", icon: "🏙️" },
-					{ id: "2", name: "古装", icon: "👑" },
-					{ id: "3", name: "悬疑", icon: "🔍" },
-					{ id: "4", name: "科幻", icon: "🚀" },
-					{ id: "5", name: "喜剧", icon: "😂" }
-				],
-				recommendedDramas: [],
 				activeCategory: null
 			}
 		},
@@ -83,159 +98,32 @@
 			}
 		},
 		methods: {
+			...mapActions('drama', ['fetchRecommendedDramas', 'fetchDramasByCategory', 'loadMoreRecommendedDramas', 'loadMoreCategoryDramas']),
+			...mapActions('category', ['fetchCategories']),
+			
 			loadRecommendedDramas() {
-				// 调用后端接口获取推荐短剧
-				uni.request({
-					url: 'http://localhost:8081/api/v1/drama/recommend',
-					method: 'GET',
-					success: (res) => {
-						console.log('推荐短剧请求成功:', res);
-						// 后端只返回成功标志，使用本地模拟数据
-						this.recommendedDramas = this.getMockRecommendedDramas();
-					},
-					fail: (err) => {
-						console.log('推荐短剧请求失败:', err);
-						// 使用本地模拟数据
-						this.recommendedDramas = this.getMockRecommendedDramas();
-					}
-				});
+				// 使用Vuex action获取推荐短剧
+				this.fetchRecommendedDramas({ page: 1, pageSize: 10 });
 			},
+			
 			loadDramasByCategory() {
-				// 调用后端接口获取分类短剧
-				uni.request({
-					url: `http://localhost:8081/api/v1/drama/category/${this.activeCategory}`,
-					method: 'GET',
-					success: (res) => {
-						console.log('分类短剧请求成功:', res);
-						// 后端只返回成功标志，使用本地模拟数据
-						this.recommendedDramas = this.getMockCategoryDramas();
-					},
-					fail: (err) => {
-						console.log('分类短剧请求失败:', err);
-						// 使用本地模拟数据
-						this.recommendedDramas = this.getMockCategoryDramas();
-					}
+				// 使用Vuex action获取分类短剧
+				this.fetchDramasByCategory({
+					categoryId: this.activeCategory,
+					page: 1,
+					pageSize: 10
 				});
 			},
-			getMockRecommendedDramas() {
-				return [
-					{
-						id: "1",
-						title: "都市爱情故事",
-						cover: "https://picsum.photos/300/400?random=1",
-						category: "都市",
-						totalEpisodes: 20,
-						playCount: 12345,
-						rate: 4.8
-					},
-					{
-						id: "2",
-						title: "古装玄幻剧",
-						cover: "https://picsum.photos/300/400?random=2",
-						category: "古装",
-						totalEpisodes: 18,
-						playCount: 9876,
-						rate: 4.6
-					},
-					{
-						id: "3",
-						title: "悬疑推理剧",
-						cover: "https://picsum.photos/300/400?random=3",
-						category: "悬疑",
-						totalEpisodes: 24,
-						playCount: 8765,
-						rate: 4.9
-					},
-					{
-						id: "4",
-						title: "科幻未来剧",
-						cover: "https://picsum.photos/300/400?random=4",
-						category: "科幻",
-						totalEpisodes: 16,
-						playCount: 7654,
-						rate: 4.7
+			
+			// 触底加载更多
+			onReachBottom() {
+				if (!this.loading && this.hasMoreResults) {
+					if (this.activeCategory) {
+						this.loadMoreCategoryDramas(this.activeCategory);
+					} else {
+						this.loadMoreRecommendedDramas();
 					}
-				];
-			},
-			getMockCategoryDramas() {
-				// 根据分类ID返回对应的短剧
-				const categoryMap = {
-					"1": [
-						{
-							id: "1",
-							title: "都市爱情故事",
-							cover: "https://picsum.photos/300/400?random=1",
-							category: "都市",
-							totalEpisodes: 20,
-							playCount: 12345,
-							rate: 4.8
-						},
-						{
-							id: "5",
-							title: "现代都市情感剧",
-							cover: "https://picsum.photos/300/400?random=5",
-							category: "都市",
-							totalEpisodes: 18,
-							playCount: 6543,
-							rate: 4.5
-						}
-					],
-					"2": [
-						{
-							id: "2",
-							title: "古装玄幻剧",
-							cover: "https://picsum.photos/300/400?random=2",
-							category: "古装",
-							totalEpisodes: 18,
-							playCount: 9876,
-							rate: 4.6
-						},
-						{
-							id: "6",
-							title: "宫廷秘史",
-							cover: "https://picsum.photos/300/400?random=6",
-							category: "古装",
-							totalEpisodes: 22,
-							playCount: 7890,
-							rate: 4.7
-						}
-					],
-					"3": [
-						{
-							id: "3",
-							title: "悬疑推理剧",
-							cover: "https://picsum.photos/300/400?random=3",
-							category: "悬疑",
-							totalEpisodes: 24,
-							playCount: 8765,
-							rate: 4.9
-						}
-					],
-					"4": [
-						{
-							id: "4",
-							title: "科幻未来剧",
-							cover: "https://picsum.photos/300/400?random=4",
-							category: "科幻",
-							totalEpisodes: 16,
-							playCount: 7654,
-							rate: 4.7
-						}
-					],
-					"5": [
-						{
-							id: "7",
-							title: "喜剧搞笑剧",
-							cover: "https://picsum.photos/300/400?random=7",
-							category: "喜剧",
-							totalEpisodes: 20,
-							playCount: 5432,
-							rate: 4.4
-						}
-					]
-				};
-				
-				return categoryMap[this.activeCategory] || this.getMockRecommendedDramas();
+				}
 			},
 			goToSearch() {
 				uni.switchTab({
@@ -243,8 +131,13 @@
 				});
 			},
 			goToCategory(categoryId, categoryName) {
+				// 使用Vuex存储选中的分类，避免switchTab传递query参数的限制
+				this.$store.dispatch('category/selectCategory', {
+					id: categoryId,
+					name: categoryName
+				});
 				uni.switchTab({
-					url: `/pages/category/category?categoryId=${categoryId}&categoryName=${categoryName}`
+					url: '/pages/category/category'
 				});
 			},
 			goToDetail(dramaId) {
@@ -384,5 +277,14 @@
 	.drama-info {
 		font-size: 20rpx;
 		color: #999;
+	}
+	
+	/* 加载更多和无更多数据样式 */
+	.loading-more,
+	.no-more {
+		text-align: center;
+		padding: 30rpx 0;
+		color: #999;
+		font-size: 26rpx;
 	}
 </style>

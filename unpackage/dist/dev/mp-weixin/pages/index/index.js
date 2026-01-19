@@ -102,6 +102,17 @@ var render = function () {
   var _vm = this
   var _h = _vm.$createElement
   var _c = _vm._self._c || _h
+  var g0 = _vm.loading && _vm.recommendedDramas.length > 0
+  var g1 = !g0 ? !_vm.hasMoreResults && _vm.recommendedDramas.length > 0 : null
+  _vm.$mp.data = Object.assign(
+    {},
+    {
+      $root: {
+        g0: g0,
+        g1: g1,
+      },
+    }
+  )
 }
 var recyclableRender = false
 var staticRenderFns = []
@@ -137,54 +148,26 @@ __webpack_require__.r(__webpack_exports__);
 "use strict";
 /* WEBPACK VAR INJECTION */(function(uni) {
 
+var _interopRequireDefault = __webpack_require__(/*! @babel/runtime/helpers/interopRequireDefault */ 4);
 Object.defineProperty(exports, "__esModule", {
   value: true
 });
 exports.default = void 0;
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+var _defineProperty2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/defineProperty */ 11));
+var _vuex = __webpack_require__(/*! vuex */ 90);
+var _index = __webpack_require__(/*! ../../api/index.js */ 96);
+function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); enumerableOnly && (symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; })), keys.push.apply(keys, symbols); } return keys; }
+function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = null != arguments[i] ? arguments[i] : {}; i % 2 ? ownKeys(Object(source), !0).forEach(function (key) { (0, _defineProperty2.default)(target, key, source[key]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)) : ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } return target; }
 var _default = {
+  computed: _objectSpread(_objectSpread(_objectSpread({}, (0, _vuex.mapState)('category', ['categories', 'loading'])), (0, _vuex.mapGetters)('drama', ['getRecommendedDramas', 'getPagination', 'hasMoreResults'])), {}, {
+    // 别名，方便在模板中使用
+    recommendedDramas: function recommendedDramas() {
+      return this.getRecommendedDramas;
+    },
+    pagination: function pagination() {
+      return this.getPagination;
+    }
+  }),
   data: function data() {
     return {
       banners: [{
@@ -200,28 +183,6 @@ var _default = {
         title: "悬疑推理剧",
         description: "烧脑剧情，等你来解"
       }],
-      categories: [{
-        id: "1",
-        name: "都市",
-        icon: "🏙️"
-      }, {
-        id: "2",
-        name: "古装",
-        icon: "👑"
-      }, {
-        id: "3",
-        name: "悬疑",
-        icon: "🔍"
-      }, {
-        id: "4",
-        name: "科幻",
-        icon: "🚀"
-      }, {
-        id: "5",
-        name: "喜剧",
-        icon: "😂"
-      }],
-      recommendedDramas: [],
       activeCategory: null
     };
   },
@@ -234,144 +195,31 @@ var _default = {
       this.loadRecommendedDramas();
     }
   },
-  methods: {
+  methods: _objectSpread(_objectSpread(_objectSpread({}, (0, _vuex.mapActions)('drama', ['fetchRecommendedDramas', 'fetchDramasByCategory', 'loadMoreRecommendedDramas', 'loadMoreCategoryDramas'])), (0, _vuex.mapActions)('category', ['fetchCategories'])), {}, {
     loadRecommendedDramas: function loadRecommendedDramas() {
-      var _this = this;
-      // 调用后端接口获取推荐短剧
-      uni.request({
-        url: 'http://localhost:8081/api/v1/drama/recommend',
-        method: 'GET',
-        success: function success(res) {
-          console.log('推荐短剧请求成功:', res);
-          // 后端只返回成功标志，使用本地模拟数据
-          _this.recommendedDramas = _this.getMockRecommendedDramas();
-        },
-        fail: function fail(err) {
-          console.log('推荐短剧请求失败:', err);
-          // 使用本地模拟数据
-          _this.recommendedDramas = _this.getMockRecommendedDramas();
-        }
+      // 使用Vuex action获取推荐短剧
+      this.fetchRecommendedDramas({
+        page: 1,
+        pageSize: 10
       });
     },
     loadDramasByCategory: function loadDramasByCategory() {
-      var _this2 = this;
-      // 调用后端接口获取分类短剧
-      uni.request({
-        url: "http://localhost:8081/api/v1/drama/category/".concat(this.activeCategory),
-        method: 'GET',
-        success: function success(res) {
-          console.log('分类短剧请求成功:', res);
-          // 后端只返回成功标志，使用本地模拟数据
-          _this2.recommendedDramas = _this2.getMockCategoryDramas();
-        },
-        fail: function fail(err) {
-          console.log('分类短剧请求失败:', err);
-          // 使用本地模拟数据
-          _this2.recommendedDramas = _this2.getMockCategoryDramas();
-        }
+      // 使用Vuex action获取分类短剧
+      this.fetchDramasByCategory({
+        categoryId: this.activeCategory,
+        page: 1,
+        pageSize: 10
       });
     },
-    getMockRecommendedDramas: function getMockRecommendedDramas() {
-      return [{
-        id: "1",
-        title: "都市爱情故事",
-        cover: "https://picsum.photos/300/400?random=1",
-        category: "都市",
-        totalEpisodes: 20,
-        playCount: 12345,
-        rate: 4.8
-      }, {
-        id: "2",
-        title: "古装玄幻剧",
-        cover: "https://picsum.photos/300/400?random=2",
-        category: "古装",
-        totalEpisodes: 18,
-        playCount: 9876,
-        rate: 4.6
-      }, {
-        id: "3",
-        title: "悬疑推理剧",
-        cover: "https://picsum.photos/300/400?random=3",
-        category: "悬疑",
-        totalEpisodes: 24,
-        playCount: 8765,
-        rate: 4.9
-      }, {
-        id: "4",
-        title: "科幻未来剧",
-        cover: "https://picsum.photos/300/400?random=4",
-        category: "科幻",
-        totalEpisodes: 16,
-        playCount: 7654,
-        rate: 4.7
-      }];
-    },
-    getMockCategoryDramas: function getMockCategoryDramas() {
-      // 根据分类ID返回对应的短剧
-      var categoryMap = {
-        "1": [{
-          id: "1",
-          title: "都市爱情故事",
-          cover: "https://picsum.photos/300/400?random=1",
-          category: "都市",
-          totalEpisodes: 20,
-          playCount: 12345,
-          rate: 4.8
-        }, {
-          id: "5",
-          title: "现代都市情感剧",
-          cover: "https://picsum.photos/300/400?random=5",
-          category: "都市",
-          totalEpisodes: 18,
-          playCount: 6543,
-          rate: 4.5
-        }],
-        "2": [{
-          id: "2",
-          title: "古装玄幻剧",
-          cover: "https://picsum.photos/300/400?random=2",
-          category: "古装",
-          totalEpisodes: 18,
-          playCount: 9876,
-          rate: 4.6
-        }, {
-          id: "6",
-          title: "宫廷秘史",
-          cover: "https://picsum.photos/300/400?random=6",
-          category: "古装",
-          totalEpisodes: 22,
-          playCount: 7890,
-          rate: 4.7
-        }],
-        "3": [{
-          id: "3",
-          title: "悬疑推理剧",
-          cover: "https://picsum.photos/300/400?random=3",
-          category: "悬疑",
-          totalEpisodes: 24,
-          playCount: 8765,
-          rate: 4.9
-        }],
-        "4": [{
-          id: "4",
-          title: "科幻未来剧",
-          cover: "https://picsum.photos/300/400?random=4",
-          category: "科幻",
-          totalEpisodes: 16,
-          playCount: 7654,
-          rate: 4.7
-        }],
-        "5": [{
-          id: "7",
-          title: "喜剧搞笑剧",
-          cover: "https://picsum.photos/300/400?random=7",
-          category: "喜剧",
-          totalEpisodes: 20,
-          playCount: 5432,
-          rate: 4.4
-        }]
-      };
-      return categoryMap[this.activeCategory] || this.getMockRecommendedDramas();
+    // 触底加载更多
+    onReachBottom: function onReachBottom() {
+      if (!this.loading && this.hasMoreResults) {
+        if (this.activeCategory) {
+          this.loadMoreCategoryDramas(this.activeCategory);
+        } else {
+          this.loadMoreRecommendedDramas();
+        }
+      }
     },
     goToSearch: function goToSearch() {
       uni.switchTab({
@@ -379,8 +227,13 @@ var _default = {
       });
     },
     goToCategory: function goToCategory(categoryId, categoryName) {
+      // 使用Vuex存储选中的分类，避免switchTab传递query参数的限制
+      this.$store.dispatch('category/selectCategory', {
+        id: categoryId,
+        name: categoryName
+      });
       uni.switchTab({
-        url: "/pages/category/category?categoryId=".concat(categoryId, "&categoryName=").concat(categoryName)
+        url: '/pages/category/category'
       });
     },
     goToDetail: function goToDetail(dramaId) {
@@ -388,7 +241,7 @@ var _default = {
         url: "/pages/detail/detail?id=".concat(dramaId)
       });
     }
-  }
+  })
 };
 exports.default = _default;
 /* WEBPACK VAR INJECTION */}.call(this, __webpack_require__(/*! ./node_modules/@dcloudio/uni-mp-weixin/dist/index.js */ 2)["default"]))

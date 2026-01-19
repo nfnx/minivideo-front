@@ -33,6 +33,7 @@
 </template>
 
 <script>
+	import { API_BASE_URL } from '../../api/index.js';
 	export default {
 		data() {
 			return {
@@ -62,7 +63,7 @@
 			loadDramaDetail() {
 				// 调用后端接口获取短剧详情
 				uni.request({
-					url: `http://localhost:8081/api/v1/drama/detail/${this.dramaId}`,
+					url: `${API_BASE_URL}/drama/detail/${this.dramaId}`,
 					method: 'GET',
 					success: (res) => {
 						console.log('短剧详情请求成功:', res);
@@ -76,7 +77,7 @@
 			loadEpisodes() {
 				// 调用后端接口获取剧集列表
 				uni.request({
-					url: `http://localhost:8081/api/v1/episode/list/${this.dramaId}`,
+					url: `${API_BASE_URL}/episode/list/${this.dramaId}`,
 					method: 'GET',
 					success: (res) => {
 						console.log('剧集列表请求成功:', res);
@@ -101,7 +102,7 @@
 					favorites = favorites.filter(id => id !== this.dramaId);
 					// 调用后端取消收藏接口
 					uni.request({
-						url: 'http://localhost:8081/api/v1/favorite/remove',
+					url: `${API_BASE_URL}/favorite/remove`,
 						method: 'POST',
 						data: { dramaId: this.dramaId },
 						success: (res) => {
@@ -116,7 +117,7 @@
 					favorites.push(this.dramaId);
 					// 调用后端添加收藏接口
 					uni.request({
-						url: 'http://localhost:8081/api/v1/favorite/add',
+					url: `${API_BASE_URL}/favorite/add`,
 						method: 'POST',
 						data: { dramaId: this.dramaId },
 						success: (res) => {

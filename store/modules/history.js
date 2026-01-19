@@ -4,7 +4,14 @@ import { getHistory, addHistory, clearHistory } from '../../api/history.js';
 const state = {
   history: [],
   loading: false,
-  error: null
+  error: null,
+  // 分页相关状态
+  pagination: {
+    currentPage: 1,
+    pageSize: 10,
+    totalItems: 0,
+    totalPages: 1
+  }
 };
 
 const mutations = {
@@ -21,9 +28,19 @@ const mutations = {
     // 添加到历史记录开头
     state.history.unshift(item);
     // 限制历史记录数量
-    if (state.history.length > 20) {
-      state.history = state.history.slice(0, 20);
+    if (state.history.length > 100) {
+      state.history = state.history.slice(0, 100);
     }
+  },
+  APPEND_HISTORY(state, history) {
+    // 确保state.history和history都是数组
+    if (!Array.isArray(state.history)) {
+      state.history = [];
+    }
+    if (!Array.isArray(history)) {
+      history = [];
+    }
+    state.history = [...state.history, ...history];
   },
   CLEAR_HISTORY(state) {
     state.history = [];
@@ -33,16 +50,41 @@ const mutations = {
   },
   SET_ERROR(state, error) {
     state.error = error;
+  },
+  // 分页相关mutations
+  SET_PAGINATION(state, pagination) {
+    state.pagination = { ...state.pagination, ...pagination };
+  },
+  RESET_PAGINATION(state) {
+    state.pagination = {
+      currentPage: 1,
+      pageSize: 10,
+      totalItems: 0,
+      totalPages: 1
+    };
   }
 };
 
 const actions = {
   // 获取历史记录
-  async fetchHistory({ commit }) {
+  async fetchHistory({ commit }, { page = 1, pageSize = 10, append = false } = {}) {
     commit('SET_LOADING', true);
     try {
-      const history = await getHistory();
-      commit('SET_HISTORY', history);
+      const result = await getHistory(page, pageSize);
+      
+      if (append) {
+        commit('APPEND_HISTORY', result.data);
+      } else {
+        commit('SET_HISTORY', result.data);
+        commit('RESET_PAGINATION');
+      }
+      
+      commit('SET_PAGINATION', {
+        currentPage: result.currentPage,
+        pageSize: result.pageSize,
+        totalItems: result.totalItems,
+        totalPages: result.totalPages
+      });
     } catch (error) {
       commit('SET_ERROR', error.message);
       console.error('获取历史记录失败:', error);
@@ -68,19 +110,33 @@ const actions = {
     try {
       await clearHistory();
       commit('CLEAR_HISTORY');
+      commit('RESET_PAGINATION');
     } catch (error) {
       commit('SET_ERROR', error.message);
       console.error('清除历史记录失败:', error);
     } finally {
       commit('SET_LOADING', false);
     }
+  },
+  
+  // 加载更多历史记录
+  async loadMoreHistory({ commit, state }) {
+    if (state.pagination.currentPage >= state.pagination.totalPages) return;
+    
+    await this.dispatch('history/fetchHistory', {
+      page: state.pagination.currentPage + 1,
+      pageSize: state.pagination.pageSize,
+      append: true
+    });
   }
 };
 
 const getters = {
   getHistory: state => state.history,
   isLoading: state => state.loading,
-  getError: state => state.error
+  getError: state => state.error,
+  getPagination: state => state.pagination,
+  hasMoreResults: state => state.pagination.currentPage < state.pagination.totalPages
 };
 
 export default {

@@ -1,27 +1,27 @@
 // 短剧相关API
 import { request, getApiResult } from './index.js';
-import { mockData } from './index.js';
+import { getRecommendedDramas, getPagedRecommendedDramas, getDramasByCategory, getDramaById, searchDramas } from '../data/mockData.js';
 
 // 获取推荐短剧
-export const getRecommendedDramas = async () => {
-  const apiCall = request('/drama/recommend', 'GET');
-  return getApiResult(apiCall, () => mockData.getRecommendedDramas());
+export const getRecommendedDramasApi = async (page = 1, pageSize = 10) => {
+  const apiCall = request(`/drama/recommend?page=${page}&pageSize=${pageSize}`, 'GET');
+  return getApiResult(apiCall, () => getPagedRecommendedDramas(page, pageSize));
 };
 
 // 根据分类获取短剧
-export const getDramasByCategory = async (categoryId) => {
-  const apiCall = request(`/drama/category/${categoryId}`, 'GET');
-  return getApiResult(apiCall, () => mockData.getDramasByCategory(categoryId));
+export const getDramasByCategoryApi = async (categoryId, page = 1, pageSize = 10) => {
+  const apiCall = request(`/drama/category/${categoryId}?page=${page}&pageSize=${pageSize}`, 'GET');
+  return getApiResult(apiCall, () => getDramasByCategory(categoryId, page, pageSize));
 };
 
 // 获取短剧详情
 export const getDramaDetail = async (dramaId) => {
   const apiCall = request(`/drama/detail/${dramaId}`, 'GET');
-  return getApiResult(apiCall, () => mockData.getDramaById(dramaId));
+  return getApiResult(apiCall, () => getDramaById(dramaId));
 };
 
 // 搜索短剧
-export const searchDramas = async (keyword) => {
-  const apiCall = request(`/drama/search?keyword=${encodeURIComponent(keyword)}`, 'GET');
-  return getApiResult(apiCall, () => mockData.searchDramas(keyword));
+export const searchDramasApi = async (keyword, page = 1, pageSize = 10) => {
+  const apiCall = request(`/drama/search?keyword=${encodeURIComponent(keyword)}&page=${page}&pageSize=${pageSize}`, 'GET');
+  return getApiResult(apiCall, () => searchDramas(keyword, page, pageSize));
 };

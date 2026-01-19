@@ -162,11 +162,85 @@ export const getRecommendedDramas = () => {
   return dramas.slice(0, 4);
 };
 
+// 生成更多模拟短剧数据
+export const generateMoreDramas = (count = 50) => {
+  const newDramas = [];
+  const categories = ['都市', '古装', '悬疑', '科幻', '喜剧', '动作', '爱情', '奇幻'];
+  
+  for (let i = dramas.length + 1; i <= dramas.length + count; i++) {
+    const category = categories[Math.floor(Math.random() * categories.length)];
+    newDramas.push({
+      id: i.toString(),
+      title: `${category}短剧${i}`,
+      cover: `https://picsum.photos/300/400?random=${i}`,
+      description: `这是一部精彩的${category}短剧，讲述了扣人心弦的故事。`,
+      category: category,
+      totalEpisodes: Math.floor(Math.random() * 20) + 10,
+      playCount: Math.floor(Math.random() * 100000) + 1000,
+      rate: (Math.random() * 1.5 + 3.5).toFixed(1),
+      updateTime: new Date(Date.now() - Math.random() * 30 * 24 * 60 * 60 * 1000).toISOString()
+    });
+  }
+  
+  return [...dramas, ...newDramas];
+};
+
+// 生成分页数据
+export const getPagedData = (data, page = 1, pageSize = 10) => {
+  const start = (page - 1) * pageSize;
+  const end = start + pageSize;
+  const items = data.slice(start, end);
+  
+  return {
+    data: items,
+    currentPage: page,
+    pageSize: pageSize,
+    totalItems: data.length,
+    totalPages: Math.ceil(data.length / pageSize)
+  };
+};
+
+// 获取分页推荐短剧
+export const getPagedRecommendedDramas = (page = 1, pageSize = 10) => {
+  const allDramas = generateMoreDramas(50);
+  return getPagedData(allDramas, page, pageSize);
+};
+
+// 获取分页分类短剧
+export const getPagedDramasByCategory = (categoryId, page = 1, pageSize = 10) => {
+  const allDramas = generateMoreDramas(50);
+  const categoryMap = {
+    "1": "都市",
+    "2": "古装",
+    "3": "悬疑",
+    "4": "科幻",
+    "5": "喜剧",
+    "6": "动作",
+    "7": "爱情",
+    "8": "奇幻"
+  };
+  const filteredDramas = allDramas.filter(drama => drama.category === categoryMap[categoryId]);
+  return getPagedData(filteredDramas, page, pageSize);
+};
+
 // 本地存储操作
 export const storage = {
   // 获取收藏列表
   getFavorites: () => {
     return uni.getStorageSync('favorites') || [];
+  },
+  
+  // 获取分页收藏列表
+  getPagedFavorites: (page = 1, pageSize = 10) => {
+    const allFavorites = uni.getStorageSync('favorites') || [];
+    const allDramas = generateMoreDramas(50);
+    
+    // 过滤出收藏的短剧
+    const favoritedDramas = allFavorites.map(id => 
+      allDramas.find(drama => drama.id === id)
+    ).filter(Boolean); // 移除undefined
+    
+    return getPagedData(favoritedDramas, page, pageSize);
   },
   
   // 添加收藏
@@ -198,6 +272,12 @@ export const storage = {
     return uni.getStorageSync('history') || [];
   },
   
+  // 获取分页观看历史
+  getPagedHistory: (page = 1, pageSize = 10) => {
+    const history = uni.getStorageSync('history') || [];
+    return getPagedData(history, page, pageSize);
+  },
+  
   // 添加观看历史
   addHistory: (drama) => {
     let history = uni.getStorageSync('history') || [];
@@ -209,8 +289,8 @@ export const storage = {
       lastWatchTime: new Date().toISOString()
     });
     // 限制历史记录数量
-    if (history.length > 20) {
-      history = history.slice(0, 20);
+    if (history.length > 100) {
+      history = history.slice(0, 100);
     }
     uni.setStorageSync('history', history);
     return history;

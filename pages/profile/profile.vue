@@ -41,7 +41,7 @@
 			<text class="list-title">我的收藏</text>
 			<view v-if="favorites.length > 0" class="drama-list">
 				<view v-for="drama in favorites" :key="drama.id" class="drama-item" @click="goToDetail(drama.id)">
-					<image src="@/static/logo.png" class="drama-cover" mode="aspectFill"></image>
+					<image :src="drama.cover" class="drama-cover" mode="aspectFill"></image>
 					<view class="drama-info">
 						<text class="drama-title">{{ drama.title }}</text>
 						<text class="drama-meta">{{ drama.category }} | {{ drama.totalEpisodes }}集</text>
@@ -50,6 +50,15 @@
 			</view>
 			<view v-else class="empty-state">
 				<text>暂无收藏内容</text>
+			</view>
+			
+			<!-- 加载更多 -->
+			<view v-if="loading && favorites.length > 0" class="loading-more">
+				<text>加载中...</text>
+			</view>
+			
+			<view v-else-if="!hasMoreResults && favorites.length > 0" class="no-more">
+				<text>已加载全部内容</text>
 			</view>
 		</view>
 		<view class="history-list" v-if="showHistory">
@@ -66,70 +75,58 @@
 			<view v-else class="empty-state">
 				<text>暂无观看历史</text>
 			</view>
+			
+			<!-- 加载更多 -->
+			<view v-if="loading && history.length > 0" class="loading-more">
+				<text>加载中...</text>
+			</view>
+			
+			<view v-else-if="!hasMoreResults && history.length > 0" class="no-more">
+				<text>已加载全部内容</text>
+			</view>
 		</view>
 	</view>
 </template>
 
 <script>
+	import { mapState, mapGetters, mapActions } from 'vuex';
 	export default {
+		computed: {
+			...mapState('history', ['history', 'loading']),
+			...mapState('favorite', ['favorites']),
+			...mapGetters('history', ['hasMoreResults']),
+			...mapGetters('favorite', {
+				hasMoreFavorites: 'hasMoreResults'
+			})
+		},
 		data() {
 			return {
 				showFavorites: false,
-				showHistory: false,
-				favorites: [],
-				history: []
+				showHistory: false
 			}
 		},
 		onLoad() {
-			this.loadFavorites();
-			this.loadHistory();
+			this.loadData();
 		},
 		methods: {
-			loadFavorites() {
-				// 调用后端接口获取收藏列表
-				uni.request({
-					url: 'http://localhost:8081/api/v1/favorite/list',
-					method: 'GET',
-					success: (res) => {
-						console.log('收藏列表请求成功:', res);
-						// 后端只返回成功标志，使用本地存储数据
-						this.getLocalFavorites();
-					},
-					fail: (err) => {
-						console.log('收藏列表请求失败:', err);
-						this.getLocalFavorites();
+			...mapActions('history', ['fetchHistory', 'loadMoreHistory']),
+			...mapActions('favorite', ['fetchFavorites', 'loadMoreFavorites']),
+			
+			loadData() {
+				// 加载历史记录和收藏列表
+				this.fetchHistory({ page: 1, pageSize: 10 });
+				this.fetchFavorites({ page: 1, pageSize: 10 });
+			},
+			
+			// 触底加载更多
+			onReachBottom() {
+				if (!this.loading) {
+					if (this.showHistory && this.hasMoreResults) {
+						this.loadMoreHistory();
+					} else if (this.showFavorites && this.hasMoreFavorites) {
+						this.loadMoreFavorites();
 					}
-				});
-			},
-			loadHistory() {
-				// 调用后端接口获取历史记录
-				uni.request({
-					url: 'http://localhost:8081/api/v1/history/list',
-					method: 'GET',
-					success: (res) => {
-						console.log('历史记录请求成功:', res);
-						// 后端只返回成功标志，使用本地存储数据
-						this.getLocalHistory();
-					},
-					fail: (err) => {
-						console.log('历史记录请求失败:', err);
-						this.getLocalHistory();
-					}
-				});
-			},
-			getLocalFavorites() {
-				const favoriteIds = uni.getStorageSync('favorites') || [];
-				// 模拟收藏数据
-				this.favorites = favoriteIds.map(id => ({
-					id: id,
-					title: `收藏的短剧${id}`,
-					cover: `https://picsum.photos/300/400?random=${id}`,
-					category: "都市",
-					totalEpisodes: 20
-				}));
-			},
-			getLocalHistory() {
-				this.history = uni.getStorageSync('history') || [];
+				}
 			},
 			goToFavorites() {
 				this.showFavorites = true;
@@ -145,13 +142,29 @@
 				});
 			},
 			clearCache() {
-				uni.clearStorageSync();
-				uni.showToast({
-					title: '缓存已清除',
-					icon: 'success'
+				uni.showModal({
+					title: '清除缓存',
+					content: '确定要清除所有缓存数据吗？',
+					async success(res) {
+						if (res.confirm) {
+							try {
+								// 清除本地存储和Vuex状态
+								uni.clearStorageSync();
+								await this.$store.dispatch('history/clearHistory');
+								await this.$store.dispatch('favorite/fetchFavorites');
+								uni.showToast({
+									title: '缓存已清除',
+									icon: 'success'
+								});
+							} catch (error) {
+								uni.showToast({
+									title: '清除失败',
+									icon: 'error'
+								});
+							}
+						}
+					}
 				});
-				this.favorites = [];
-				this.history = [];
 			},
 			aboutUs() {
 				uni.showModal({
@@ -316,5 +329,13 @@
 		padding: 100rpx 0;
 		color: #999;
 		font-size: 28rpx;
+	}
+	
+	.loading-more,
+	.no-more {
+		text-align: center;
+		padding: 30rpx 0;
+		color: #999;
+		font-size: 26rpx;
 	}
 </style>

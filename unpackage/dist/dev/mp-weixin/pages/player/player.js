@@ -141,6 +141,13 @@ Object.defineProperty(exports, "__esModule", {
   value: true
 });
 exports.default = void 0;
+var _index = __webpack_require__(/*! ../../api/index.js */ 96);
+//
+//
+//
+//
+//
+//
 //
 //
 //
@@ -202,7 +209,11 @@ var _default = {
       },
       episodes: [],
       videoUrl: "http://wxsnsdy.tc.qq.com/105/20210/snsdyvideodownload?filekey=30280201010421301f0201690402534804102ca905ce620b1241b726bc41dcff44e00204012882540400&bizid=1023&hy=SH&fileparam=302c020101042530230204136ffd93020457e3c4ff02024ef202031e8d7f02030f42400204045a320a0201000400",
-      playStatus: '初始化中'
+      playStatus: '初始化中',
+      showPlayButton: false,
+      videoContext: null,
+      touchStartY: 0,
+      touchEndY: 0
     };
   },
   onLoad: function onLoad(options) {
@@ -210,12 +221,16 @@ var _default = {
     this.currentEpisodeNumber = parseInt(options.episodeNumber) || 1;
     this.loadEpisodes();
   },
+  onReady: function onReady() {
+    // 获取视频上下文
+    this.videoContext = uni.createVideoContext('videoPlayer');
+  },
   methods: {
     loadEpisodes: function loadEpisodes() {
       var _this = this;
       // 调用后端接口获取剧集列表
       uni.request({
-        url: "http://localhost:8081/api/v1/episode/list/".concat(this.dramaId),
+        url: "".concat(_index.API_BASE_URL, "/episode/list/").concat(this.dramaId),
         method: 'GET',
         success: function success(res) {
           console.log('剧集列表请求成功:', res);
@@ -298,6 +313,51 @@ var _default = {
     getEpisodeTitle: function getEpisodeTitle(episodeNumber) {
       var titles = ["相遇", "相识", "相知", "相爱", "误会", "和解", "热恋", "考验", "分离", "重逢", "求婚", "婚礼", "蜜月", "生活", "挑战", "成长", "危机", "解决", "幸福", "结局"];
       return titles[episodeNumber - 1] || "\u5267\u60C5\u53D1\u5C55".concat(episodeNumber);
+    },
+    // 返回首页
+    goBackHome: function goBackHome() {
+      uni.navigateBack({
+        delta: 1
+      });
+    },
+    // 切换播放/暂停
+    togglePlayPause: function togglePlayPause() {
+      var _this3 = this;
+      if (this.playStatus === '正在播放') {
+        this.videoContext.pause();
+        this.showPlayButton = true;
+        // 1.5秒后自动隐藏播放按钮
+        setTimeout(function () {
+          _this3.showPlayButton = false;
+        }, 1500);
+      } else {
+        this.videoContext.play();
+        this.showPlayButton = false;
+      }
+    },
+    // 触摸开始事件
+    onTouchStart: function onTouchStart(e) {
+      this.touchStartY = e.touches[0].clientY;
+    },
+    // 触摸结束事件
+    onTouchEnd: function onTouchEnd(e) {
+      this.touchEndY = e.changedTouches[0].clientY;
+      this.handleSwipeGesture();
+    },
+    // 处理滑动手势
+    handleSwipeGesture: function handleSwipeGesture() {
+      var deltaY = this.touchEndY - this.touchStartY;
+      var swipeThreshold = 50; // 滑动阈值
+
+      if (Math.abs(deltaY) > swipeThreshold) {
+        if (deltaY < 0) {
+          // 向上滑动，下一集
+          this.playNextEpisode();
+        } else {
+          // 向下滑动，上一集
+          this.playPreviousEpisode();
+        }
+      }
     }
   }
 };

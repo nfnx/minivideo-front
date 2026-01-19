@@ -1,73 +1,354 @@
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* 全局样式重置 */
 .player-container {
+	width: 100vw;
 	height: 100vh;
 	display: flex;
 	flex-direction: column;
 	background-color: #000;
 	color: white;
+	overflow: hidden;
 }
+/* 视频播放器样式 - 占满整个屏幕 */
 .video-player {
-	flex: 1;
+	width: 100%;
+	height: 100vh;
+	position: relative;
 	background-color: #000;
 }
 .video {
 	width: 100%;
 	height: 100%;
+	object-fit: cover;
 }
-.player-controls {
-	padding: 20rpx;
-	background-color: #111;
-	border-top: 1rpx solid #333;
+/* 视频覆盖层 */
+.video-overlay {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	pointer-events: none;
 }
-.episode-info {
-	margin-bottom: 15rpx;
+/* 返回按钮 */
+.back-button {
+	position: absolute;
+	top: 40rpx;
+	left: 30rpx;
+	width: 70rpx;
+	height: 70rpx;
+	border-radius: 50%;
+	background-color: rgba(0, 0, 0, 0.3);
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	pointer-events: auto;
+	z-index: 10;
 }
-.current-episode {
+.back-arrow {
+	color: rgba(255, 255, 255, 0.8);
+	font-size: 50rpx;
+	font-weight: bold;
+}
+/* 播放/暂停按钮 */
+.play-pause-button {
+	width: 150rpx;
+	height: 150rpx;
+	border-radius: 50%;
+	background-color: rgba(0, 0, 0, 0.4);
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	pointer-events: auto;
+	opacity: 0;
+	transition: opacity 0.3s ease;
+}
+.play-pause-button.show {
+	opacity: 1;
+}
+.play-icon {
+	color: rgba(255, 255, 255, 0.9);
+	font-size: 80rpx;
+	font-weight: bold;
+	margin-left: 10rpx;
+}
+/* 剧集信息 */
+.player-info {
+	position: absolute;
+	bottom: 150rpx;
+	left: 0;
+	width: 100%;
+	padding: 20rpx 30rpx;
+	text-align: center;
+	background: linear-gradient(to top, rgba(0, 0, 0, 0.7), transparent);
+	z-index: 10;
+}
+.current-episode-info {
 	font-size: 32rpx;
 	font-weight: bold;
-	margin-right: 20rpx;
+	color: #fff;
+	text-shadow: 0 2rpx 4rpx rgba(0, 0, 0, 0.5);
 }
-.episode-title {
-	font-size: 28rpx;
-	color: #ccc;
+/* 底部剧集选择列表 */
+.episode-list-container {
+	position: absolute;
+	bottom: 0;
+	left: 0;
+	width: 100%;
+	max-height: 300rpx;
+	overflow-y: auto;
+	background-color: rgba(0, 0, 0, 0.9);
+	z-index: 20;
 }
-.control-buttons {
-	display: flex;
-	gap: 20rpx;
-}
-.control-btn {
-	flex: 1;
-	height: 60rpx;
-	border-radius: 30rpx;
-	font-size: 28rpx;
-	background-color: #333;
-	color: white;
-}
-.control-btn:disabled {
-	opacity: 0.5;
-}
-.episode-list {
-	padding: 20rpx;
-	background-color: #111;
-	border-top: 1rpx solid #333;
+.episode-list-header {
+	padding: 20rpx 30rpx;
+	border-bottom: 1rpx solid #333;
 }
 .list-title {
 	font-size: 32rpx;
 	font-weight: bold;
-	margin-bottom: 20rpx;
-	display: block;
+	color: #fff;
 }
 .episode-grid {
 	display: grid;
 	grid-template-columns: repeat(5, 1fr);
 	gap: 15rpx;
+	padding: 20rpx;
 }
 .episode-item {
-	width: 100%;
 	padding: 20rpx 0;
 	background-color: #333;
 	border-radius: 10rpx;
 	text-align: center;
+	cursor: pointer;
+	transition: background-color 0.3s ease;
+}
+.episode-item:hover {
+	background-color: #555;
 }
 .episode-item.current {
 	background-color: #007AFF;
@@ -76,15 +357,8 @@
 	background-color: #4CAF50;
 }
 .episode-number {
-		font-size: 28rpx;
-		font-weight: bold;
-}
-.debug-info {
-		padding: 20rpx;
-		background-color: #222;
-		color: #fff;
-		font-size: 24rpx;
-		line-height: 40rpx;
+	font-size: 28rpx;
+	font-weight: bold;
 }
 
 

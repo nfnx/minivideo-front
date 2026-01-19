@@ -230,6 +230,11 @@ export default {
 			} catch (error) {
 				console.error('保存搜索历史失败:', error);
 			}
+		},
+		
+		// 触底加载更多
+		onReachBottom() {
+			this.loadMore();
 		}
 	}
 }

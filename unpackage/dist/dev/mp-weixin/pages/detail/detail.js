@@ -141,6 +141,7 @@ Object.defineProperty(exports, "__esModule", {
   value: true
 });
 exports.default = void 0;
+var _index = __webpack_require__(/*! ../../api/index.js */ 96);
 //
 //
 //
@@ -204,7 +205,7 @@ var _default = {
     loadDramaDetail: function loadDramaDetail() {
       // 调用后端接口获取短剧详情
       uni.request({
-        url: "http://localhost:8081/api/v1/drama/detail/".concat(this.dramaId),
+        url: "".concat(_index.API_BASE_URL, "/drama/detail/").concat(this.dramaId),
         method: 'GET',
         success: function success(res) {
           console.log('短剧详情请求成功:', res);
@@ -220,7 +221,7 @@ var _default = {
       var _this = this;
       // 调用后端接口获取剧集列表
       uni.request({
-        url: "http://localhost:8081/api/v1/episode/list/".concat(this.dramaId),
+        url: "".concat(_index.API_BASE_URL, "/episode/list/").concat(this.dramaId),
         method: 'GET',
         success: function success(res) {
           console.log('剧集列表请求成功:', res);
@@ -247,7 +248,7 @@ var _default = {
         });
         // 调用后端取消收藏接口
         uni.request({
-          url: 'http://localhost:8081/api/v1/favorite/remove',
+          url: "".concat(_index.API_BASE_URL, "/favorite/remove"),
           method: 'POST',
           data: {
             dramaId: this.dramaId
@@ -264,7 +265,7 @@ var _default = {
         favorites.push(this.dramaId);
         // 调用后端添加收藏接口
         uni.request({
-          url: 'http://localhost:8081/api/v1/favorite/add',
+          url: "".concat(_index.API_BASE_URL, "/favorite/add"),
           method: 'POST',
           data: {
             dramaId: this.dramaId

@@ -3,9 +3,9 @@ import { request, getApiResult } from './index.js';
 import { mockData } from './index.js';
 
 // 获取历史记录
-export const getHistory = async () => {
-  const apiCall = request('/history/list', 'GET');
-  return getApiResult(apiCall, () => mockData.storage.getHistory());
+export const getHistory = async (page = 1, pageSize = 10) => {
+  const apiCall = request(`/history/list?page=${page}&pageSize=${pageSize}`, 'GET');
+  return getApiResult(apiCall, () => mockData.storage.getPagedHistory(page, pageSize));
 };
 
 // 清除历史记录

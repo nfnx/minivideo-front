@@ -21,9 +21,9 @@ export const removeFavorite = async (dramaId) => {
 };
 
 // 获取收藏列表
-export const getFavorites = async () => {
-  const apiCall = request('/favorite/list', 'GET');
-  return getApiResult(apiCall, () => mockData.storage.getFavorites());
+export const getFavorites = async (page = 1, pageSize = 10) => {
+  const apiCall = request(`/favorite/list?page=${page}&pageSize=${pageSize}`, 'GET');
+  return getApiResult(apiCall, () => mockData.storage.getPagedFavorites(page, pageSize));
 };
 
 // 检查是否收藏

@@ -16,7 +16,7 @@
 		
 		<!-- 分类短剧列表 -->
 		<view class="category-content">
-			<loading :visible="loading" message="加载中..." v-if="loading"></loading>
+			<loading :visible="loading && categoryDramas.length === 0" message="加载中..." v-if="loading && categoryDramas.length === 0"></loading>
 			
 			<view v-else-if="categoryDramas.length > 0" class="drama-list">
 				<drama-card 
@@ -25,6 +25,15 @@
 					:drama="drama" 
 					@click="goToDetail(drama.id)"
 				></drama-card>
+			</view>
+			
+			<!-- 加载更多 -->
+			<view v-if="loading && categoryDramas.length > 0" class="loading-more">
+				<text>加载中...</text>
+			</view>
+			
+			<view v-else-if="!hasMoreResults && categoryDramas.length > 0" class="no-more">
+				<text>已加载全部内容</text>
 			</view>
 			
 			<empty-state 
@@ -50,69 +59,93 @@ export default {
 		EmptyState
 	},
 	computed: {
-		...mapState('category', ['loading', 'error']),
-		...mapGetters('category', ['getCategories', 'getSelectedCategory']),
-		...mapGetters('drama', ['getCategoryDramas']),
-		
-		// 别名，方便在模板中使用
-		categories() {
-			return this.getCategories;
+			...mapState('category', ['loading', 'error']),
+			...mapGetters('category', ['getCategories', 'getSelectedCategory']),
+			...mapGetters('drama', ['getCategoryDramas', 'getPagination', 'hasMoreResults']),
+			
+			// 别名，方便在模板中使用
+			categories() {
+				return this.getCategories;
+			},
+			selectedCategory() {
+				return this.getSelectedCategory;
+			},
+			categoryDramas() {
+				return this.getCategoryDramas;
+			},
+			pagination() {
+				return this.getPagination;
+			}
 		},
-		selectedCategory() {
-			return this.getSelectedCategory;
-		},
-		categoryDramas() {
-			return this.getCategoryDramas;
-		}
-	},
 	onLoad(options) {
 		// 初始化数据
 		this.initData(options);
 	},
 	methods: {
-		...mapActions('category', ['fetchCategories', 'selectCategory']),
-		...mapActions('drama', ['fetchDramasByCategory']),
-		
-		// 初始化数据
-		async initData(options) {
-			// 获取分类列表
-			await this.fetchCategories();
+			...mapActions('category', ['fetchCategories', 'selectCategory']),
+			...mapActions('drama', ['fetchDramasByCategory', 'loadMoreCategoryDramas']),
 			
-			// 如果有传入分类ID，则直接选中该分类
-			if (options.categoryId && this.categories.length > 0) {
-				const category = this.categories.find(c => c.id === options.categoryId);
-				if (category) {
-					await this.selectCategory(category);
-					await this.fetchDramasByCategory(category.id);
-				} else {
-					// 如果找不到指定的分类，则默认选中第一个分类
+			// 初始化数据
+			async initData(options) {
+				// 获取分类列表
+				await this.fetchCategories();
+				
+				// 优先使用Vuex中存储的选中分类
+				if (this.selectedCategory && this.categories.length > 0) {
+					// 检查Vuex中存储的分类是否存在于当前分类列表中
+					const category = this.categories.find(c => c.id === this.selectedCategory.id);
+					if (category) {
+						await this.fetchDramasByCategory({ categoryId: category.id, page: 1, pageSize: 10 });
+					} else {
+						// 如果找不到，则默认选中第一个分类
+						await this.selectCategory(this.categories[0]);
+						await this.fetchDramasByCategory({ categoryId: this.categories[0].id, page: 1, pageSize: 10 });
+					}
+				} 
+				// 兼容旧的query参数方式（仅作为后备）
+				else if (options.categoryId && this.categories.length > 0) {
+					const category = this.categories.find(c => c.id === options.categoryId);
+					if (category) {
+						await this.selectCategory(category);
+						await this.fetchDramasByCategory({ categoryId: category.id, page: 1, pageSize: 10 });
+					} else {
+						// 如果找不到指定的分类，则默认选中第一个分类
+						await this.selectCategory(this.categories[0]);
+						await this.fetchDramasByCategory({ categoryId: this.categories[0].id, page: 1, pageSize: 10 });
+					}
+				} 
+				// 默认情况
+				else if (this.categories.length > 0) {
+					// 默认选中第一个分类
 					await this.selectCategory(this.categories[0]);
-					await this.fetchDramasByCategory(this.categories[0].id);
+					await this.fetchDramasByCategory({ categoryId: this.categories[0].id, page: 1, pageSize: 10 });
 				}
-			} else if (this.categories.length > 0) {
-				// 默认选中第一个分类
-				await this.selectCategory(this.categories[0]);
-				await this.fetchDramasByCategory(this.categories[0].id);
+			},
+			
+			// 选择分类
+			async handleSelectCategory(category) {
+				await this.selectCategory(category);
+				await this.fetchDramasByCategory({ categoryId: category.id, page: 1, pageSize: 10 });
+			},
+			
+			// 触底加载更多
+			onReachBottom() {
+				if (this.selectedCategory && this.hasMoreResults && !this.loading) {
+					this.loadMoreCategoryDramas(this.selectedCategory.id);
+				}
+			},
+			
+			// 跳转到详情页
+			goToDetail(dramaId) {
+				uni.navigateTo({
+					url: `/pages/detail/detail?id=${dramaId}`
+				});
+			},
+			
+			// 检查分类是否被选中
+			isCategorySelected(categoryId) {
+				return this.selectedCategory && this.selectedCategory.id === categoryId;
 			}
-		},
-		
-		// 选择分类
-		async handleSelectCategory(category) {
-			await this.selectCategory(category);
-			await this.fetchDramasByCategory(category.id);
-		},
-		
-		// 跳转到详情页
-		goToDetail(dramaId) {
-			uni.navigateTo({
-				url: `/pages/detail/detail?id=${dramaId}`
-			});
-		},
-		
-		// 检查分类是否被选中
-		isCategorySelected(categoryId) {
-			return this.selectedCategory && this.selectedCategory.id === categoryId;
-		}
 	}
 };
 </script>
@@ -166,8 +199,16 @@ export default {
 
 /* 短剧列表 */
 .drama-list {
-	display: grid;
-	grid-template-columns: repeat(2, 1fr);
-	gap: 20rpx;
-}
+				display: grid;
+				grid-template-columns: repeat(2, 1fr);
+				gap: 20rpx;
+			}
+			
+			.loading-more,
+			.no-more {
+				text-align: center;
+				padding: 30rpx 0;
+				color: #999;
+				font-size: 26rpx;
+			}
 </style>

@@ -110,13 +110,21 @@ var render = function () {
       m0: m0,
     }
   })
-  var g0 = !_vm.loading ? _vm.categoryDramas.length : null
+  var g0 = _vm.loading && _vm.categoryDramas.length === 0
+  var g1 = g0 ? _vm.loading && _vm.categoryDramas.length === 0 : null
+  var g2 = !g0 ? _vm.categoryDramas.length : null
+  var g3 = _vm.loading && _vm.categoryDramas.length > 0
+  var g4 = !g3 ? !_vm.hasMoreResults && _vm.categoryDramas.length > 0 : null
   _vm.$mp.data = Object.assign(
     {},
     {
       $root: {
         l0: l0,
         g0: g0,
+        g1: g1,
+        g2: g2,
+        g3: g3,
+        g4: g4,
       },
     }
   )
@@ -188,7 +196,7 @@ var _default = {
     Loading: Loading,
     EmptyState: EmptyState
   },
-  computed: _objectSpread(_objectSpread(_objectSpread(_objectSpread({}, (0, _vuex.mapState)('category', ['loading', 'error'])), (0, _vuex.mapGetters)('category', ['getCategories', 'getSelectedCategory'])), (0, _vuex.mapGetters)('drama', ['getCategoryDramas'])), {}, {
+  computed: _objectSpread(_objectSpread(_objectSpread(_objectSpread({}, (0, _vuex.mapState)('category', ['loading', 'error'])), (0, _vuex.mapGetters)('category', ['getCategories', 'getSelectedCategory'])), (0, _vuex.mapGetters)('drama', ['getCategoryDramas', 'getPagination', 'hasMoreResults'])), {}, {
     // 别名，方便在模板中使用
     categories: function categories() {
       return this.getCategories;
@@ -198,18 +206,21 @@ var _default = {
     },
     categoryDramas: function categoryDramas() {
       return this.getCategoryDramas;
+    },
+    pagination: function pagination() {
+      return this.getPagination;
     }
   }),
   onLoad: function onLoad(options) {
     // 初始化数据
     this.initData(options);
   },
-  methods: _objectSpread(_objectSpread(_objectSpread({}, (0, _vuex.mapActions)('category', ['fetchCategories', 'selectCategory'])), (0, _vuex.mapActions)('drama', ['fetchDramasByCategory'])), {}, {
+  methods: _objectSpread(_objectSpread(_objectSpread({}, (0, _vuex.mapActions)('category', ['fetchCategories', 'selectCategory'])), (0, _vuex.mapActions)('drama', ['fetchDramasByCategory', 'loadMoreCategoryDramas'])), {}, {
     // 初始化数据
     initData: function initData(options) {
       var _this = this;
       return (0, _asyncToGenerator2.default)( /*#__PURE__*/_regenerator.default.mark(function _callee() {
-        var category;
+        var category, _category;
         return _regenerator.default.wrap(function _callee$(_context) {
           while (1) {
             switch (_context.prev = _context.next) {
@@ -217,45 +228,92 @@ var _default = {
                 _context.next = 2;
                 return _this.fetchCategories();
               case 2:
-                if (!(options.categoryId && _this.categories.length > 0)) {
-                  _context.next = 17;
+                if (!(_this.selectedCategory && _this.categories.length > 0)) {
+                  _context.next = 15;
                   break;
                 }
+                // 检查Vuex中存储的分类是否存在于当前分类列表中
                 category = _this.categories.find(function (c) {
-                  return c.id === options.categoryId;
+                  return c.id === _this.selectedCategory.id;
                 });
                 if (!category) {
-                  _context.next = 11;
+                  _context.next = 9;
                   break;
                 }
                 _context.next = 7;
-                return _this.selectCategory(category);
+                return _this.fetchDramasByCategory({
+                  categoryId: category.id,
+                  page: 1,
+                  pageSize: 10
+                });
               case 7:
-                _context.next = 9;
-                return _this.fetchDramasByCategory(category.id);
-              case 9:
-                _context.next = 15;
+                _context.next = 13;
                 break;
+              case 9:
+                _context.next = 11;
+                return _this.selectCategory(_this.categories[0]);
               case 11:
                 _context.next = 13;
-                return _this.selectCategory(_this.categories[0]);
+                return _this.fetchDramasByCategory({
+                  categoryId: _this.categories[0].id,
+                  page: 1,
+                  pageSize: 10
+                });
               case 13:
-                _context.next = 15;
-                return _this.fetchDramasByCategory(_this.categories[0].id);
-              case 15:
-                _context.next = 22;
+                _context.next = 35;
                 break;
-              case 17:
-                if (!(_this.categories.length > 0)) {
-                  _context.next = 22;
+              case 15:
+                if (!(options.categoryId && _this.categories.length > 0)) {
+                  _context.next = 30;
+                  break;
+                }
+                _category = _this.categories.find(function (c) {
+                  return c.id === options.categoryId;
+                });
+                if (!_category) {
+                  _context.next = 24;
                   break;
                 }
                 _context.next = 20;
-                return _this.selectCategory(_this.categories[0]);
+                return _this.selectCategory(_category);
               case 20:
                 _context.next = 22;
-                return _this.fetchDramasByCategory(_this.categories[0].id);
+                return _this.fetchDramasByCategory({
+                  categoryId: _category.id,
+                  page: 1,
+                  pageSize: 10
+                });
               case 22:
+                _context.next = 28;
+                break;
+              case 24:
+                _context.next = 26;
+                return _this.selectCategory(_this.categories[0]);
+              case 26:
+                _context.next = 28;
+                return _this.fetchDramasByCategory({
+                  categoryId: _this.categories[0].id,
+                  page: 1,
+                  pageSize: 10
+                });
+              case 28:
+                _context.next = 35;
+                break;
+              case 30:
+                if (!(_this.categories.length > 0)) {
+                  _context.next = 35;
+                  break;
+                }
+                _context.next = 33;
+                return _this.selectCategory(_this.categories[0]);
+              case 33:
+                _context.next = 35;
+                return _this.fetchDramasByCategory({
+                  categoryId: _this.categories[0].id,
+                  page: 1,
+                  pageSize: 10
+                });
+              case 35:
               case "end":
                 return _context.stop();
             }
@@ -275,7 +333,11 @@ var _default = {
                 return _this2.selectCategory(category);
               case 2:
                 _context2.next = 4;
-                return _this2.fetchDramasByCategory(category.id);
+                return _this2.fetchDramasByCategory({
+                  categoryId: category.id,
+                  page: 1,
+                  pageSize: 10
+                });
               case 4:
               case "end":
                 return _context2.stop();
@@ -283,6 +345,12 @@ var _default = {
           }
         }, _callee2);
       }))();
+    },
+    // 触底加载更多
+    onReachBottom: function onReachBottom() {
+      if (this.selectedCategory && this.hasMoreResults && !this.loading) {
+        this.loadMoreCategoryDramas(this.selectedCategory.id);
+      }
     },
     // 跳转到详情页
     goToDetail: function goToDetail(dramaId) {

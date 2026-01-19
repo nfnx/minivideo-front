@@ -1,33 +1,39 @@
 <template>
 	<view class="player-container">
-		<view class="video-player">
+		<view class="video-player" @touchstart="onTouchStart" @touchend="onTouchEnd">
 			<video
+				id="videoPlayer"
 				src="http://wxsnsdy.tc.qq.com/105/20210/snsdyvideodownload?filekey=30280201010421301f0201690402534804102ca905ce620b1241b726bc41dcff44e00204012882540400&bizid=1023&hy=SH&fileparam=302c020101042530230204136ffd93020457e3c4ff02024ef202031e8d7f02030f42400204045a320a0201000400"
-				controls
 				autoplay
 				class="video"
 				@error="onVideoError"
 				@loadedmetadata="onVideoLoaded"
 				@play="onVideoPlay"
 				@pause="onVideoPause"
+				@click="togglePlayPause"
 			></video>
-		</view>
-		<view class="debug-info">
-			<text>视频URL: {{ videoUrl }}</text>
-			<text>播放状态: {{ playStatus }}</text>
-		</view>
-		<view class="player-controls">
-			<view class="episode-info">
-				<text class="current-episode">第{{ currentEpisode.episodeNumber }}集</text>
-				<text class="episode-title">{{ currentEpisode.title }}</text>
-			</view>
-			<view class="control-buttons">
-				<button class="control-btn" @click="playPreviousEpisode" :disabled="currentEpisode.episodeNumber === 1">上一集</button>
-				<button class="control-btn" @click="playNextEpisode" :disabled="currentEpisode.episodeNumber === totalEpisodes">下一集</button>
+			<!-- 视频覆盖层 -->
+			<view class="video-overlay">
+				<!-- 返回按钮 -->
+				<view class="back-button" @click="goBackHome">
+					<text class="back-arrow">←</text>
+				</view>
+				<!-- 播放/暂停按钮 -->
+				<view class="play-pause-button" :class="{ 'show': showPlayButton }" @click="togglePlayPause">
+					<text class="play-icon">▶</text>
+				</view>
 			</view>
 		</view>
-		<view class="episode-list">
-			<text class="list-title">剧集选择</text>
+		<!-- 剧集信息和控制按钮 -->
+		<view class="player-info">
+			<text class="current-episode-info">第{{ currentEpisode.episodeNumber }}集: {{ currentEpisode.title }}</text>
+		</view>
+		
+		<!-- 底部剧集选择列表 -->
+		<view class="episode-list-container">
+			<view class="episode-list-header">
+				<text class="list-title">剧集选择</text>
+			</view>
 			<view class="episode-grid">
 				<view
 					v-for="episode in episodes"
@@ -44,6 +50,7 @@
 </template>
 
 <script>
+	import { API_BASE_URL } from '../../api/index.js';
 	export default {
 		data() {
 			return {
@@ -60,7 +67,11 @@
 				},
 				episodes: [],
 				videoUrl: "http://wxsnsdy.tc.qq.com/105/20210/snsdyvideodownload?filekey=30280201010421301f0201690402534804102ca905ce620b1241b726bc41dcff44e00204012882540400&bizid=1023&hy=SH&fileparam=302c020101042530230204136ffd93020457e3c4ff02024ef202031e8d7f02030f42400204045a320a0201000400",
-				playStatus: '初始化中'
+				playStatus: '初始化中',
+				showPlayButton: false,
+				videoContext: null,
+				touchStartY: 0,
+				touchEndY: 0
 			}
 		},
 		onLoad(options) {
@@ -68,11 +79,15 @@
 			this.currentEpisodeNumber = parseInt(options.episodeNumber) || 1;
 			this.loadEpisodes();
 		},
+		onReady() {
+			// 获取视频上下文
+			this.videoContext = uni.createVideoContext('videoPlayer');
+		},
 		methods: {
 			loadEpisodes() {
 				// 调用后端接口获取剧集列表
 				uni.request({
-					url: `http://localhost:8081/api/v1/episode/list/${this.dramaId}`,
+					url: `${API_BASE_URL}/episode/list/${this.dramaId}`,
 					method: 'GET',
 					success: (res) => {
 						console.log('剧集列表请求成功:', res);
@@ -155,94 +170,207 @@
 					"求婚", "婚礼", "蜜月", "生活", "挑战", "成长", "危机", "解决", "幸福", "结局"
 				];
 				return titles[episodeNumber - 1] || `剧情发展${episodeNumber}`;
+			},
+			// 返回首页
+			goBackHome() {
+				uni.navigateBack({
+					delta: 1
+				});
+			},
+			// 切换播放/暂停
+			togglePlayPause() {
+				if (this.playStatus === '正在播放') {
+					this.videoContext.pause();
+					this.showPlayButton = true;
+					// 1.5秒后自动隐藏播放按钮
+					setTimeout(() => {
+						this.showPlayButton = false;
+					}, 1500);
+				} else {
+					this.videoContext.play();
+					this.showPlayButton = false;
+				}
+			},
+			// 触摸开始事件
+			onTouchStart(e) {
+				this.touchStartY = e.touches[0].clientY;
+			},
+			// 触摸结束事件
+			onTouchEnd(e) {
+				this.touchEndY = e.changedTouches[0].clientY;
+				this.handleSwipeGesture();
+			},
+			// 处理滑动手势
+			handleSwipeGesture() {
+				const deltaY = this.touchEndY - this.touchStartY;
+				const swipeThreshold = 50; // 滑动阈值
+				
+				if (Math.abs(deltaY) > swipeThreshold) {
+					if (deltaY < 0) {
+						// 向上滑动，下一集
+						this.playNextEpisode();
+					} else {
+						// 向下滑动，上一集
+						this.playPreviousEpisode();
+					}
+				}
 			}
 		}
 	}
 </script>
 
 <style>
+	/* 全局样式重置 */
+	* {
+		margin: 0;
+		padding: 0;
+		box-sizing: border-box;
+	}
+	
 	.player-container {
+		width: 100vw;
 		height: 100vh;
 		display: flex;
 		flex-direction: column;
 		background-color: #000;
 		color: white;
+		overflow: hidden;
 	}
 	
+	/* 视频播放器样式 - 占满整个屏幕 */
 	.video-player {
-		flex: 1;
+		width: 100%;
+		height: 100vh;
+		position: relative;
 		background-color: #000;
 	}
 	
 	.video {
 		width: 100%;
 		height: 100%;
+		object-fit: cover;
 	}
 	
-	.player-controls {
-		padding: 20rpx;
-		background-color: #111;
-		border-top: 1rpx solid #333;
+	/* 视频覆盖层 */
+	.video-overlay {
+		position: absolute;
+		top: 0;
+		left: 0;
+		width: 100%;
+		height: 100%;
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		pointer-events: none;
 	}
 	
-	.episode-info {
-		margin-bottom: 15rpx;
+	/* 返回按钮 */
+	.back-button {
+		position: absolute;
+		top: 40rpx;
+		left: 30rpx;
+		width: 70rpx;
+		height: 70rpx;
+		border-radius: 50%;
+		background-color: rgba(0, 0, 0, 0.3);
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		pointer-events: auto;
+		z-index: 10;
 	}
 	
-	.current-episode {
+	.back-arrow {
+		color: rgba(255, 255, 255, 0.8);
+		font-size: 50rpx;
+		font-weight: bold;
+	}
+	
+	/* 播放/暂停按钮 */
+	.play-pause-button {
+		width: 150rpx;
+		height: 150rpx;
+		border-radius: 50%;
+		background-color: rgba(0, 0, 0, 0.4);
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		pointer-events: auto;
+		opacity: 0;
+		transition: opacity 0.3s ease;
+	}
+	
+	.play-pause-button.show {
+		opacity: 1;
+	}
+	
+	.play-icon {
+		color: rgba(255, 255, 255, 0.9);
+		font-size: 80rpx;
+		font-weight: bold;
+		margin-left: 10rpx;
+	}
+	
+	/* 剧集信息 */
+	.player-info {
+		position: absolute;
+		bottom: 150rpx;
+		left: 0;
+		width: 100%;
+		padding: 20rpx 30rpx;
+		text-align: center;
+		background: linear-gradient(to top, rgba(0, 0, 0, 0.7), transparent);
+		z-index: 10;
+	}
+	
+	.current-episode-info {
 		font-size: 32rpx;
 		font-weight: bold;
-		margin-right: 20rpx;
+		color: #fff;
+		text-shadow: 0 2rpx 4rpx rgba(0, 0, 0, 0.5);
 	}
 	
-	.episode-title {
-		font-size: 28rpx;
-		color: #ccc;
+	/* 底部剧集选择列表 */
+	.episode-list-container {
+		position: absolute;
+		bottom: 0;
+		left: 0;
+		width: 100%;
+		max-height: 300rpx;
+		overflow-y: auto;
+		background-color: rgba(0, 0, 0, 0.9);
+		z-index: 20;
 	}
 	
-	.control-buttons {
-		display: flex;
-		gap: 20rpx;
-	}
-	
-	.control-btn {
-		flex: 1;
-		height: 60rpx;
-		border-radius: 30rpx;
-		font-size: 28rpx;
-		background-color: #333;
-		color: white;
-	}
-	
-	.control-btn:disabled {
-		opacity: 0.5;
-	}
-	
-	.episode-list {
-		padding: 20rpx;
-		background-color: #111;
-		border-top: 1rpx solid #333;
+	.episode-list-header {
+		padding: 20rpx 30rpx;
+		border-bottom: 1rpx solid #333;
 	}
 	
 	.list-title {
 		font-size: 32rpx;
 		font-weight: bold;
-		margin-bottom: 20rpx;
-		display: block;
+		color: #fff;
 	}
 	
 	.episode-grid {
 		display: grid;
 		grid-template-columns: repeat(5, 1fr);
 		gap: 15rpx;
+		padding: 20rpx;
 	}
 	
 	.episode-item {
-		width: 100%;
 		padding: 20rpx 0;
 		background-color: #333;
 		border-radius: 10rpx;
 		text-align: center;
+		cursor: pointer;
+		transition: background-color 0.3s ease;
+	}
+	
+	.episode-item:hover {
+		background-color: #555;
 	}
 	
 	.episode-item.current {
@@ -254,16 +382,8 @@
 	}
 	
 	.episode-number {
-			font-size: 28rpx;
-			font-weight: bold;
-		}
-		
-		.debug-info {
-			padding: 20rpx;
-			background-color: #222;
-			color: #fff;
-			font-size: 24rpx;
-			line-height: 40rpx;
-		}
+		font-size: 28rpx;
+		font-weight: bold;
+	}
 
 </style>

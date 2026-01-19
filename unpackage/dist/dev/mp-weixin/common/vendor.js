@@ -11153,83 +11153,109 @@ var mutations = {
 var actions = {
   // 获取推荐短剧
   fetchRecommendedDramas: function fetchRecommendedDramas(_ref) {
+    var _arguments = arguments;
     return (0, _asyncToGenerator2.default)( /*#__PURE__*/_regenerator.default.mark(function _callee() {
-      var commit, dramas;
+      var commit, state, _ref2, _ref2$page, page, _ref2$pageSize, pageSize, _ref2$append, append, result;
       return _regenerator.default.wrap(function _callee$(_context) {
         while (1) {
           switch (_context.prev = _context.next) {
             case 0:
-              commit = _ref.commit;
+              commit = _ref.commit, state = _ref.state;
+              _ref2 = _arguments.length > 1 && _arguments[1] !== undefined ? _arguments[1] : {}, _ref2$page = _ref2.page, page = _ref2$page === void 0 ? 1 : _ref2$page, _ref2$pageSize = _ref2.pageSize, pageSize = _ref2$pageSize === void 0 ? 10 : _ref2$pageSize, _ref2$append = _ref2.append, append = _ref2$append === void 0 ? false : _ref2$append;
               commit('SET_LOADING', true);
-              _context.prev = 2;
-              _context.next = 5;
-              return (0, _drama.getRecommendedDramas)();
-            case 5:
-              dramas = _context.sent;
-              commit('SET_RECOMMENDED_DRAMAS', dramas);
-              _context.next = 13;
+              _context.prev = 3;
+              _context.next = 6;
+              return (0, _drama.getRecommendedDramasApi)(page, pageSize);
+            case 6:
+              result = _context.sent;
+              if (append) {
+                commit('SET_RECOMMENDED_DRAMAS', [].concat((0, _toConsumableArray2.default)(state.recommendedDramas), (0, _toConsumableArray2.default)(result.data)));
+              } else {
+                commit('SET_RECOMMENDED_DRAMAS', result.data);
+                commit('RESET_PAGINATION');
+              }
+              commit('SET_PAGINATION', {
+                currentPage: result.currentPage,
+                pageSize: result.pageSize,
+                totalItems: result.totalItems,
+                totalPages: result.totalPages
+              });
+              _context.next = 15;
               break;
-            case 9:
-              _context.prev = 9;
-              _context.t0 = _context["catch"](2);
+            case 11:
+              _context.prev = 11;
+              _context.t0 = _context["catch"](3);
               commit('SET_ERROR', _context.t0.message);
               console.error('获取推荐短剧失败:', _context.t0);
-            case 13:
-              _context.prev = 13;
+            case 15:
+              _context.prev = 15;
               commit('SET_LOADING', false);
-              return _context.finish(13);
-            case 16:
+              return _context.finish(15);
+            case 18:
             case "end":
               return _context.stop();
           }
         }
-      }, _callee, null, [[2, 9, 13, 16]]);
+      }, _callee, null, [[3, 11, 15, 18]]);
     }))();
   },
   // 根据分类获取短剧
-  fetchDramasByCategory: function fetchDramasByCategory(_ref2, categoryId) {
+  fetchDramasByCategory: function fetchDramasByCategory(_ref3) {
+    var _arguments2 = arguments;
     return (0, _asyncToGenerator2.default)( /*#__PURE__*/_regenerator.default.mark(function _callee2() {
-      var commit, dramas;
+      var commit, state, _ref4, categoryId, _ref4$page, page, _ref4$pageSize, pageSize, _ref4$append, append, result;
       return _regenerator.default.wrap(function _callee2$(_context2) {
         while (1) {
           switch (_context2.prev = _context2.next) {
             case 0:
-              commit = _ref2.commit;
+              commit = _ref3.commit, state = _ref3.state;
+              _ref4 = _arguments2.length > 1 && _arguments2[1] !== undefined ? _arguments2[1] : {}, categoryId = _ref4.categoryId, _ref4$page = _ref4.page, page = _ref4$page === void 0 ? 1 : _ref4$page, _ref4$pageSize = _ref4.pageSize, pageSize = _ref4$pageSize === void 0 ? 10 : _ref4$pageSize, _ref4$append = _ref4.append, append = _ref4$append === void 0 ? false : _ref4$append;
               commit('SET_LOADING', true);
-              _context2.prev = 2;
-              _context2.next = 5;
-              return (0, _drama.getDramasByCategory)(categoryId);
-            case 5:
-              dramas = _context2.sent;
-              commit('SET_CATEGORY_DRAMAS', dramas);
-              _context2.next = 13;
+              _context2.prev = 3;
+              _context2.next = 6;
+              return (0, _drama.getDramasByCategoryApi)(categoryId, page, pageSize);
+            case 6:
+              result = _context2.sent;
+              if (append) {
+                commit('SET_CATEGORY_DRAMAS', [].concat((0, _toConsumableArray2.default)(state.categoryDramas), (0, _toConsumableArray2.default)(result.data)));
+              } else {
+                commit('SET_CATEGORY_DRAMAS', result.data);
+                commit('RESET_PAGINATION');
+              }
+              commit('SET_PAGINATION', {
+                currentPage: result.currentPage,
+                pageSize: result.pageSize,
+                totalItems: result.totalItems,
+                totalPages: result.totalPages
+              });
+              _context2.next = 15;
               break;
-            case 9:
-              _context2.prev = 9;
-              _context2.t0 = _context2["catch"](2);
+            case 11:
+              _context2.prev = 11;
+              _context2.t0 = _context2["catch"](3);
               commit('SET_ERROR', _context2.t0.message);
               console.error('根据分类获取短剧失败:', _context2.t0);
-            case 13:
-              _context2.prev = 13;
+            case 15:
+              _context2.prev = 15;
               commit('SET_LOADING', false);
-              return _context2.finish(13);
-            case 16:
+              return _context2.finish(15);
+            case 18:
             case "end":
               return _context2.stop();
           }
         }
-      }, _callee2, null, [[2, 9, 13, 16]]);
+      }, _callee2, null, [[3, 11, 15, 18]]);
     }))();
   },
   // 获取短剧详情
-  fetchDramaDetail: function fetchDramaDetail(_ref3, dramaId) {
+  fetchDramaDetail: function fetchDramaDetail(_ref5, dramaId) {
     return (0, _asyncToGenerator2.default)( /*#__PURE__*/_regenerator.default.mark(function _callee3() {
       var commit, drama;
       return _regenerator.default.wrap(function _callee3$(_context3) {
         while (1) {
           switch (_context3.prev = _context3.next) {
             case 0:
-              commit = _ref3.commit;
+              commit = _ref5.commit;
               commit('SET_LOADING', true);
               _context3.prev = 2;
               _context3.next = 5;
@@ -11257,15 +11283,15 @@ var actions = {
     }))();
   },
   // 搜索短剧
-  searchDramas: function searchDramas(_ref4, _ref5) {
+  searchDramas: function searchDramas(_ref6, _ref7) {
     return (0, _asyncToGenerator2.default)( /*#__PURE__*/_regenerator.default.mark(function _callee4() {
-      var commit, state, keyword, _ref5$page, page, _ref5$pageSize, pageSize, results;
+      var commit, state, keyword, _ref7$page, page, _ref7$pageSize, pageSize, result;
       return _regenerator.default.wrap(function _callee4$(_context4) {
         while (1) {
           switch (_context4.prev = _context4.next) {
             case 0:
-              commit = _ref4.commit, state = _ref4.state;
-              keyword = _ref5.keyword, _ref5$page = _ref5.page, page = _ref5$page === void 0 ? 1 : _ref5$page, _ref5$pageSize = _ref5.pageSize, pageSize = _ref5$pageSize === void 0 ? 10 : _ref5$pageSize;
+              commit = _ref6.commit, state = _ref6.state;
+              keyword = _ref7.keyword, _ref7$page = _ref7.page, page = _ref7$page === void 0 ? 1 : _ref7$page, _ref7$pageSize = _ref7.pageSize, pageSize = _ref7$pageSize === void 0 ? 10 : _ref7$pageSize;
               commit('SET_LOADING', true);
               _context4.prev = 3;
               // 重置分页
@@ -11273,18 +11299,18 @@ var actions = {
                 commit('RESET_PAGINATION');
               }
               _context4.next = 7;
-              return (0, _drama.searchDramas)(keyword, page, pageSize);
+              return (0, _drama.searchDramasApi)(keyword, page, pageSize);
             case 7:
-              results = _context4.sent;
+              result = _context4.sent;
               // 更新搜索结果
-              commit('SET_SEARCH_RESULTS', page === 1 ? results.data : [].concat((0, _toConsumableArray2.default)(state.searchResults), (0, _toConsumableArray2.default)(results.data)));
+              commit('SET_SEARCH_RESULTS', page === 1 ? result.data : [].concat((0, _toConsumableArray2.default)(state.searchResults), (0, _toConsumableArray2.default)(result.data)));
 
               // 更新分页信息
               commit('SET_PAGINATION', {
-                currentPage: page,
-                pageSize: pageSize,
-                totalItems: results.total,
-                totalPages: Math.ceil(results.total / pageSize)
+                currentPage: result.currentPage,
+                pageSize: result.pageSize,
+                totalItems: result.totalItems,
+                totalPages: result.totalPages
               });
               _context4.next = 16;
               break;
@@ -11306,14 +11332,14 @@ var actions = {
     }))();
   },
   // 加载更多搜索结果
-  loadMoreSearchResults: function loadMoreSearchResults(_ref6, keyword) {
+  loadMoreSearchResults: function loadMoreSearchResults(_ref8, keyword) {
     return (0, _asyncToGenerator2.default)( /*#__PURE__*/_regenerator.default.mark(function _callee5() {
       var commit, state, dispatch, nextPage;
       return _regenerator.default.wrap(function _callee5$(_context5) {
         while (1) {
           switch (_context5.prev = _context5.next) {
             case 0:
-              commit = _ref6.commit, state = _ref6.state, dispatch = _ref6.dispatch;
+              commit = _ref8.commit, state = _ref8.state, dispatch = _ref8.dispatch;
               if (!(state.pagination.currentPage >= state.pagination.totalPages)) {
                 _context5.next = 3;
                 break;
@@ -11333,6 +11359,67 @@ var actions = {
           }
         }
       }, _callee5);
+    }))();
+  },
+  // 加载更多推荐短剧
+  loadMoreRecommendedDramas: function loadMoreRecommendedDramas(_ref9) {
+    return (0, _asyncToGenerator2.default)( /*#__PURE__*/_regenerator.default.mark(function _callee6() {
+      var commit, state, dispatch, nextPage;
+      return _regenerator.default.wrap(function _callee6$(_context6) {
+        while (1) {
+          switch (_context6.prev = _context6.next) {
+            case 0:
+              commit = _ref9.commit, state = _ref9.state, dispatch = _ref9.dispatch;
+              if (!(state.pagination.currentPage >= state.pagination.totalPages)) {
+                _context6.next = 3;
+                break;
+              }
+              return _context6.abrupt("return");
+            case 3:
+              nextPage = state.pagination.currentPage + 1;
+              _context6.next = 6;
+              return dispatch('fetchRecommendedDramas', {
+                page: nextPage,
+                pageSize: state.pagination.pageSize,
+                append: true
+              });
+            case 6:
+            case "end":
+              return _context6.stop();
+          }
+        }
+      }, _callee6);
+    }))();
+  },
+  // 加载更多分类短剧
+  loadMoreCategoryDramas: function loadMoreCategoryDramas(_ref10, categoryId) {
+    return (0, _asyncToGenerator2.default)( /*#__PURE__*/_regenerator.default.mark(function _callee7() {
+      var commit, state, dispatch, nextPage;
+      return _regenerator.default.wrap(function _callee7$(_context7) {
+        while (1) {
+          switch (_context7.prev = _context7.next) {
+            case 0:
+              commit = _ref10.commit, state = _ref10.state, dispatch = _ref10.dispatch;
+              if (!(state.pagination.currentPage >= state.pagination.totalPages)) {
+                _context7.next = 3;
+                break;
+              }
+              return _context7.abrupt("return");
+            case 3:
+              nextPage = state.pagination.currentPage + 1;
+              _context7.next = 6;
+              return dispatch('fetchDramasByCategory', {
+                categoryId: categoryId,
+                page: nextPage,
+                pageSize: state.pagination.pageSize,
+                append: true
+              });
+            case 6:
+            case "end":
+              return _context7.stop();
+          }
+        }
+      }, _callee7);
     }))();
   }
 };
@@ -11760,63 +11847,74 @@ var _interopRequireDefault = __webpack_require__(/*! @babel/runtime/helpers/inte
 Object.defineProperty(exports, "__esModule", {
   value: true
 });
-exports.searchDramas = exports.getRecommendedDramas = exports.getDramasByCategory = exports.getDramaDetail = void 0;
+exports.searchDramasApi = exports.getRecommendedDramasApi = exports.getDramasByCategoryApi = exports.getDramaDetail = void 0;
 var _regenerator = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/regenerator */ 92));
 var _asyncToGenerator2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/asyncToGenerator */ 94));
 var _index = __webpack_require__(/*! ./index.js */ 96);
+var _mockData = __webpack_require__(/*! ../data/mockData.js */ 97);
 // 短剧相关API
 
 // 获取推荐短剧
-var getRecommendedDramas = /*#__PURE__*/function () {
+var getRecommendedDramasApi = /*#__PURE__*/function () {
   var _ref = (0, _asyncToGenerator2.default)( /*#__PURE__*/_regenerator.default.mark(function _callee() {
-    var apiCall;
+    var page,
+      pageSize,
+      apiCall,
+      _args = arguments;
     return _regenerator.default.wrap(function _callee$(_context) {
       while (1) {
         switch (_context.prev = _context.next) {
           case 0:
-            apiCall = (0, _index.request)('/drama/recommend', 'GET');
+            page = _args.length > 0 && _args[0] !== undefined ? _args[0] : 1;
+            pageSize = _args.length > 1 && _args[1] !== undefined ? _args[1] : 10;
+            apiCall = (0, _index.request)("/drama/recommend?page=".concat(page, "&pageSize=").concat(pageSize), 'GET');
             return _context.abrupt("return", (0, _index.getApiResult)(apiCall, function () {
-              return _index.mockData.getRecommendedDramas();
+              return (0, _mockData.getPagedRecommendedDramas)(page, pageSize);
             }));
-          case 2:
+          case 4:
           case "end":
             return _context.stop();
         }
       }
     }, _callee);
   }));
-  return function getRecommendedDramas() {
+  return function getRecommendedDramasApi() {
     return _ref.apply(this, arguments);
   };
 }();
 
 // 根据分类获取短剧
-exports.getRecommendedDramas = getRecommendedDramas;
-var getDramasByCategory = /*#__PURE__*/function () {
+exports.getRecommendedDramasApi = getRecommendedDramasApi;
+var getDramasByCategoryApi = /*#__PURE__*/function () {
   var _ref2 = (0, _asyncToGenerator2.default)( /*#__PURE__*/_regenerator.default.mark(function _callee2(categoryId) {
-    var apiCall;
+    var page,
+      pageSize,
+      apiCall,
+      _args2 = arguments;
     return _regenerator.default.wrap(function _callee2$(_context2) {
       while (1) {
         switch (_context2.prev = _context2.next) {
           case 0:
-            apiCall = (0, _index.request)("/drama/category/".concat(categoryId), 'GET');
+            page = _args2.length > 1 && _args2[1] !== undefined ? _args2[1] : 1;
+            pageSize = _args2.length > 2 && _args2[2] !== undefined ? _args2[2] : 10;
+            apiCall = (0, _index.request)("/drama/category/".concat(categoryId, "?page=").concat(page, "&pageSize=").concat(pageSize), 'GET');
             return _context2.abrupt("return", (0, _index.getApiResult)(apiCall, function () {
-              return _index.mockData.getDramasByCategory(categoryId);
+              return (0, _mockData.getDramasByCategory)(categoryId, page, pageSize);
             }));
-          case 2:
+          case 4:
           case "end":
             return _context2.stop();
         }
       }
     }, _callee2);
   }));
-  return function getDramasByCategory(_x) {
+  return function getDramasByCategoryApi(_x) {
     return _ref2.apply(this, arguments);
   };
 }();
 
 // 获取短剧详情
-exports.getDramasByCategory = getDramasByCategory;
+exports.getDramasByCategoryApi = getDramasByCategoryApi;
 var getDramaDetail = /*#__PURE__*/function () {
   var _ref3 = (0, _asyncToGenerator2.default)( /*#__PURE__*/_regenerator.default.mark(function _callee3(dramaId) {
     var apiCall;
@@ -11826,7 +11924,7 @@ var getDramaDetail = /*#__PURE__*/function () {
           case 0:
             apiCall = (0, _index.request)("/drama/detail/".concat(dramaId), 'GET');
             return _context3.abrupt("return", (0, _index.getApiResult)(apiCall, function () {
-              return _index.mockData.getDramaById(dramaId);
+              return (0, _mockData.getDramaById)(dramaId);
             }));
           case 2:
           case "end":
@@ -11842,29 +11940,34 @@ var getDramaDetail = /*#__PURE__*/function () {
 
 // 搜索短剧
 exports.getDramaDetail = getDramaDetail;
-var searchDramas = /*#__PURE__*/function () {
+var searchDramasApi = /*#__PURE__*/function () {
   var _ref4 = (0, _asyncToGenerator2.default)( /*#__PURE__*/_regenerator.default.mark(function _callee4(keyword) {
-    var apiCall;
+    var page,
+      pageSize,
+      apiCall,
+      _args4 = arguments;
     return _regenerator.default.wrap(function _callee4$(_context4) {
       while (1) {
         switch (_context4.prev = _context4.next) {
           case 0:
-            apiCall = (0, _index.request)("/drama/search?keyword=".concat(encodeURIComponent(keyword)), 'GET');
+            page = _args4.length > 1 && _args4[1] !== undefined ? _args4[1] : 1;
+            pageSize = _args4.length > 2 && _args4[2] !== undefined ? _args4[2] : 10;
+            apiCall = (0, _index.request)("/drama/search?keyword=".concat(encodeURIComponent(keyword), "&page=").concat(page, "&pageSize=").concat(pageSize), 'GET');
             return _context4.abrupt("return", (0, _index.getApiResult)(apiCall, function () {
-              return _index.mockData.searchDramas(keyword);
+              return (0, _mockData.searchDramas)(keyword, page, pageSize);
             }));
-          case 2:
+          case 4:
           case "end":
             return _context4.stop();
         }
       }
     }, _callee4);
   }));
-  return function searchDramas(_x3) {
+  return function searchDramasApi(_x3) {
     return _ref4.apply(this, arguments);
   };
 }();
-exports.searchDramas = searchDramas;
+exports.searchDramasApi = searchDramasApi;
 
 /***/ }),
 /* 96 */
@@ -11878,23 +11981,25 @@ exports.searchDramas = searchDramas;
 /* WEBPACK VAR INJECTION */(function(uni) {
 
 var _interopRequireDefault = __webpack_require__(/*! @babel/runtime/helpers/interopRequireDefault */ 4);
-var _typeof = __webpack_require__(/*! @babel/runtime/helpers/typeof */ 13);
+var _typeof3 = __webpack_require__(/*! @babel/runtime/helpers/typeof */ 13);
 Object.defineProperty(exports, "__esModule", {
   value: true
 });
-exports.request = exports.mockData = exports.getApiResult = void 0;
+exports.request = exports.mockData = exports.getApiResult = exports.API_BASE_URL = void 0;
 var _regenerator = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/regenerator */ 92));
 var _asyncToGenerator2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/asyncToGenerator */ 94));
+var _typeof2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/typeof */ 13));
 var mockData = _interopRequireWildcard(__webpack_require__(/*! ../data/mockData.js */ 97));
 exports.mockData = mockData;
 function _getRequireWildcardCache(nodeInterop) { if (typeof WeakMap !== "function") return null; var cacheBabelInterop = new WeakMap(); var cacheNodeInterop = new WeakMap(); return (_getRequireWildcardCache = function _getRequireWildcardCache(nodeInterop) { return nodeInterop ? cacheNodeInterop : cacheBabelInterop; })(nodeInterop); }
-function _interopRequireWildcard(obj, nodeInterop) { if (!nodeInterop && obj && obj.__esModule) { return obj; } if (obj === null || _typeof(obj) !== "object" && typeof obj !== "function") { return { default: obj }; } var cache = _getRequireWildcardCache(nodeInterop); if (cache && cache.has(obj)) { return cache.get(obj); } var newObj = {}; var hasPropertyDescriptor = Object.defineProperty && Object.getOwnPropertyDescriptor; for (var key in obj) { if (key !== "default" && Object.prototype.hasOwnProperty.call(obj, key)) { var desc = hasPropertyDescriptor ? Object.getOwnPropertyDescriptor(obj, key) : null; if (desc && (desc.get || desc.set)) { Object.defineProperty(newObj, key, desc); } else { newObj[key] = obj[key]; } } } newObj.default = obj; if (cache) { cache.set(obj, newObj); } return newObj; }
+function _interopRequireWildcard(obj, nodeInterop) { if (!nodeInterop && obj && obj.__esModule) { return obj; } if (obj === null || _typeof3(obj) !== "object" && typeof obj !== "function") { return { default: obj }; } var cache = _getRequireWildcardCache(nodeInterop); if (cache && cache.has(obj)) { return cache.get(obj); } var newObj = {}; var hasPropertyDescriptor = Object.defineProperty && Object.getOwnPropertyDescriptor; for (var key in obj) { if (key !== "default" && Object.prototype.hasOwnProperty.call(obj, key)) { var desc = hasPropertyDescriptor ? Object.getOwnPropertyDescriptor(obj, key) : null; if (desc && (desc.get || desc.set)) { Object.defineProperty(newObj, key, desc); } else { newObj[key] = obj[key]; } } } newObj.default = obj; if (cache) { cache.set(obj, newObj); } return newObj; }
 // API基础配置和拦截器
 
 // 基础配置
 var API_BASE_URL = 'http://localhost:8081/api/v1';
 
 // 请求封装
+exports.API_BASE_URL = API_BASE_URL;
 var request = function request(url, method) {
   var data = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : {};
   return new Promise(function (resolve, reject) {
@@ -11904,12 +12009,27 @@ var request = function request(url, method) {
       data: data,
       success: function success(res) {
         console.log("".concat(method, " ").concat(url, " \u8BF7\u6C42\u6210\u529F:"), res);
-        // 检查是否成功，这里根据实际后端返回格式调整
-        if (res.data && res.data.success) {
+
+        // 处理不同的后端返回格式
+        // 1. 如果返回的是包含success字段的标准格式
+        if (res.data && (0, _typeof2.default)(res.data) === 'object') {
+          // 如果success为true，返回完整的data对象
+          if (res.data.success === true) {
+            resolve(res.data);
+          }
+          // 如果success为false，抛出错误
+          else if (res.data.success === false) {
+            var _res$data;
+            reject(new Error(((_res$data = res.data) === null || _res$data === void 0 ? void 0 : _res$data.message) || '请求失败'));
+          }
+          // 2. 如果返回的是直接的数据（如数组或对象），直接返回
+          else {
+            resolve(res.data);
+          }
+        }
+        // 3. 如果返回的是其他类型的数据，直接返回
+        else {
           resolve(res.data);
-        } else {
-          var _res$data;
-          reject(new Error(((_res$data = res.data) === null || _res$data === void 0 ? void 0 : _res$data.message) || '请求失败'));
         }
       },
       fail: function fail(err) {
@@ -11937,18 +12057,42 @@ var getApiResult = /*#__PURE__*/function () {
             return apiCall;
           case 4:
             result = _context.sent;
-            return _context.abrupt("return", result);
+            if (!(result && (0, _typeof2.default)(result) === 'object')) {
+              _context.next = 12;
+              break;
+            }
+            if (!(result.success && result.data)) {
+              _context.next = 8;
+              break;
+            }
+            return _context.abrupt("return", result.data);
           case 8:
-            _context.prev = 8;
+            if (!result.categories) {
+              _context.next = 10;
+              break;
+            }
+            return _context.abrupt("return", result.categories);
+          case 10:
+            if (!result.list) {
+              _context.next = 12;
+              break;
+            }
+            return _context.abrupt("return", result.list);
+          case 12:
+            // 如果API返回的数据为空或不完整，使用模拟数据
+            console.log('API返回数据不完整，使用模拟数据:', result);
+            return _context.abrupt("return", mockFn(params));
+          case 16:
+            _context.prev = 16;
             _context.t0 = _context["catch"](1);
             console.log('API调用失败，使用模拟数据:', _context.t0);
             return _context.abrupt("return", mockFn(params));
-          case 12:
+          case 20:
           case "end":
             return _context.stop();
         }
       }
-    }, _callee, null, [[1, 8]]);
+    }, _callee, null, [[1, 16]]);
   }));
   return function getApiResult(_x, _x2) {
     return _ref.apply(this, arguments);
@@ -11972,7 +12116,7 @@ var _interopRequireDefault = __webpack_require__(/*! @babel/runtime/helpers/inte
 Object.defineProperty(exports, "__esModule", {
   value: true
 });
-exports.storage = exports.searchDramas = exports.hotTags = exports.getRecommendedDramas = exports.getDramasByCategory = exports.getDramaById = exports.generateEpisodes = exports.dramas = exports.categories = exports.banners = void 0;
+exports.storage = exports.searchDramas = exports.hotTags = exports.getRecommendedDramas = exports.getPagedRecommendedDramas = exports.getPagedDramasByCategory = exports.getPagedData = exports.getDramasByCategory = exports.getDramaById = exports.generateMoreDramas = exports.generateEpisodes = exports.dramas = exports.categories = exports.banners = void 0;
 var _defineProperty2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/defineProperty */ 11));
 function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); enumerableOnly && (symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; })), keys.push.apply(keys, symbols); } return keys; }
 function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = null != arguments[i] ? arguments[i] : {}; i % 2 ? ownKeys(Object(source), !0).forEach(function (key) { (0, _defineProperty2.default)(target, key, source[key]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)) : ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } return target; }
@@ -12156,12 +12300,99 @@ var getRecommendedDramas = function getRecommendedDramas() {
   return dramas.slice(0, 4);
 };
 
-// 本地存储操作
+// 生成更多模拟短剧数据
 exports.getRecommendedDramas = getRecommendedDramas;
+var generateMoreDramas = function generateMoreDramas() {
+  var count = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : 50;
+  var newDramas = [];
+  var categories = ['都市', '古装', '悬疑', '科幻', '喜剧', '动作', '爱情', '奇幻'];
+  for (var i = dramas.length + 1; i <= dramas.length + count; i++) {
+    var category = categories[Math.floor(Math.random() * categories.length)];
+    newDramas.push({
+      id: i.toString(),
+      title: "".concat(category, "\u77ED\u5267").concat(i),
+      cover: "https://picsum.photos/300/400?random=".concat(i),
+      description: "\u8FD9\u662F\u4E00\u90E8\u7CBE\u5F69\u7684".concat(category, "\u77ED\u5267\uFF0C\u8BB2\u8FF0\u4E86\u6263\u4EBA\u5FC3\u5F26\u7684\u6545\u4E8B\u3002"),
+      category: category,
+      totalEpisodes: Math.floor(Math.random() * 20) + 10,
+      playCount: Math.floor(Math.random() * 100000) + 1000,
+      rate: (Math.random() * 1.5 + 3.5).toFixed(1),
+      updateTime: new Date(Date.now() - Math.random() * 30 * 24 * 60 * 60 * 1000).toISOString()
+    });
+  }
+  return [].concat(dramas, newDramas);
+};
+
+// 生成分页数据
+exports.generateMoreDramas = generateMoreDramas;
+var getPagedData = function getPagedData(data) {
+  var page = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : 1;
+  var pageSize = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : 10;
+  var start = (page - 1) * pageSize;
+  var end = start + pageSize;
+  var items = data.slice(start, end);
+  return {
+    data: items,
+    currentPage: page,
+    pageSize: pageSize,
+    totalItems: data.length,
+    totalPages: Math.ceil(data.length / pageSize)
+  };
+};
+
+// 获取分页推荐短剧
+exports.getPagedData = getPagedData;
+var getPagedRecommendedDramas = function getPagedRecommendedDramas() {
+  var page = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : 1;
+  var pageSize = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : 10;
+  var allDramas = generateMoreDramas(50);
+  return getPagedData(allDramas, page, pageSize);
+};
+
+// 获取分页分类短剧
+exports.getPagedRecommendedDramas = getPagedRecommendedDramas;
+var getPagedDramasByCategory = function getPagedDramasByCategory(categoryId) {
+  var page = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : 1;
+  var pageSize = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : 10;
+  var allDramas = generateMoreDramas(50);
+  var categoryMap = {
+    "1": "都市",
+    "2": "古装",
+    "3": "悬疑",
+    "4": "科幻",
+    "5": "喜剧",
+    "6": "动作",
+    "7": "爱情",
+    "8": "奇幻"
+  };
+  var filteredDramas = allDramas.filter(function (drama) {
+    return drama.category === categoryMap[categoryId];
+  });
+  return getPagedData(filteredDramas, page, pageSize);
+};
+
+// 本地存储操作
+exports.getPagedDramasByCategory = getPagedDramasByCategory;
 var storage = {
   // 获取收藏列表
   getFavorites: function getFavorites() {
     return uni.getStorageSync('favorites') || [];
+  },
+  // 获取分页收藏列表
+  getPagedFavorites: function getPagedFavorites() {
+    var page = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : 1;
+    var pageSize = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : 10;
+    var allFavorites = uni.getStorageSync('favorites') || [];
+    var allDramas = generateMoreDramas(50);
+
+    // 过滤出收藏的短剧
+    var favoritedDramas = allFavorites.map(function (id) {
+      return allDramas.find(function (drama) {
+        return drama.id === id;
+      });
+    }).filter(Boolean); // 移除undefined
+
+    return getPagedData(favoritedDramas, page, pageSize);
   },
   // 添加收藏
   addFavorite: function addFavorite(dramaId) {
@@ -12190,6 +12421,13 @@ var storage = {
   getHistory: function getHistory() {
     return uni.getStorageSync('history') || [];
   },
+  // 获取分页观看历史
+  getPagedHistory: function getPagedHistory() {
+    var page = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : 1;
+    var pageSize = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : 10;
+    var history = uni.getStorageSync('history') || [];
+    return getPagedData(history, page, pageSize);
+  },
   // 添加观看历史
   addHistory: function addHistory(drama) {
     var history = uni.getStorageSync('history') || [];
@@ -12202,8 +12440,8 @@ var storage = {
       lastWatchTime: new Date().toISOString()
     }));
     // 限制历史记录数量
-    if (history.length > 20) {
-      history = history.slice(0, 20);
+    if (history.length > 100) {
+      history = history.slice(0, 100);
     }
     uni.setStorageSync('history', history);
     return history;
@@ -12343,6 +12581,7 @@ exports.getCategories = void 0;
 var _regenerator = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/regenerator */ 92));
 var _asyncToGenerator2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/asyncToGenerator */ 94));
 var _index = __webpack_require__(/*! ./index.js */ 96);
+var _mockData = __webpack_require__(/*! ../data/mockData.js */ 97);
 // 分类相关API
 
 // 获取分类列表
@@ -12355,7 +12594,7 @@ var getCategories = /*#__PURE__*/function () {
           case 0:
             apiCall = (0, _index.request)('/category/list', 'GET');
             return _context.abrupt("return", (0, _index.getApiResult)(apiCall, function () {
-              return _index.mockData.categories;
+              return _mockData.categories;
             }));
           case 2:
           case "end":
@@ -12388,122 +12627,207 @@ Object.defineProperty(exports, "__esModule", {
 exports.default = void 0;
 var _regenerator = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/regenerator */ 92));
 var _asyncToGenerator2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/asyncToGenerator */ 94));
+var _defineProperty2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/defineProperty */ 11));
+var _toConsumableArray2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/toConsumableArray */ 18));
 var _favorite = __webpack_require__(/*! ../../api/favorite.js */ 101);
 var _index = __webpack_require__(/*! ../../api/index.js */ 96);
-// 收藏相关状态管理
-
+function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); enumerableOnly && (symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; })), keys.push.apply(keys, symbols); } return keys; }
+function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = null != arguments[i] ? arguments[i] : {}; i % 2 ? ownKeys(Object(source), !0).forEach(function (key) { (0, _defineProperty2.default)(target, key, source[key]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)) : ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } return target; }
 var state = {
   favorites: [],
   loading: false,
-  error: null
+  error: null,
+  // 分页相关状态
+  pagination: {
+    currentPage: 1,
+    pageSize: 10,
+    totalItems: 0,
+    totalPages: 1
+  }
 };
 var mutations = {
   SET_FAVORITES: function SET_FAVORITES(state, favorites) {
     state.favorites = Array.isArray(favorites) ? favorites : [];
   },
-  ADD_FAVORITE: function ADD_FAVORITE(state, dramaId) {
-    if (!state.favorites.includes(dramaId)) {
-      state.favorites.push(dramaId);
+  APPEND_FAVORITES: function APPEND_FAVORITES(state, favorites) {
+    if (Array.isArray(favorites)) {
+      state.favorites = [].concat((0, _toConsumableArray2.default)(state.favorites), (0, _toConsumableArray2.default)(favorites));
+    }
+  },
+  ADD_FAVORITE: function ADD_FAVORITE(state, drama) {
+    if (!Array.isArray(state.favorites)) {
+      state.favorites = [];
+    }
+    // 检查是否已存在该短剧
+    var index = state.favorites.findIndex(function (item) {
+      return item.id === drama.id;
+    });
+    if (index === -1) {
+      state.favorites.push(drama);
     }
   },
   REMOVE_FAVORITE: function REMOVE_FAVORITE(state, dramaId) {
-    state.favorites = state.favorites.filter(function (id) {
-      return id !== dramaId;
-    });
+    if (Array.isArray(state.favorites)) {
+      state.favorites = state.favorites.filter(function (item) {
+        return item.id !== dramaId;
+      });
+    } else {
+      state.favorites = [];
+    }
   },
   SET_LOADING: function SET_LOADING(state, loading) {
     state.loading = loading;
   },
   SET_ERROR: function SET_ERROR(state, error) {
     state.error = error;
+  },
+  // 分页相关mutations
+  SET_PAGINATION: function SET_PAGINATION(state, pagination) {
+    state.pagination = _objectSpread(_objectSpread({}, state.pagination), pagination);
+  },
+  RESET_PAGINATION: function RESET_PAGINATION(state) {
+    state.pagination = {
+      currentPage: 1,
+      pageSize: 10,
+      totalItems: 0,
+      totalPages: 1
+    };
   }
 };
 var actions = {
   // 获取收藏列表
   fetchFavorites: function fetchFavorites(_ref) {
+    var _arguments = arguments;
     return (0, _asyncToGenerator2.default)( /*#__PURE__*/_regenerator.default.mark(function _callee() {
-      var commit, favoriteIds;
+      var commit, _ref2, _ref2$page, page, _ref2$pageSize, pageSize, _ref2$append, append, result;
       return _regenerator.default.wrap(function _callee$(_context) {
         while (1) {
           switch (_context.prev = _context.next) {
             case 0:
               commit = _ref.commit;
+              _ref2 = _arguments.length > 1 && _arguments[1] !== undefined ? _arguments[1] : {}, _ref2$page = _ref2.page, page = _ref2$page === void 0 ? 1 : _ref2$page, _ref2$pageSize = _ref2.pageSize, pageSize = _ref2$pageSize === void 0 ? 10 : _ref2$pageSize, _ref2$append = _ref2.append, append = _ref2$append === void 0 ? false : _ref2$append;
               commit('SET_LOADING', true);
-              _context.prev = 2;
-              _context.next = 5;
-              return (0, _favorite.getFavorites)();
-            case 5:
-              favoriteIds = _context.sent;
-              commit('SET_FAVORITES', favoriteIds);
-              _context.next = 13;
+              _context.prev = 3;
+              _context.next = 6;
+              return (0, _favorite.getFavorites)(page, pageSize);
+            case 6:
+              result = _context.sent;
+              if (append) {
+                commit('APPEND_FAVORITES', result.data);
+              } else {
+                commit('SET_FAVORITES', result.data);
+                commit('RESET_PAGINATION');
+              }
+              commit('SET_PAGINATION', {
+                currentPage: result.currentPage,
+                pageSize: result.pageSize,
+                totalItems: result.totalItems,
+                totalPages: result.totalPages
+              });
+              _context.next = 15;
               break;
-            case 9:
-              _context.prev = 9;
-              _context.t0 = _context["catch"](2);
+            case 11:
+              _context.prev = 11;
+              _context.t0 = _context["catch"](3);
               commit('SET_ERROR', _context.t0.message);
               console.error('获取收藏列表失败:', _context.t0);
-            case 13:
-              _context.prev = 13;
+            case 15:
+              _context.prev = 15;
               commit('SET_LOADING', false);
-              return _context.finish(13);
-            case 16:
+              return _context.finish(15);
+            case 18:
             case "end":
               return _context.stop();
           }
         }
-      }, _callee, null, [[2, 9, 13, 16]]);
+      }, _callee, null, [[3, 11, 15, 18]]);
     }))();
   },
-  // 添加收藏
-  toggleFavorite: function toggleFavorite(_ref2, dramaId) {
+  // 加载更多收藏
+  loadMoreFavorites: function loadMoreFavorites(_ref3) {
+    var _this = this;
     return (0, _asyncToGenerator2.default)( /*#__PURE__*/_regenerator.default.mark(function _callee2() {
       var commit, state;
       return _regenerator.default.wrap(function _callee2$(_context2) {
         while (1) {
           switch (_context2.prev = _context2.next) {
             case 0:
-              commit = _ref2.commit, state = _ref2.state;
-              commit('SET_LOADING', true);
-              _context2.prev = 2;
-              if (!state.favorites.includes(dramaId)) {
-                _context2.next = 9;
+              commit = _ref3.commit, state = _ref3.state;
+              if (!(state.pagination.currentPage >= state.pagination.totalPages)) {
+                _context2.next = 3;
                 break;
               }
-              _context2.next = 6;
-              return (0, _favorite.removeFavorite)(dramaId);
-            case 6:
-              commit('REMOVE_FAVORITE', dramaId);
-              _context2.next = 12;
-              break;
-            case 9:
-              _context2.next = 11;
-              return (0, _favorite.addFavorite)(dramaId);
-            case 11:
-              commit('ADD_FAVORITE', dramaId);
-            case 12:
-              _context2.next = 18;
-              break;
-            case 14:
-              _context2.prev = 14;
-              _context2.t0 = _context2["catch"](2);
-              commit('SET_ERROR', _context2.t0.message);
-              console.error('收藏操作失败:', _context2.t0);
-            case 18:
-              _context2.prev = 18;
-              commit('SET_LOADING', false);
-              return _context2.finish(18);
-            case 21:
+              return _context2.abrupt("return");
+            case 3:
+              _context2.next = 5;
+              return _this.dispatch('favorite/fetchFavorites', {
+                page: state.pagination.currentPage + 1,
+                pageSize: state.pagination.pageSize,
+                append: true
+              });
+            case 5:
             case "end":
               return _context2.stop();
           }
         }
-      }, _callee2, null, [[2, 14, 18, 21]]);
+      }, _callee2);
+    }))();
+  },
+  // 切换收藏状态
+  toggleFavorite: function toggleFavorite(_ref4, drama) {
+    return (0, _asyncToGenerator2.default)( /*#__PURE__*/_regenerator.default.mark(function _callee3() {
+      var commit, state, isCurrentlyFavorited;
+      return _regenerator.default.wrap(function _callee3$(_context3) {
+        while (1) {
+          switch (_context3.prev = _context3.next) {
+            case 0:
+              commit = _ref4.commit, state = _ref4.state;
+              commit('SET_LOADING', true);
+              _context3.prev = 2;
+              isCurrentlyFavorited = state.favorites.some(function (item) {
+                return item.id === drama.id;
+              });
+              if (!isCurrentlyFavorited) {
+                _context3.next = 10;
+                break;
+              }
+              _context3.next = 7;
+              return (0, _favorite.removeFavorite)(drama.id);
+            case 7:
+              commit('REMOVE_FAVORITE', drama.id);
+              _context3.next = 13;
+              break;
+            case 10:
+              _context3.next = 12;
+              return (0, _favorite.addFavorite)(drama.id);
+            case 12:
+              commit('ADD_FAVORITE', drama);
+            case 13:
+              _context3.next = 19;
+              break;
+            case 15:
+              _context3.prev = 15;
+              _context3.t0 = _context3["catch"](2);
+              commit('SET_ERROR', _context3.t0.message);
+              console.error('收藏操作失败:', _context3.t0);
+            case 19:
+              _context3.prev = 19;
+              commit('SET_LOADING', false);
+              return _context3.finish(19);
+            case 22:
+            case "end":
+              return _context3.stop();
+          }
+        }
+      }, _callee3, null, [[2, 15, 19, 22]]);
     }))();
   },
   // 检查是否收藏
-  checkFavoriteStatus: function checkFavoriteStatus(_ref3, dramaId) {
-    var state = _ref3.state;
-    return state.favorites.includes(dramaId);
+  checkFavoriteStatus: function checkFavoriteStatus(_ref5, dramaId) {
+    var state = _ref5.state;
+    return state.favorites.some(function (item) {
+      return item.id === dramaId;
+    });
   }
 };
 var getters = {
@@ -12512,7 +12836,9 @@ var getters = {
   },
   isFavorited: function isFavorited(state) {
     return function (dramaId) {
-      return state.favorites.includes(dramaId);
+      return state.favorites.some(function (item) {
+        return item.id === dramaId;
+      });
     };
   },
   isLoading: function isLoading(state) {
@@ -12520,6 +12846,12 @@ var getters = {
   },
   getError: function getError(state) {
     return state.error;
+  },
+  getPagination: function getPagination(state) {
+    return state.pagination;
+  },
+  hasMoreResults: function hasMoreResults(state) {
+    return state.pagination.currentPage < state.pagination.totalPages;
   }
 };
 var _default = {
@@ -12615,16 +12947,21 @@ var removeFavorite = /*#__PURE__*/function () {
 exports.removeFavorite = removeFavorite;
 var getFavorites = /*#__PURE__*/function () {
   var _ref3 = (0, _asyncToGenerator2.default)( /*#__PURE__*/_regenerator.default.mark(function _callee3() {
-    var apiCall;
+    var page,
+      pageSize,
+      apiCall,
+      _args3 = arguments;
     return _regenerator.default.wrap(function _callee3$(_context3) {
       while (1) {
         switch (_context3.prev = _context3.next) {
           case 0:
-            apiCall = (0, _index.request)('/favorite/list', 'GET');
+            page = _args3.length > 0 && _args3[0] !== undefined ? _args3[0] : 1;
+            pageSize = _args3.length > 1 && _args3[1] !== undefined ? _args3[1] : 10;
+            apiCall = (0, _index.request)("/favorite/list?page=".concat(page, "&pageSize=").concat(pageSize), 'GET');
             return _context3.abrupt("return", (0, _index.getApiResult)(apiCall, function () {
-              return _index.mockData.storage.getFavorites();
+              return _index.mockData.storage.getPagedFavorites(page, pageSize);
             }));
-          case 2:
+          case 4:
           case "end":
             return _context3.stop();
         }
@@ -12676,13 +13013,22 @@ Object.defineProperty(exports, "__esModule", {
 exports.default = void 0;
 var _regenerator = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/regenerator */ 92));
 var _asyncToGenerator2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/asyncToGenerator */ 94));
+var _defineProperty2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/defineProperty */ 11));
+var _toConsumableArray2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/toConsumableArray */ 18));
 var _history = __webpack_require__(/*! ../../api/history.js */ 103);
-// 历史记录相关状态管理
-
+function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); enumerableOnly && (symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; })), keys.push.apply(keys, symbols); } return keys; }
+function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = null != arguments[i] ? arguments[i] : {}; i % 2 ? ownKeys(Object(source), !0).forEach(function (key) { (0, _defineProperty2.default)(target, key, source[key]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)) : ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } return target; }
 var state = {
   history: [],
   loading: false,
-  error: null
+  error: null,
+  // 分页相关状态
+  pagination: {
+    currentPage: 1,
+    pageSize: 10,
+    totalItems: 0,
+    totalPages: 1
+  }
 };
 var mutations = {
   SET_HISTORY: function SET_HISTORY(state, history) {
@@ -12700,9 +13046,19 @@ var mutations = {
     // 添加到历史记录开头
     state.history.unshift(item);
     // 限制历史记录数量
-    if (state.history.length > 20) {
-      state.history = state.history.slice(0, 20);
+    if (state.history.length > 100) {
+      state.history = state.history.slice(0, 100);
     }
+  },
+  APPEND_HISTORY: function APPEND_HISTORY(state, history) {
+    // 确保state.history和history都是数组
+    if (!Array.isArray(state.history)) {
+      state.history = [];
+    }
+    if (!Array.isArray(history)) {
+      history = [];
+    }
+    state.history = [].concat((0, _toConsumableArray2.default)(state.history), (0, _toConsumableArray2.default)(history));
   },
   CLEAR_HISTORY: function CLEAR_HISTORY(state) {
     state.history = [];
@@ -12712,53 +13068,78 @@ var mutations = {
   },
   SET_ERROR: function SET_ERROR(state, error) {
     state.error = error;
+  },
+  // 分页相关mutations
+  SET_PAGINATION: function SET_PAGINATION(state, pagination) {
+    state.pagination = _objectSpread(_objectSpread({}, state.pagination), pagination);
+  },
+  RESET_PAGINATION: function RESET_PAGINATION(state) {
+    state.pagination = {
+      currentPage: 1,
+      pageSize: 10,
+      totalItems: 0,
+      totalPages: 1
+    };
   }
 };
 var actions = {
   // 获取历史记录
   fetchHistory: function fetchHistory(_ref) {
+    var _arguments = arguments;
     return (0, _asyncToGenerator2.default)( /*#__PURE__*/_regenerator.default.mark(function _callee() {
-      var commit, history;
+      var commit, _ref2, _ref2$page, page, _ref2$pageSize, pageSize, _ref2$append, append, result;
       return _regenerator.default.wrap(function _callee$(_context) {
         while (1) {
           switch (_context.prev = _context.next) {
             case 0:
               commit = _ref.commit;
+              _ref2 = _arguments.length > 1 && _arguments[1] !== undefined ? _arguments[1] : {}, _ref2$page = _ref2.page, page = _ref2$page === void 0 ? 1 : _ref2$page, _ref2$pageSize = _ref2.pageSize, pageSize = _ref2$pageSize === void 0 ? 10 : _ref2$pageSize, _ref2$append = _ref2.append, append = _ref2$append === void 0 ? false : _ref2$append;
               commit('SET_LOADING', true);
-              _context.prev = 2;
-              _context.next = 5;
-              return (0, _history.getHistory)();
-            case 5:
-              history = _context.sent;
-              commit('SET_HISTORY', history);
-              _context.next = 13;
+              _context.prev = 3;
+              _context.next = 6;
+              return (0, _history.getHistory)(page, pageSize);
+            case 6:
+              result = _context.sent;
+              if (append) {
+                commit('APPEND_HISTORY', result.data);
+              } else {
+                commit('SET_HISTORY', result.data);
+                commit('RESET_PAGINATION');
+              }
+              commit('SET_PAGINATION', {
+                currentPage: result.currentPage,
+                pageSize: result.pageSize,
+                totalItems: result.totalItems,
+                totalPages: result.totalPages
+              });
+              _context.next = 15;
               break;
-            case 9:
-              _context.prev = 9;
-              _context.t0 = _context["catch"](2);
+            case 11:
+              _context.prev = 11;
+              _context.t0 = _context["catch"](3);
               commit('SET_ERROR', _context.t0.message);
               console.error('获取历史记录失败:', _context.t0);
-            case 13:
-              _context.prev = 13;
+            case 15:
+              _context.prev = 15;
               commit('SET_LOADING', false);
-              return _context.finish(13);
-            case 16:
+              return _context.finish(15);
+            case 18:
             case "end":
               return _context.stop();
           }
         }
-      }, _callee, null, [[2, 9, 13, 16]]);
+      }, _callee, null, [[3, 11, 15, 18]]);
     }))();
   },
   // 添加历史记录
-  addHistoryItem: function addHistoryItem(_ref2, item) {
+  addHistoryItem: function addHistoryItem(_ref3, item) {
     return (0, _asyncToGenerator2.default)( /*#__PURE__*/_regenerator.default.mark(function _callee2() {
       var commit;
       return _regenerator.default.wrap(function _callee2$(_context2) {
         while (1) {
           switch (_context2.prev = _context2.next) {
             case 0:
-              commit = _ref2.commit;
+              commit = _ref3.commit;
               _context2.prev = 1;
               _context2.next = 4;
               return (0, _history.addHistory)(item);
@@ -12780,37 +13161,68 @@ var actions = {
     }))();
   },
   // 清除历史记录
-  clearHistory: function clearHistory(_ref3) {
+  clearHistory: function clearHistory(_ref4) {
     return (0, _asyncToGenerator2.default)( /*#__PURE__*/_regenerator.default.mark(function _callee3() {
       var commit;
       return _regenerator.default.wrap(function _callee3$(_context3) {
         while (1) {
           switch (_context3.prev = _context3.next) {
             case 0:
-              commit = _ref3.commit;
+              commit = _ref4.commit;
               commit('SET_LOADING', true);
               _context3.prev = 2;
               _context3.next = 5;
               return (0, _history.clearHistory)();
             case 5:
               commit('CLEAR_HISTORY');
-              _context3.next = 12;
+              commit('RESET_PAGINATION');
+              _context3.next = 13;
               break;
-            case 8:
-              _context3.prev = 8;
+            case 9:
+              _context3.prev = 9;
               _context3.t0 = _context3["catch"](2);
               commit('SET_ERROR', _context3.t0.message);
               console.error('清除历史记录失败:', _context3.t0);
-            case 12:
-              _context3.prev = 12;
+            case 13:
+              _context3.prev = 13;
               commit('SET_LOADING', false);
-              return _context3.finish(12);
-            case 15:
+              return _context3.finish(13);
+            case 16:
             case "end":
               return _context3.stop();
           }
         }
-      }, _callee3, null, [[2, 8, 12, 15]]);
+      }, _callee3, null, [[2, 9, 13, 16]]);
+    }))();
+  },
+  // 加载更多历史记录
+  loadMoreHistory: function loadMoreHistory(_ref5) {
+    var _this = this;
+    return (0, _asyncToGenerator2.default)( /*#__PURE__*/_regenerator.default.mark(function _callee4() {
+      var commit, state;
+      return _regenerator.default.wrap(function _callee4$(_context4) {
+        while (1) {
+          switch (_context4.prev = _context4.next) {
+            case 0:
+              commit = _ref5.commit, state = _ref5.state;
+              if (!(state.pagination.currentPage >= state.pagination.totalPages)) {
+                _context4.next = 3;
+                break;
+              }
+              return _context4.abrupt("return");
+            case 3:
+              _context4.next = 5;
+              return _this.dispatch('history/fetchHistory', {
+                page: state.pagination.currentPage + 1,
+                pageSize: state.pagination.pageSize,
+                append: true
+              });
+            case 5:
+            case "end":
+              return _context4.stop();
+          }
+        }
+      }, _callee4);
     }))();
   }
 };
@@ -12823,6 +13235,12 @@ var getters = {
   },
   getError: function getError(state) {
     return state.error;
+  },
+  getPagination: function getPagination(state) {
+    return state.pagination;
+  },
+  hasMoreResults: function hasMoreResults(state) {
+    return state.pagination.currentPage < state.pagination.totalPages;
   }
 };
 var _default = {
@@ -12858,16 +13276,21 @@ var _index = __webpack_require__(/*! ./index.js */ 96);
 // 获取历史记录
 var getHistory = /*#__PURE__*/function () {
   var _ref = (0, _asyncToGenerator2.default)( /*#__PURE__*/_regenerator.default.mark(function _callee() {
-    var apiCall;
+    var page,
+      pageSize,
+      apiCall,
+      _args = arguments;
     return _regenerator.default.wrap(function _callee$(_context) {
       while (1) {
         switch (_context.prev = _context.next) {
           case 0:
-            apiCall = (0, _index.request)('/history/list', 'GET');
+            page = _args.length > 0 && _args[0] !== undefined ? _args[0] : 1;
+            pageSize = _args.length > 1 && _args[1] !== undefined ? _args[1] : 10;
+            apiCall = (0, _index.request)("/history/list?page=".concat(page, "&pageSize=").concat(pageSize), 'GET');
             return _context.abrupt("return", (0, _index.getApiResult)(apiCall, function () {
-              return _index.mockData.storage.getHistory();
+              return _index.mockData.storage.getPagedHistory(page, pageSize);
             }));
-          case 2:
+          case 4:
           case "end":
             return _context.stop();
         }
