@@ -196,7 +196,7 @@ var _default = {
     Loading: Loading,
     EmptyState: EmptyState
   },
-  computed: _objectSpread(_objectSpread(_objectSpread(_objectSpread({}, (0, _vuex.mapState)('category', ['loading', 'error'])), (0, _vuex.mapGetters)('category', ['getCategories', 'getSelectedCategory'])), (0, _vuex.mapGetters)('drama', ['getCategoryDramas', 'getPagination', 'hasMoreResults'])), {}, {
+  computed: _objectSpread(_objectSpread(_objectSpread(_objectSpread(_objectSpread({}, (0, _vuex.mapState)('category', ['error'])), (0, _vuex.mapState)('drama', ['loading'])), (0, _vuex.mapGetters)('category', ['getCategories', 'getSelectedCategory'])), (0, _vuex.mapGetters)('drama', ['getCategoryDramas', 'getPagination', 'hasMoreResults'])), {}, {
     // 别名，方便在模板中使用
     categories: function categories() {
       return this.getCategories;

@@ -19,12 +19,17 @@
 		
 		<view class="category-section">
 			<text class="section-title">分类</text>
-			<view class="category-list">
-				<view v-for="category in categories" :key="category.id" class="category-item" @click="goToCategory(category.id, category.name)">
+			<scroll-view scroll-x class="category-nav">
+				<view 
+					v-for="category in categories" 
+					:key="category.id" 
+					class="category-nav-item"
+					@click="goToCategory(category.id, category.name)"
+				>
 					<view class="category-icon">{{ category.icon }}</view>
 					<text class="category-name">{{ category.name }}</text>
 				</view>
-			</view>
+			</scroll-view>
 		</view>
 		
 		<view class="recommend-section">
@@ -38,6 +43,7 @@
 					
 					<!-- 加载更多 -->
 					<view v-if="loading && recommendedDramas.length > 0" class="loading-more">
+						<view class="loading-icon"></view>
 						<text>加载中...</text>
 					</view>
 					
@@ -54,7 +60,8 @@
 	import { API_BASE_URL } from '../../api/index.js';
 	export default {
 		computed: {
-			...mapState('category', ['categories', 'loading']),
+			...mapState('category', ['categories']),
+			...mapState('drama', ['loading']),
 			...mapGetters('drama', ['getRecommendedDramas', 'getPagination', 'hasMoreResults']),
 			
 			// 别名，方便在模板中使用
@@ -91,9 +98,16 @@
 				this.loadRecommendedDramas();
 			}
 		},
+		onShow() {
+			// 从分类页面返回时，重置为推荐内容
+			if (this.activeCategory) {
+				this.activeCategory = null;
+				this.loadRecommendedDramas();
+			}
+		},
 		methods: {
 			...mapActions('drama', ['fetchRecommendedDramas', 'fetchDramasByCategory', 'loadMoreRecommendedDramas', 'loadMoreCategoryDramas']),
-			...mapActions('category', ['fetchCategories']),
+			...mapActions('category', ['fetchCategories', 'selectCategory']),
 			
 			loadRecommendedDramas() {
 				// 使用Vuex action获取推荐短剧
@@ -155,6 +169,13 @@
 				uni.navigateTo({
 					url: `/pages/detail/detail?id=${dramaId}`
 				});
+			},
+			
+			// 选择分类
+			async handleSelectCategory(category) {
+				this.activeCategory = category.id;
+				await this.selectCategory(category);
+				await this.fetchDramasByCategory({ categoryId: category.id, page: 1, pageSize: 10 });
 			}
 		}
 	}
@@ -235,26 +256,40 @@
 		display: block;
 	}
 	
-	.category-list {
-		display: grid;
-		grid-template-columns: repeat(5, 1fr);
-		gap: 20rpx;
+	.category-nav {
+		white-space: nowrap;
+		padding: 20rpx 0;
 	}
-	
-	.category-item {
-		display: flex;
+
+	.category-nav-item {
+		display: inline-flex;
 		flex-direction: column;
 		align-items: center;
+		padding: 15rpx 25rpx;
+		margin-right: 20rpx;
+		cursor: pointer;
+		border-radius: 10rpx;
+		transition: all 0.3s ease;
+		background-color: #fff;
 	}
-	
+
+	.category-nav-item.active {
+		background-color: #007AFF;
+		color: #fff;
+	}
+
 	.category-icon {
 		font-size: 60rpx;
 		margin-bottom: 10rpx;
 	}
-	
+
 	.category-name {
 		font-size: 24rpx;
 		color: #333;
+	}
+
+	.category-nav-item.active .category-name {
+		color: #fff;
 	}
 	
 	.recommend-section {
@@ -297,5 +332,30 @@
 		padding: 30rpx 0;
 		color: #999;
 		font-size: 26rpx;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 10rpx;
+		width: 100%;
+		margin: 0 auto;
+		clear: both;
+	}
+
+	/* 加载动画效果 */
+	.loading-icon {
+		display: inline-block;
+		width: 36rpx;
+		height: 36rpx;
+		border: 2rpx solid #ccc;
+		border-top: 2rpx solid #007AFF;
+		border-radius: 50%;
+		animation: spin 1s linear infinite;
+		margin-right: 10rpx;
+		vertical-align: middle;
+	}
+
+	@keyframes spin {
+		0% { transform: rotate(0deg); }
+		100% { transform: rotate(360deg); }
 	}
 </style>

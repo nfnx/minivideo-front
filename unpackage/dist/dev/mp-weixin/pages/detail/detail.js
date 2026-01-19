@@ -194,52 +194,80 @@ var _default = {
   },
   methods: {
     loadDramaDetail: function loadDramaDetail() {
-      // 根据ID获取短剧详情
+      var _this = this;
+      // 根据ID获取短剧详情（模拟数据作为后备）
       var drama = (0, _mockData.getDramaById)(this.dramaId);
       if (drama) {
         this.dramaInfo = drama;
       }
 
-      // 调用后端接口获取短剧详情（保留用于模拟）
+      // 调用后端接口获取短剧详情
       uni.request({
         url: "".concat(_index.API_BASE_URL, "/drama/detail/").concat(this.dramaId),
         method: 'GET',
         success: function success(res) {
           console.log('短剧详情请求成功:', res);
+          if (res.data && res.data.success && res.data.data) {
+            _this.dramaInfo = res.data.data;
+          }
         },
         fail: function fail(err) {
-          console.log('短剧详情请求失败:', err);
+          console.log('短剧详情请求失败，使用模拟数据:', err);
         }
       });
     },
     loadEpisodes: function loadEpisodes() {
-      var _this = this;
+      var _this2 = this;
+      // 先使用模拟数据作为默认值
+      this.episodes = this.getMockEpisodes();
+
       // 调用后端接口获取剧集列表
       uni.request({
         url: "".concat(_index.API_BASE_URL, "/episode/list/").concat(this.dramaId),
         method: 'GET',
         success: function success(res) {
           console.log('剧集列表请求成功:', res);
-          // 后端只返回成功标志，使用本地模拟数据
-          _this.episodes = _this.getMockEpisodes();
+          if (res.data && res.data.success && res.data.data) {
+            // 使用后端返回的数据
+            _this2.episodes = res.data.data;
+          }
         },
         fail: function fail(err) {
-          console.log('剧集列表请求失败:', err);
+          console.log('剧集列表请求失败，使用模拟数据:', err);
         }
       });
     },
     checkFavoriteStatus: function checkFavoriteStatus() {
-      // 检查是否已收藏
+      var _this3 = this;
+      // 先从本地存储获取收藏状态作为默认值
       var favorites = uni.getStorageSync('favorites') || [];
       this.isFavorited = favorites.includes(this.dramaId);
+
+      // 调用后端接口获取最新的收藏状态
+      uni.request({
+        url: "".concat(_index.API_BASE_URL, "/favorite/check"),
+        method: 'GET',
+        data: {
+          dramaId: this.dramaId
+        },
+        success: function success(res) {
+          console.log('收藏状态检查成功:', res);
+          if (res.data && res.data.success) {
+            _this3.isFavorited = res.data.data;
+          }
+        },
+        fail: function fail(err) {
+          console.log('收藏状态检查失败，使用本地存储:', err);
+        }
+      });
     },
     toggleFavorite: function toggleFavorite() {
-      var _this2 = this;
+      var _this4 = this;
       var favorites = uni.getStorageSync('favorites') || [];
       if (this.isFavorited) {
         // 取消收藏
         favorites = favorites.filter(function (id) {
-          return id !== _this2.dramaId;
+          return id !== _this4.dramaId;
         });
         // 调用后端取消收藏接口
         uni.request({
@@ -251,7 +279,7 @@ var _default = {
           success: function success(res) {
             console.log('取消收藏请求成功:', res);
             // 更新Vuex store
-            _this2.$store.commit('favorite/REMOVE_FAVORITE', _this2.dramaId);
+            _this4.$store.commit('favorite/REMOVE_FAVORITE', _this4.dramaId);
           },
           fail: function fail(err) {
             console.log('取消收藏请求失败:', err);
@@ -270,7 +298,7 @@ var _default = {
           success: function success(res) {
             console.log('添加收藏请求成功:', res);
             // 更新Vuex store
-            _this2.$store.commit('favorite/ADD_FAVORITE', _this2.dramaInfo);
+            _this4.$store.commit('favorite/ADD_FAVORITE', _this4.dramaInfo);
           },
           fail: function fail(err) {
             console.log('添加收藏请求失败:', err);
@@ -290,12 +318,12 @@ var _default = {
       this.recordHistory();
     },
     recordHistory: function recordHistory() {
-      var _this3 = this;
+      var _this5 = this;
       // 记录观看历史
       var history = uni.getStorageSync('history') || [];
       // 移除已存在的记录
       history = history.filter(function (item) {
-        return item.id !== _this3.dramaId;
+        return item.id !== _this5.dramaId;
       });
       // 添加到历史记录开头
       var historyItem = {

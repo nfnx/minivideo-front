@@ -2,8 +2,9 @@
 .category-container.data-v-682a9774 {
 	display: flex;
 	flex-direction: column;
-	min-height: 100vh;
+	height: 100vh;
 	background-color: #f5f5f5;
+	overflow: hidden;
 }
 
 /* 分类导航 */
@@ -39,6 +40,7 @@
 .category-content.data-v-682a9774 {
 	flex: 1;
 	padding: 20rpx;
+	overflow-y: auto;
 }
 
 /* 短剧列表 */
@@ -53,5 +55,38 @@
 				padding: 30rpx 0;
 				color: #999;
 				font-size: 26rpx;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				gap: 10rpx;
+				width: 100%;
+				margin: 0 auto;
+				clear: both;
+}
+
+/* 加载动画效果 */
+.loading-icon.data-v-682a9774 {
+				display: inline-block;
+				width: 36rpx;
+				height: 36rpx;
+				border: 2rpx solid #ccc;
+				border-top: 2rpx solid #007AFF;
+				border-radius: 50%;
+				-webkit-animation: spin-data-v-682a9774 1s linear infinite;
+				        animation: spin-data-v-682a9774 1s linear infinite;
+				margin-right: 10rpx;
+				vertical-align: middle;
+}
+@-webkit-keyframes spin-data-v-682a9774 {
+0% { -webkit-transform: rotate(0deg); transform: rotate(0deg);
+}
+100% { -webkit-transform: rotate(360deg); transform: rotate(360deg);
+}
+}
+@keyframes spin-data-v-682a9774 {
+0% { -webkit-transform: rotate(0deg); transform: rotate(0deg);
+}
+100% { -webkit-transform: rotate(360deg); transform: rotate(360deg);
+}
 }
 

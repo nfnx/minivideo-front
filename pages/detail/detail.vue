@@ -52,43 +52,67 @@
 			},
 		methods: {
 			loadDramaDetail() {
-				// 根据ID获取短剧详情
+				// 根据ID获取短剧详情（模拟数据作为后备）
 				const drama = getDramaById(this.dramaId);
 				if (drama) {
 					this.dramaInfo = drama;
 				}
 				
-				// 调用后端接口获取短剧详情（保留用于模拟）
+				// 调用后端接口获取短剧详情
 				uni.request({
 					url: `${API_BASE_URL}/drama/detail/${this.dramaId}`,
 					method: 'GET',
 					success: (res) => {
 						console.log('短剧详情请求成功:', res);
+						if (res.data && res.data.success && res.data.data) {
+							this.dramaInfo = res.data.data;
+						}
 					},
 					fail: (err) => {
-						console.log('短剧详情请求失败:', err);
+						console.log('短剧详情请求失败，使用模拟数据:', err);
 					}
 				});
 			},
 			loadEpisodes() {
+				// 先使用模拟数据作为默认值
+				this.episodes = this.getMockEpisodes();
+				
 				// 调用后端接口获取剧集列表
 				uni.request({
 					url: `${API_BASE_URL}/episode/list/${this.dramaId}`,
 					method: 'GET',
 					success: (res) => {
 						console.log('剧集列表请求成功:', res);
-						// 后端只返回成功标志，使用本地模拟数据
-						this.episodes = this.getMockEpisodes();
+						if (res.data && res.data.success && res.data.data) {
+							// 使用后端返回的数据
+							this.episodes = res.data.data;
+						}
 					},
 					fail: (err) => {
-						console.log('剧集列表请求失败:', err);
+						console.log('剧集列表请求失败，使用模拟数据:', err);
 					}
 				});
 			},
 			checkFavoriteStatus() {
-				// 检查是否已收藏
+				// 先从本地存储获取收藏状态作为默认值
 				const favorites = uni.getStorageSync('favorites') || [];
 				this.isFavorited = favorites.includes(this.dramaId);
+				
+				// 调用后端接口获取最新的收藏状态
+				uni.request({
+					url: `${API_BASE_URL}/favorite/check`,
+					method: 'GET',
+					data: { dramaId: this.dramaId },
+					success: (res) => {
+						console.log('收藏状态检查成功:', res);
+						if (res.data && res.data.success) {
+							this.isFavorited = res.data.data;
+						}
+					},
+					fail: (err) => {
+						console.log('收藏状态检查失败，使用本地存储:', err);
+					}
+				});
 			},
 			toggleFavorite() {
 				let favorites = uni.getStorageSync('favorites') || [];

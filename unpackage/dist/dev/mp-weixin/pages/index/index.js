@@ -153,13 +153,15 @@ Object.defineProperty(exports, "__esModule", {
   value: true
 });
 exports.default = void 0;
+var _regenerator = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/regenerator */ 36));
+var _asyncToGenerator2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/asyncToGenerator */ 38));
 var _defineProperty2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/defineProperty */ 11));
 var _vuex = __webpack_require__(/*! vuex */ 34);
 var _index = __webpack_require__(/*! ../../api/index.js */ 40);
 function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); enumerableOnly && (symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; })), keys.push.apply(keys, symbols); } return keys; }
 function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = null != arguments[i] ? arguments[i] : {}; i % 2 ? ownKeys(Object(source), !0).forEach(function (key) { (0, _defineProperty2.default)(target, key, source[key]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)) : ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } return target; }
 var _default = {
-  computed: _objectSpread(_objectSpread(_objectSpread({}, (0, _vuex.mapState)('category', ['categories', 'loading'])), (0, _vuex.mapGetters)('drama', ['getRecommendedDramas', 'getPagination', 'hasMoreResults'])), {}, {
+  computed: _objectSpread(_objectSpread(_objectSpread(_objectSpread({}, (0, _vuex.mapState)('category', ['categories'])), (0, _vuex.mapState)('drama', ['loading'])), (0, _vuex.mapGetters)('drama', ['getRecommendedDramas', 'getPagination', 'hasMoreResults'])), {}, {
     // 别名，方便在模板中使用
     recommendedDramas: function recommendedDramas() {
       return this.getRecommendedDramas;
@@ -196,7 +198,14 @@ var _default = {
       this.loadRecommendedDramas();
     }
   },
-  methods: _objectSpread(_objectSpread(_objectSpread({}, (0, _vuex.mapActions)('drama', ['fetchRecommendedDramas', 'fetchDramasByCategory', 'loadMoreRecommendedDramas', 'loadMoreCategoryDramas'])), (0, _vuex.mapActions)('category', ['fetchCategories'])), {}, {
+  onShow: function onShow() {
+    // 从分类页面返回时，重置为推荐内容
+    if (this.activeCategory) {
+      this.activeCategory = null;
+      this.loadRecommendedDramas();
+    }
+  },
+  methods: _objectSpread(_objectSpread(_objectSpread({}, (0, _vuex.mapActions)('drama', ['fetchRecommendedDramas', 'fetchDramasByCategory', 'loadMoreRecommendedDramas', 'loadMoreCategoryDramas'])), (0, _vuex.mapActions)('category', ['fetchCategories', 'selectCategory'])), {}, {
     loadRecommendedDramas: function loadRecommendedDramas() {
       // 使用Vuex action获取推荐短剧
       this.fetchRecommendedDramas({
@@ -260,6 +269,32 @@ var _default = {
       uni.navigateTo({
         url: "/pages/detail/detail?id=".concat(dramaId)
       });
+    },
+    // 选择分类
+    handleSelectCategory: function handleSelectCategory(category) {
+      var _this = this;
+      return (0, _asyncToGenerator2.default)( /*#__PURE__*/_regenerator.default.mark(function _callee() {
+        return _regenerator.default.wrap(function _callee$(_context) {
+          while (1) {
+            switch (_context.prev = _context.next) {
+              case 0:
+                _this.activeCategory = category.id;
+                _context.next = 3;
+                return _this.selectCategory(category);
+              case 3:
+                _context.next = 5;
+                return _this.fetchDramasByCategory({
+                  categoryId: category.id,
+                  page: 1,
+                  pageSize: 10
+                });
+              case 5:
+              case "end":
+                return _context.stop();
+            }
+          }
+        }, _callee);
+      }))();
     }
   })
 };

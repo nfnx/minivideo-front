@@ -61,15 +61,24 @@
 	margin-bottom: 20rpx;
 	display: block;
 }
-.category-list {
-	display: grid;
-	grid-template-columns: repeat(5, 1fr);
-	gap: 20rpx;
+.category-nav {
+	white-space: nowrap;
+	padding: 20rpx 0;
 }
-.category-item {
-	display: flex;
+.category-nav-item {
+	display: inline-flex;
 	flex-direction: column;
 	align-items: center;
+	padding: 15rpx 25rpx;
+	margin-right: 20rpx;
+	cursor: pointer;
+	border-radius: 10rpx;
+	transition: all 0.3s ease;
+	background-color: #fff;
+}
+.category-nav-item.active {
+	background-color: #007AFF;
+	color: #fff;
 }
 .category-icon {
 	font-size: 60rpx;
@@ -78,6 +87,9 @@
 .category-name {
 	font-size: 24rpx;
 	color: #333;
+}
+.category-nav-item.active .category-name {
+	color: #fff;
 }
 .recommend-section {
 	margin-bottom: 30rpx;
@@ -114,5 +126,38 @@
 	padding: 30rpx 0;
 	color: #999;
 	font-size: 26rpx;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 10rpx;
+	width: 100%;
+	margin: 0 auto;
+	clear: both;
+}
+
+/* 加载动画效果 */
+.loading-icon {
+	display: inline-block;
+	width: 36rpx;
+	height: 36rpx;
+	border: 2rpx solid #ccc;
+	border-top: 2rpx solid #007AFF;
+	border-radius: 50%;
+	-webkit-animation: spin 1s linear infinite;
+	        animation: spin 1s linear infinite;
+	margin-right: 10rpx;
+	vertical-align: middle;
+}
+@-webkit-keyframes spin {
+0% { -webkit-transform: rotate(0deg); transform: rotate(0deg);
+}
+100% { -webkit-transform: rotate(360deg); transform: rotate(360deg);
+}
+}
+@keyframes spin {
+0% { -webkit-transform: rotate(0deg); transform: rotate(0deg);
+}
+100% { -webkit-transform: rotate(360deg); transform: rotate(360deg);
+}
 }
 

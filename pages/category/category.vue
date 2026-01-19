@@ -29,6 +29,7 @@
 			
 			<!-- 加载更多 -->
 			<view v-if="loading && categoryDramas.length > 0" class="loading-more">
+				<view class="loading-icon"></view>
 				<text>加载中...</text>
 			</view>
 			
@@ -59,7 +60,8 @@ export default {
 		EmptyState
 	},
 	computed: {
-			...mapState('category', ['loading', 'error']),
+			...mapState('category', ['error']),
+			...mapState('drama', ['loading']),
 			...mapGetters('category', ['getCategories', 'getSelectedCategory']),
 			...mapGetters('drama', ['getCategoryDramas', 'getPagination', 'hasMoreResults']),
 			
@@ -154,8 +156,9 @@ export default {
 .category-container {
 	display: flex;
 	flex-direction: column;
-	min-height: 100vh;
+	height: 100vh;
 	background-color: #f5f5f5;
+	overflow: hidden;
 }
 
 /* 分类导航 */
@@ -195,6 +198,7 @@ export default {
 .category-content {
 	flex: 1;
 	padding: 20rpx;
+	overflow-y: auto;
 }
 
 /* 短剧列表 */
@@ -210,5 +214,30 @@ export default {
 				padding: 30rpx 0;
 				color: #999;
 				font-size: 26rpx;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				gap: 10rpx;
+				width: 100%;
+				margin: 0 auto;
+				clear: both;
+			}
+
+			/* 加载动画效果 */
+			.loading-icon {
+				display: inline-block;
+				width: 36rpx;
+				height: 36rpx;
+				border: 2rpx solid #ccc;
+				border-top: 2rpx solid #007AFF;
+				border-radius: 50%;
+				animation: spin 1s linear infinite;
+				margin-right: 10rpx;
+				vertical-align: middle;
+			}
+
+			@keyframes spin {
+				0% { transform: rotate(0deg); }
+				100% { transform: rotate(360deg); }
 			}
 </style>
