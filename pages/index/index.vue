@@ -40,16 +40,16 @@
 						<text class="drama-title">{{ drama.title }}</text>
 						<text class="drama-info">{{ drama.totalEpisodes }}集 | {{ drama.playCount }}次播放</text>
 					</view>
-					
-					<!-- 加载更多 -->
-					<view v-if="loading && recommendedDramas.length > 0" class="loading-more">
-						<view class="loading-icon"></view>
-						<text>加载中...</text>
-					</view>
-					
-					<view v-else-if="!hasMoreResults && recommendedDramas.length > 0" class="no-more">
-						<text>已加载全部内容</text>
-					</view>
+			</view>
+			
+			<!-- 加载更多 -->
+			<view v-if="loading && recommendedDramas.length > 0" class="loading-more">
+				<view class="loading-icon"></view>
+				<text>加载中...</text>
+			</view>
+			
+			<view v-else-if="!hasMoreResults && recommendedDramas.length > 0" class="no-more">
+				<text>已加载全部内容</text>
 			</view>
 		</view>
 	</view>
@@ -99,12 +99,10 @@
 			}
 		},
 		onShow() {
-			// 从分类页面返回时，重置为推荐内容
-			if (this.activeCategory) {
-				this.activeCategory = null;
-				this.loadRecommendedDramas();
-			}
-		},
+		// 从任何页面返回首页时，都要重置分页状态并重新加载推荐内容
+		this.activeCategory = null;
+		this.loadRecommendedDramas();
+	},
 		methods: {
 			...mapActions('drama', ['fetchRecommendedDramas', 'fetchDramasByCategory', 'loadMoreRecommendedDramas', 'loadMoreCategoryDramas']),
 			...mapActions('category', ['fetchCategories', 'selectCategory']),

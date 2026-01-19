@@ -199,11 +199,9 @@ var _default = {
     }
   },
   onShow: function onShow() {
-    // 从分类页面返回时，重置为推荐内容
-    if (this.activeCategory) {
-      this.activeCategory = null;
-      this.loadRecommendedDramas();
-    }
+    // 从任何页面返回首页时，都要重置分页状态并重新加载推荐内容
+    this.activeCategory = null;
+    this.loadRecommendedDramas();
   },
   methods: _objectSpread(_objectSpread(_objectSpread({}, (0, _vuex.mapActions)('drama', ['fetchRecommendedDramas', 'fetchDramasByCategory', 'loadMoreRecommendedDramas', 'loadMoreCategoryDramas'])), (0, _vuex.mapActions)('category', ['fetchCategories', 'selectCategory'])), {}, {
     loadRecommendedDramas: function loadRecommendedDramas() {

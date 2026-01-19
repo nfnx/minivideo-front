@@ -38,7 +38,7 @@
 			</view>
 			
 			<empty-state 
-				v-else
+				v-else-if="!loading"
 				icon="tv"
 				text="该分类下暂无短剧"
 			></empty-state>
