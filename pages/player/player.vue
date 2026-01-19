@@ -11,6 +11,7 @@
 					@play="onVideoPlay"
 					@pause="onVideoPause"
 					@ended="onVideoEnded"
+					@timeupdate="onVideoTimeUpdate"
 					object-fit="cover"
 					controls="false"
 					preload="metadata"
@@ -68,6 +69,30 @@
 					<view class="episode-info">
 						<text class="episode-name">{{ currentEpisode.title }}</text>
 						<text class="episode-desc">精彩内容，不容错过</text>
+					</view>
+					
+					<!-- 进度条 -->
+					<view class="progress-container" @click.stop>
+						<!-- 当前时间 -->
+						<text class="time-text">{{ currentTimeFormatted }}</text>
+						
+						<!-- 进度条滑块 -->
+						<view class="progress-bar">
+							<slider 
+								v-model="progress" 
+								:min="0" 
+								:max="100" 
+								:activeColor="'#ff4d4f'" 
+								:backgroundColor="'rgba(255,255,255,0.3)'"
+								:dot-size="10"
+								@changing.stop="onProgressChanging"
+								@change.stop="onProgressChanged"
+								@click.stop="onProgressBarClick"
+							></slider>
+						</view>
+						
+						<!-- 总时长 -->
+						<text class="time-text">{{ durationFormatted }}</text>
 					</view>
 					
 					<!-- 倍速选择按钮 -->
@@ -189,6 +214,11 @@
 				playbackRates: [0.5, 0.75, 1.0, 1.25, 1.5, 2.0],
 				hidePlayButtonTimer: null,
 				
+				// 视频进度相关属性
+				currentTime: 0,
+				duration: 0,
+				progress: 0,
+				
 				// 评论数据
 				comments: [
 					{
@@ -221,6 +251,16 @@
 		onReady() {
 			// 获取视频上下文
 			this.videoContext = uni.createVideoContext('videoPlayer');
+		},
+		computed: {
+			// 格式化当前时间
+			currentTimeFormatted() {
+				return this.formatTime(this.currentTime);
+			},
+			// 格式化总时长
+			durationFormatted() {
+				return this.formatTime(this.duration);
+			}
 		},
 		methods: {
 			loadEpisodes() {
@@ -318,6 +358,60 @@
 				}
 				return episodes;
 			},
+			
+			// 格式化时间为 MM:SS 格式
+			formatTime(seconds) {
+				if (!seconds || isNaN(seconds)) {
+					return '00:00';
+				}
+				const minutes = Math.floor(seconds / 60);
+				const remainingSeconds = Math.floor(seconds % 60);
+				return `${minutes.toString().padStart(2, '0')}:${remainingSeconds.toString().padStart(2, '0')}`;
+			},
+			
+			// 进度条滑动过程中实时更新
+			onProgressChanging(e) {
+				// UniApp 滑块事件传递的是对象，需要提取 value
+				const value = e.detail.value;
+				// 滑动过程中，通过计算更新当前时间显示
+				this.currentTime = (value * this.duration) / 100;
+				// 更新进度值
+				this.progress = value;
+			},
+			
+			// 进度条滑动结束后，定位到指定位置
+			onProgressChanged(e) {
+				// UniApp 滑块事件传递的是对象，需要提取 value
+				const value = e.detail.value;
+				if (this.duration > 0) {
+					const seekTime = (value * this.duration) / 100;
+					this.videoContext.seek(seekTime);
+					this.currentTime = seekTime;
+					this.progress = value;
+					
+					// 强制继续播放
+					this.videoContext.play();
+					// 更新播放状态
+					this.isPlaying = true;
+				}
+			},
+			
+			// 点击进度条跳转
+			onProgressBarClick(e) {
+				// UniApp 滑块点击事件传递的是对象，需要提取 value
+				const value = e.detail.value;
+				if (this.duration > 0) {
+					const seekTime = (value * this.duration) / 100;
+					this.videoContext.seek(seekTime);
+					this.currentTime = seekTime;
+					this.progress = value;
+					
+					// 强制继续播放
+					this.videoContext.play();
+					// 更新播放状态
+					this.isPlaying = true;
+				}
+			},
 			onVideoError(e) {
 				console.log('视频播放错误 - 错误对象:', e);
 				console.log('视频播放错误 - 错误类型:', e.detail ? e.detail.errMsg : '未知错误');
@@ -350,10 +444,22 @@
 				console.log('视频加载成功:', e);
 				this.playStatus = '加载成功';
 				this.isPlaying = true;
+				// 获取视频总时长
+				this.duration = e.detail.duration;
 				uni.showToast({
 					title: '视频加载成功',
 					icon: 'success'
 				});
+			},
+			
+			// 视频播放时间更新事件
+			onVideoTimeUpdate(e) {
+				// 更新当前播放时间
+				this.currentTime = e.detail.currentTime;
+				// 计算进度百分比
+				if (this.duration > 0) {
+					this.progress = (this.currentTime / this.duration) * 100;
+				}
 			},
 			onVideoPlay(e) {
 				console.log('视频开始播放:', e);
@@ -802,6 +908,39 @@
 	.episode-desc {
 		font-size: 24rpx;
 		color: rgba(255, 255, 255, 0.8);
+	}
+	
+	/* 进度条容器 */
+	.progress-container {
+		position: absolute;
+		bottom: 100rpx;
+		left: 30rpx;
+		right: 30rpx;
+		display: flex;
+		align-items: center;
+		gap: 20rpx;
+		pointer-events: auto;
+		z-index: 11;
+	}
+	
+	/* 时间文本 */
+	.time-text {
+		font-size: 24rpx;
+		color: #fff;
+		min-width: 80rpx;
+		text-align: center;
+		text-shadow: 0 2rpx 4rpx rgba(0, 0, 0, 0.5);
+	}
+	
+	/* 进度条 */
+	.progress-bar {
+		flex: 1;
+	}
+	
+	/* 调整滑块样式 */
+	.progress-bar slider {
+		width: 100%;
+		height: 80rpx;
 	}
 	
 	/* 倍速控制 */

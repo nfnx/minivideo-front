@@ -314,6 +314,31 @@ var _index = __webpack_require__(/*! ../../api/index.js */ 40);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 var _default = {
   data: function data() {
     return {
@@ -345,6 +370,10 @@ var _default = {
       playbackRate: 1.0,
       playbackRates: [0.5, 0.75, 1.0, 1.25, 1.5, 2.0],
       hidePlayButtonTimer: null,
+      // 视频进度相关属性
+      currentTime: 0,
+      duration: 0,
+      progress: 0,
       // 评论数据
       comments: [{
         id: 1,
@@ -374,6 +403,16 @@ var _default = {
   onReady: function onReady() {
     // 获取视频上下文
     this.videoContext = uni.createVideoContext('videoPlayer');
+  },
+  computed: {
+    // 格式化当前时间
+    currentTimeFormatted: function currentTimeFormatted() {
+      return this.formatTime(this.currentTime);
+    },
+    // 格式化总时长
+    durationFormatted: function durationFormatted() {
+      return this.formatTime(this.duration);
+    }
   },
   methods: {
     loadEpisodes: function loadEpisodes() {
@@ -475,6 +514,56 @@ var _default = {
       }
       return episodes;
     },
+    // 格式化时间为 MM:SS 格式
+    formatTime: function formatTime(seconds) {
+      if (!seconds || isNaN(seconds)) {
+        return '00:00';
+      }
+      var minutes = Math.floor(seconds / 60);
+      var remainingSeconds = Math.floor(seconds % 60);
+      return "".concat(minutes.toString().padStart(2, '0'), ":").concat(remainingSeconds.toString().padStart(2, '0'));
+    },
+    // 进度条滑动过程中实时更新
+    onProgressChanging: function onProgressChanging(e) {
+      // UniApp 滑块事件传递的是对象，需要提取 value
+      var value = e.detail.value;
+      // 滑动过程中，通过计算更新当前时间显示
+      this.currentTime = value * this.duration / 100;
+      // 更新进度值
+      this.progress = value;
+    },
+    // 进度条滑动结束后，定位到指定位置
+    onProgressChanged: function onProgressChanged(e) {
+      // UniApp 滑块事件传递的是对象，需要提取 value
+      var value = e.detail.value;
+      if (this.duration > 0) {
+        var seekTime = value * this.duration / 100;
+        this.videoContext.seek(seekTime);
+        this.currentTime = seekTime;
+        this.progress = value;
+
+        // 强制继续播放
+        this.videoContext.play();
+        // 更新播放状态
+        this.isPlaying = true;
+      }
+    },
+    // 点击进度条跳转
+    onProgressBarClick: function onProgressBarClick(e) {
+      // UniApp 滑块点击事件传递的是对象，需要提取 value
+      var value = e.detail.value;
+      if (this.duration > 0) {
+        var seekTime = value * this.duration / 100;
+        this.videoContext.seek(seekTime);
+        this.currentTime = seekTime;
+        this.progress = value;
+
+        // 强制继续播放
+        this.videoContext.play();
+        // 更新播放状态
+        this.isPlaying = true;
+      }
+    },
     onVideoError: function onVideoError(e) {
       var _this3 = this;
       console.log('视频播放错误 - 错误对象:', e);
@@ -508,10 +597,21 @@ var _default = {
       console.log('视频加载成功:', e);
       this.playStatus = '加载成功';
       this.isPlaying = true;
+      // 获取视频总时长
+      this.duration = e.detail.duration;
       uni.showToast({
         title: '视频加载成功',
         icon: 'success'
       });
+    },
+    // 视频播放时间更新事件
+    onVideoTimeUpdate: function onVideoTimeUpdate(e) {
+      // 更新当前播放时间
+      this.currentTime = e.detail.currentTime;
+      // 计算进度百分比
+      if (this.duration > 0) {
+        this.progress = this.currentTime / this.duration * 100;
+      }
     },
     onVideoPlay: function onVideoPlay(e) {
       console.log('视频开始播放:', e);
