@@ -11165,8 +11165,13 @@ var actions = {
               commit('SET_LOADING', true);
               _context.prev = 3;
               _context.next = 6;
-              return (0, _drama.getRecommendedDramasApi)(page, pageSize);
+              return new Promise(function (resolve) {
+                return setTimeout(resolve, 500);
+              });
             case 6:
+              _context.next = 8;
+              return (0, _drama.getRecommendedDramasApi)(page, pageSize);
+            case 8:
               result = _context.sent;
               if (append) {
                 commit('SET_RECOMMENDED_DRAMAS', [].concat((0, _toConsumableArray2.default)(state.recommendedDramas), (0, _toConsumableArray2.default)(result.data)));
@@ -11180,23 +11185,23 @@ var actions = {
                 totalItems: result.totalItems,
                 totalPages: result.totalPages
               });
-              _context.next = 15;
+              _context.next = 17;
               break;
-            case 11:
-              _context.prev = 11;
+            case 13:
+              _context.prev = 13;
               _context.t0 = _context["catch"](3);
               commit('SET_ERROR', _context.t0.message);
               console.error('获取推荐短剧失败:', _context.t0);
-            case 15:
-              _context.prev = 15;
+            case 17:
+              _context.prev = 17;
               commit('SET_LOADING', false);
-              return _context.finish(15);
-            case 18:
+              return _context.finish(17);
+            case 20:
             case "end":
               return _context.stop();
           }
         }
-      }, _callee, null, [[3, 11, 15, 18]]);
+      }, _callee, null, [[3, 13, 17, 20]]);
     }))();
   },
   // 根据分类获取短剧
@@ -11213,8 +11218,13 @@ var actions = {
               commit('SET_LOADING', true);
               _context2.prev = 3;
               _context2.next = 6;
-              return (0, _drama.getDramasByCategoryApi)(categoryId, page, pageSize);
+              return new Promise(function (resolve) {
+                return setTimeout(resolve, 500);
+              });
             case 6:
+              _context2.next = 8;
+              return (0, _drama.getDramasByCategoryApi)(categoryId, page, pageSize);
+            case 8:
               result = _context2.sent;
               if (append) {
                 commit('SET_CATEGORY_DRAMAS', [].concat((0, _toConsumableArray2.default)(state.categoryDramas), (0, _toConsumableArray2.default)(result.data)));
@@ -11228,23 +11238,23 @@ var actions = {
                 totalItems: result.totalItems,
                 totalPages: result.totalPages
               });
-              _context2.next = 15;
+              _context2.next = 17;
               break;
-            case 11:
-              _context2.prev = 11;
+            case 13:
+              _context2.prev = 13;
               _context2.t0 = _context2["catch"](3);
               commit('SET_ERROR', _context2.t0.message);
               console.error('根据分类获取短剧失败:', _context2.t0);
-            case 15:
-              _context2.prev = 15;
+            case 17:
+              _context2.prev = 17;
               commit('SET_LOADING', false);
-              return _context2.finish(15);
-            case 18:
+              return _context2.finish(17);
+            case 20:
             case "end":
               return _context2.stop();
           }
         }
-      }, _callee2, null, [[3, 11, 15, 18]]);
+      }, _callee2, null, [[3, 13, 17, 20]]);
     }))();
   },
   // 获取短剧详情
@@ -11298,9 +11308,16 @@ var actions = {
               if (page === 1) {
                 commit('RESET_PAGINATION');
               }
+
+              // 添加加载延迟，使加载过程更真实
               _context4.next = 7;
-              return (0, _drama.searchDramasApi)(keyword, page, pageSize);
+              return new Promise(function (resolve) {
+                return setTimeout(resolve, 500);
+              });
             case 7:
+              _context4.next = 9;
+              return (0, _drama.searchDramasApi)(keyword, page, pageSize);
+            case 9:
               result = _context4.sent;
               // 更新搜索结果
               commit('SET_SEARCH_RESULTS', page === 1 ? result.data : [].concat((0, _toConsumableArray2.default)(state.searchResults), (0, _toConsumableArray2.default)(result.data)));
@@ -11312,23 +11329,23 @@ var actions = {
                 totalItems: result.totalItems,
                 totalPages: result.totalPages
               });
-              _context4.next = 16;
+              _context4.next = 18;
               break;
-            case 12:
-              _context4.prev = 12;
+            case 14:
+              _context4.prev = 14;
               _context4.t0 = _context4["catch"](3);
               commit('SET_ERROR', _context4.t0.message);
               console.error('搜索短剧失败:', _context4.t0);
-            case 16:
-              _context4.prev = 16;
+            case 18:
+              _context4.prev = 18;
               commit('SET_LOADING', false);
-              return _context4.finish(16);
-            case 19:
+              return _context4.finish(18);
+            case 21:
             case "end":
               return _context4.stop();
           }
         }
-      }, _callee4, null, [[3, 12, 16, 19]]);
+      }, _callee4, null, [[3, 14, 18, 21]]);
     }))();
   },
   // 加载更多搜索结果
@@ -11899,7 +11916,7 @@ var getDramasByCategoryApi = /*#__PURE__*/function () {
             pageSize = _args2.length > 2 && _args2[2] !== undefined ? _args2[2] : 10;
             apiCall = (0, _index.request)("/drama/category/".concat(categoryId, "?page=").concat(page, "&pageSize=").concat(pageSize), 'GET');
             return _context2.abrupt("return", (0, _index.getApiResult)(apiCall, function () {
-              return (0, _mockData.getDramasByCategory)(categoryId, page, pageSize);
+              return (0, _mockData.getPagedDramasByCategory)(categoryId, page, pageSize);
             }));
           case 4:
           case "end":
@@ -11954,7 +11971,7 @@ var searchDramasApi = /*#__PURE__*/function () {
             pageSize = _args4.length > 2 && _args4[2] !== undefined ? _args4[2] : 10;
             apiCall = (0, _index.request)("/drama/search?keyword=".concat(encodeURIComponent(keyword), "&page=").concat(page, "&pageSize=").concat(pageSize), 'GET');
             return _context4.abrupt("return", (0, _index.getApiResult)(apiCall, function () {
-              return (0, _mockData.searchDramas)(keyword, page, pageSize);
+              return (0, _mockData.getPagedSearchDramas)(keyword, page, pageSize);
             }));
           case 4:
           case "end":
@@ -12116,7 +12133,7 @@ var _interopRequireDefault = __webpack_require__(/*! @babel/runtime/helpers/inte
 Object.defineProperty(exports, "__esModule", {
   value: true
 });
-exports.storage = exports.searchDramas = exports.hotTags = exports.getRecommendedDramas = exports.getPagedRecommendedDramas = exports.getPagedDramasByCategory = exports.getPagedData = exports.getDramasByCategory = exports.getDramaById = exports.generateMoreDramas = exports.generateEpisodes = exports.dramas = exports.categories = exports.banners = void 0;
+exports.storage = exports.searchDramas = exports.hotTags = exports.getRecommendedDramas = exports.getPagedSearchDramas = exports.getPagedRecommendedDramas = exports.getPagedDramasByCategory = exports.getPagedData = exports.getDramasByCategory = exports.getDramaById = exports.generateMoreDramas = exports.generateEpisodes = exports.dramas = exports.categories = exports.banners = void 0;
 var _defineProperty2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/defineProperty */ 11));
 function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); enumerableOnly && (symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; })), keys.push.apply(keys, symbols); } return keys; }
 function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = null != arguments[i] ? arguments[i] : {}; i % 2 ? ownKeys(Object(source), !0).forEach(function (key) { (0, _defineProperty2.default)(target, key, source[key]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)) : ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } return target; }
@@ -12294,8 +12311,20 @@ var searchDramas = function searchDramas(keyword) {
   });
 };
 
-// 推荐短剧
+// 分页搜索短剧
 exports.searchDramas = searchDramas;
+var getPagedSearchDramas = function getPagedSearchDramas(keyword) {
+  var page = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : 1;
+  var pageSize = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : 10;
+  var allDramas = generateMoreDramas(50);
+  var filteredDramas = allDramas.filter(function (drama) {
+    return drama.title.includes(keyword) || drama.description.includes(keyword) || drama.category.includes(keyword);
+  });
+  return getPagedData(filteredDramas, page, pageSize);
+};
+
+// 推荐短剧
+exports.getPagedSearchDramas = getPagedSearchDramas;
 var getRecommendedDramas = function getRecommendedDramas() {
   return dramas.slice(0, 4);
 };

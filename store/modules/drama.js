@@ -60,6 +60,9 @@ const actions = {
   async fetchRecommendedDramas({ commit, state }, { page = 1, pageSize = 10, append = false } = {}) {
     commit('SET_LOADING', true);
     try {
+      // 添加加载延迟，使加载过程更真实
+      await new Promise(resolve => setTimeout(resolve, 500));
+      
       const result = await getRecommendedDramasApi(page, pageSize);
       
       if (append) {
@@ -87,6 +90,9 @@ const actions = {
   async fetchDramasByCategory({ commit, state }, { categoryId, page = 1, pageSize = 10, append = false } = {}) {
     commit('SET_LOADING', true);
     try {
+      // 添加加载延迟，使加载过程更真实
+      await new Promise(resolve => setTimeout(resolve, 500));
+      
       const result = await getDramasByCategoryApi(categoryId, page, pageSize);
       
       if (append) {
@@ -132,6 +138,9 @@ const actions = {
       if (page === 1) {
         commit('RESET_PAGINATION');
       }
+      
+      // 添加加载延迟，使加载过程更真实
+      await new Promise(resolve => setTimeout(resolve, 500));
       
       const result = await searchDramasApi(keyword, page, pageSize);
       

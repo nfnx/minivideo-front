@@ -200,6 +200,8 @@ var _default = {
     this.loadDramaDetail();
     this.loadEpisodes();
     this.checkFavoriteStatus();
+    // 页面加载时自动记录历史记录
+    this.recordHistory();
   },
   methods: {
     loadDramaDetail: function loadDramaDetail() {

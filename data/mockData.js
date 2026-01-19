@@ -157,6 +157,17 @@ export const searchDramas = (keyword) => {
   );
 };
 
+// 分页搜索短剧
+export const getPagedSearchDramas = (keyword, page = 1, pageSize = 10) => {
+  const allDramas = generateMoreDramas(50);
+  const filteredDramas = allDramas.filter(drama => 
+    drama.title.includes(keyword) || 
+    drama.description.includes(keyword) || 
+    drama.category.includes(keyword)
+  );
+  return getPagedData(filteredDramas, page, pageSize);
+};
+
 // 推荐短剧
 export const getRecommendedDramas = () => {
   return dramas.slice(0, 4);
