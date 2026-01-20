@@ -11789,7 +11789,6 @@ exports.searchDramasApi = exports.getRecommendedDramasApi = exports.getDramasByC
 var _regenerator = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/regenerator */ 36));
 var _asyncToGenerator2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/asyncToGenerator */ 38));
 var _index = __webpack_require__(/*! ./index.js */ 40);
-var _mockData = __webpack_require__(/*! ../data/mockData.js */ 41);
 // 短剧相关API
 
 // 获取推荐短剧
@@ -11806,9 +11805,7 @@ var getRecommendedDramasApi = /*#__PURE__*/function () {
             page = _args.length > 0 && _args[0] !== undefined ? _args[0] : 1;
             pageSize = _args.length > 1 && _args[1] !== undefined ? _args[1] : 10;
             apiCall = (0, _index.request)("/drama/recommend?page=".concat(page, "&pageSize=").concat(pageSize), 'GET');
-            return _context.abrupt("return", (0, _index.getApiResult)(apiCall, function () {
-              return (0, _mockData.getPagedRecommendedDramas)(page, pageSize);
-            }));
+            return _context.abrupt("return", (0, _index.getApiResult)(apiCall));
           case 4:
           case "end":
             return _context.stop();
@@ -11836,9 +11833,7 @@ var getDramasByCategoryApi = /*#__PURE__*/function () {
             page = _args2.length > 1 && _args2[1] !== undefined ? _args2[1] : 1;
             pageSize = _args2.length > 2 && _args2[2] !== undefined ? _args2[2] : 10;
             apiCall = (0, _index.request)("/drama/category/".concat(categoryId, "?page=").concat(page, "&pageSize=").concat(pageSize), 'GET');
-            return _context2.abrupt("return", (0, _index.getApiResult)(apiCall, function () {
-              return (0, _mockData.getPagedDramasByCategory)(categoryId, page, pageSize);
-            }));
+            return _context2.abrupt("return", (0, _index.getApiResult)(apiCall));
           case 4:
           case "end":
             return _context2.stop();
@@ -11861,9 +11856,7 @@ var getDramaDetail = /*#__PURE__*/function () {
         switch (_context3.prev = _context3.next) {
           case 0:
             apiCall = (0, _index.request)("/drama/detail/".concat(dramaId), 'GET');
-            return _context3.abrupt("return", (0, _index.getApiResult)(apiCall, function () {
-              return (0, _mockData.getDramaById)(dramaId);
-            }));
+            return _context3.abrupt("return", (0, _index.getApiResult)(apiCall));
           case 2:
           case "end":
             return _context3.stop();
@@ -11891,9 +11884,7 @@ var searchDramasApi = /*#__PURE__*/function () {
             page = _args4.length > 1 && _args4[1] !== undefined ? _args4[1] : 1;
             pageSize = _args4.length > 2 && _args4[2] !== undefined ? _args4[2] : 10;
             apiCall = (0, _index.request)("/drama/search?keyword=".concat(encodeURIComponent(keyword), "&page=").concat(page, "&pageSize=").concat(pageSize), 'GET');
-            return _context4.abrupt("return", (0, _index.getApiResult)(apiCall, function () {
-              return (0, _mockData.getPagedSearchDramas)(keyword, page, pageSize);
-            }));
+            return _context4.abrupt("return", (0, _index.getApiResult)(apiCall));
           case 4:
           case "end":
             return _context4.stop();
@@ -11919,18 +11910,13 @@ exports.searchDramasApi = searchDramasApi;
 /* WEBPACK VAR INJECTION */(function(uni) {
 
 var _interopRequireDefault = __webpack_require__(/*! @babel/runtime/helpers/interopRequireDefault */ 4);
-var _typeof3 = __webpack_require__(/*! @babel/runtime/helpers/typeof */ 13);
 Object.defineProperty(exports, "__esModule", {
   value: true
 });
-exports.request = exports.mockData = exports.getApiResult = exports.API_BASE_URL = void 0;
+exports.request = exports.getApiResult = exports.API_BASE_URL = void 0;
 var _regenerator = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/regenerator */ 36));
 var _asyncToGenerator2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/asyncToGenerator */ 38));
 var _typeof2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/typeof */ 13));
-var mockData = _interopRequireWildcard(__webpack_require__(/*! ../data/mockData.js */ 41));
-exports.mockData = mockData;
-function _getRequireWildcardCache(nodeInterop) { if (typeof WeakMap !== "function") return null; var cacheBabelInterop = new WeakMap(); var cacheNodeInterop = new WeakMap(); return (_getRequireWildcardCache = function _getRequireWildcardCache(nodeInterop) { return nodeInterop ? cacheNodeInterop : cacheBabelInterop; })(nodeInterop); }
-function _interopRequireWildcard(obj, nodeInterop) { if (!nodeInterop && obj && obj.__esModule) { return obj; } if (obj === null || _typeof3(obj) !== "object" && typeof obj !== "function") { return { default: obj }; } var cache = _getRequireWildcardCache(nodeInterop); if (cache && cache.has(obj)) { return cache.get(obj); } var newObj = {}; var hasPropertyDescriptor = Object.defineProperty && Object.getOwnPropertyDescriptor; for (var key in obj) { if (key !== "default" && Object.prototype.hasOwnProperty.call(obj, key)) { var desc = hasPropertyDescriptor ? Object.getOwnPropertyDescriptor(obj, key) : null; if (desc && (desc.get || desc.set)) { Object.defineProperty(newObj, key, desc); } else { newObj[key] = obj[key]; } } } newObj.default = obj; if (cache) { cache.set(obj, newObj); } return newObj; }
 // API基础配置和拦截器
 
 // 基础配置
@@ -11980,61 +11966,56 @@ var request = function request(url, method) {
   });
 };
 
-// 获取真实API或使用模拟数据
+// 简化的API结果处理函数
 exports.request = request;
 var getApiResult = /*#__PURE__*/function () {
-  var _ref = (0, _asyncToGenerator2.default)( /*#__PURE__*/_regenerator.default.mark(function _callee(apiCall, mockFn) {
-    var params,
-      result,
-      _args = arguments;
+  var _ref = (0, _asyncToGenerator2.default)( /*#__PURE__*/_regenerator.default.mark(function _callee(apiCall) {
+    var result;
     return _regenerator.default.wrap(function _callee$(_context) {
       while (1) {
         switch (_context.prev = _context.next) {
           case 0:
-            params = _args.length > 2 && _args[2] !== undefined ? _args[2] : {};
-            _context.prev = 1;
-            _context.next = 4;
+            _context.prev = 0;
+            _context.next = 3;
             return apiCall;
-          case 4:
+          case 3:
             result = _context.sent;
             if (!(result && (0, _typeof2.default)(result) === 'object')) {
-              _context.next = 12;
+              _context.next = 11;
               break;
             }
             if (!(result.success && result.data)) {
-              _context.next = 8;
+              _context.next = 7;
               break;
             }
             return _context.abrupt("return", result.data);
-          case 8:
+          case 7:
             if (!result.categories) {
-              _context.next = 10;
+              _context.next = 9;
               break;
             }
             return _context.abrupt("return", result.categories);
-          case 10:
+          case 9:
             if (!result.list) {
-              _context.next = 12;
+              _context.next = 11;
               break;
             }
             return _context.abrupt("return", result.list);
-          case 12:
-            // 如果API返回的数据为空或不完整，使用模拟数据
-            console.log('API返回数据不完整，使用模拟数据:', result);
-            return _context.abrupt("return", mockFn(params));
-          case 16:
-            _context.prev = 16;
-            _context.t0 = _context["catch"](1);
-            console.log('API调用失败，使用模拟数据:', _context.t0);
-            return _context.abrupt("return", mockFn(params));
-          case 20:
+          case 11:
+            return _context.abrupt("return", result);
+          case 14:
+            _context.prev = 14;
+            _context.t0 = _context["catch"](0);
+            console.log('API调用失败:', _context.t0);
+            throw _context.t0;
+          case 18:
           case "end":
             return _context.stop();
         }
       }
-    }, _callee, null, [[1, 16]]);
+    }, _callee, null, [[0, 14]]);
   }));
-  return function getApiResult(_x, _x2) {
+  return function getApiResult(_x) {
     return _ref.apply(this, arguments);
   };
 }();
@@ -12538,7 +12519,6 @@ exports.getCategories = void 0;
 var _regenerator = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/regenerator */ 36));
 var _asyncToGenerator2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/asyncToGenerator */ 38));
 var _index = __webpack_require__(/*! ./index.js */ 40);
-var _mockData = __webpack_require__(/*! ../data/mockData.js */ 41);
 // 分类相关API
 
 // 获取分类列表
@@ -12550,9 +12530,7 @@ var getCategories = /*#__PURE__*/function () {
         switch (_context.prev = _context.next) {
           case 0:
             apiCall = (0, _index.request)('/category/list', 'GET');
-            return _context.abrupt("return", (0, _index.getApiResult)(apiCall, function () {
-              return _mockData.categories;
-            }));
+            return _context.abrupt("return", (0, _index.getApiResult)(apiCall));
           case 2:
           case "end":
             return _context.stop();
@@ -12852,12 +12830,7 @@ var addFavorite = /*#__PURE__*/function () {
             apiCall = (0, _index.request)('/favorite/add', 'POST', {
               dramaId: dramaId
             });
-            return _context.abrupt("return", (0, _index.getApiResult)(apiCall, function () {
-              _index.mockData.storage.addFavorite(dramaId);
-              return {
-                success: true
-              };
-            }));
+            return _context.abrupt("return", (0, _index.getApiResult)(apiCall));
           case 2:
           case "end":
             return _context.stop();
@@ -12882,12 +12855,7 @@ var removeFavorite = /*#__PURE__*/function () {
             apiCall = (0, _index.request)('/favorite/remove', 'POST', {
               dramaId: dramaId
             });
-            return _context2.abrupt("return", (0, _index.getApiResult)(apiCall, function () {
-              _index.mockData.storage.removeFavorite(dramaId);
-              return {
-                success: true
-              };
-            }));
+            return _context2.abrupt("return", (0, _index.getApiResult)(apiCall));
           case 2:
           case "end":
             return _context2.stop();
@@ -12915,9 +12883,7 @@ var getFavorites = /*#__PURE__*/function () {
             page = _args3.length > 0 && _args3[0] !== undefined ? _args3[0] : 1;
             pageSize = _args3.length > 1 && _args3[1] !== undefined ? _args3[1] : 10;
             apiCall = (0, _index.request)("/favorite/list?page=".concat(page, "&pageSize=").concat(pageSize), 'GET');
-            return _context3.abrupt("return", (0, _index.getApiResult)(apiCall, function () {
-              return _index.mockData.storage.getPagedFavorites(page, pageSize);
-            }));
+            return _context3.abrupt("return", (0, _index.getApiResult)(apiCall));
           case 4:
           case "end":
             return _context3.stop();
@@ -12934,12 +12900,14 @@ var getFavorites = /*#__PURE__*/function () {
 exports.getFavorites = getFavorites;
 var isFavorited = /*#__PURE__*/function () {
   var _ref4 = (0, _asyncToGenerator2.default)( /*#__PURE__*/_regenerator.default.mark(function _callee4(dramaId) {
+    var apiCall;
     return _regenerator.default.wrap(function _callee4$(_context4) {
       while (1) {
         switch (_context4.prev = _context4.next) {
           case 0:
-            return _context4.abrupt("return", _index.mockData.storage.isFavorited(dramaId));
-          case 1:
+            apiCall = (0, _index.request)("/favorite/check?dramaId=".concat(dramaId), 'GET');
+            return _context4.abrupt("return", (0, _index.getApiResult)(apiCall));
+          case 2:
           case "end":
             return _context4.stop();
         }
@@ -13244,9 +13212,7 @@ var getHistory = /*#__PURE__*/function () {
             page = _args.length > 0 && _args[0] !== undefined ? _args[0] : 1;
             pageSize = _args.length > 1 && _args[1] !== undefined ? _args[1] : 10;
             apiCall = (0, _index.request)("/history/list?page=".concat(page, "&pageSize=").concat(pageSize), 'GET');
-            return _context.abrupt("return", (0, _index.getApiResult)(apiCall, function () {
-              return _index.mockData.storage.getPagedHistory(page, pageSize);
-            }));
+            return _context.abrupt("return", (0, _index.getApiResult)(apiCall));
           case 4:
           case "end":
             return _context.stop();
@@ -13269,12 +13235,7 @@ var clearHistory = /*#__PURE__*/function () {
         switch (_context2.prev = _context2.next) {
           case 0:
             apiCall = (0, _index.request)('/history/clear', 'POST');
-            return _context2.abrupt("return", (0, _index.getApiResult)(apiCall, function () {
-              _index.mockData.storage.clearHistory();
-              return {
-                success: true
-              };
-            }));
+            return _context2.abrupt("return", (0, _index.getApiResult)(apiCall));
           case 2:
           case "end":
             return _context2.stop();
@@ -13291,12 +13252,14 @@ var clearHistory = /*#__PURE__*/function () {
 exports.clearHistory = clearHistory;
 var addHistory = /*#__PURE__*/function () {
   var _ref3 = (0, _asyncToGenerator2.default)( /*#__PURE__*/_regenerator.default.mark(function _callee3(drama) {
+    var apiCall;
     return _regenerator.default.wrap(function _callee3$(_context3) {
       while (1) {
         switch (_context3.prev = _context3.next) {
           case 0:
-            return _context3.abrupt("return", _index.mockData.storage.addHistory(drama));
-          case 1:
+            apiCall = (0, _index.request)('/history/add', 'POST', drama);
+            return _context3.abrupt("return", (0, _index.getApiResult)(apiCall));
+          case 2:
           case "end":
             return _context3.stop();
         }

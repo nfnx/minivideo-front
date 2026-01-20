@@ -1,5 +1,4 @@
 // API基础配置和拦截器
-import * as mockData from '../data/mockData.js';
 
 // 基础配置
 // 注意：在真机调试时，请将 localhost 改为开发机的实际 IP 地址
@@ -45,8 +44,8 @@ const request = (url, method, data = {}) => {
   });
 };
 
-// 获取真实API或使用模拟数据
-const getApiResult = async (apiCall, mockFn, params = {}) => {
+// 简化的API结果处理函数
+const getApiResult = async (apiCall) => {
   try {
     const result = await apiCall;
     // 处理不同的API返回格式
@@ -64,13 +63,12 @@ const getApiResult = async (apiCall, mockFn, params = {}) => {
         return result.list;
       }
     }
-    // 如果API返回的数据为空或不完整，使用模拟数据
-    console.log('API返回数据不完整，使用模拟数据:', result);
-    return mockFn(params);
+    // 默认直接返回结果
+    return result;
   } catch (error) {
-    console.log('API调用失败，使用模拟数据:', error);
-    return mockFn(params);
+    console.log('API调用失败:', error);
+    throw error;
   }
 };
 
-export { request, getApiResult, mockData, API_BASE_URL };
+export { request, getApiResult, API_BASE_URL };
