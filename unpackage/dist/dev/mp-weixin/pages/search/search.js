@@ -104,10 +104,10 @@ var render = function () {
   var _c = _vm._self._c || _h
   var g0 =
     _vm.searchHistory.length > 0 && !_vm.keyword && !_vm.searchResults.length
-  var g1 = _vm.searchResults.length
-  var g2 = g1 > 0 ? _vm.searchResults.length : null
-  var g3 = g1 > 0 && !_vm.hasMoreResults ? _vm.searchResults.length : null
-  var g4 = !(g1 > 0) && !_vm.keyword ? _vm.hotTags.length : null
+  var g1 = _vm.isSearching && _vm.searchResults.length > 0
+  var g2 = g1 ? _vm.searchResults.length : null
+  var g3 = g1 && !_vm.hasMoreResults ? _vm.searchResults.length : null
+  var g4 = !g1 && !(_vm.isSearching && _vm.keyword) ? _vm.hotTags.length : null
   _vm.$mp.data = Object.assign(
     {},
     {
@@ -192,9 +192,11 @@ var _default = {
     return {
       keyword: '',
       hotTags: ['都市爱情', '古装玄幻', '悬疑推理', '科幻未来', '喜剧搞笑'],
-      searchHistory: []
+      searchHistory: [],
+      isSearching: false // 控制是否显示搜索结果的状态变量
     };
   },
+
   computed: _objectSpread(_objectSpread(_objectSpread({}, (0, _vuex.mapState)('drama', ['loading', 'error'])), (0, _vuex.mapGetters)('drama', ['getSearchResults', 'hasMoreResults', 'getPagination'])), {}, {
     // 别名，方便在模板中使用
     searchResults: function searchResults() {
@@ -231,17 +233,20 @@ var _default = {
                 });
                 return _context.abrupt("return");
               case 4:
+                // 设置搜索状态为true
+                _this.isSearching = true;
+
                 // 添加到搜索历史
                 _this.addToSearchHistory(_this.keyword.trim());
 
                 // 执行搜索
-                _context.next = 7;
+                _context.next = 8;
                 return _this.searchDramas({
                   keyword: _this.keyword.trim(),
                   page: 1,
                   pageSize: 10
                 });
-              case 7:
+              case 8:
               case "end":
                 return _context.stop();
             }
@@ -290,6 +295,9 @@ var _default = {
     // 清空关键词
     clearKeyword: function clearKeyword() {
       this.keyword = '';
+      this.isSearching = false;
+      // 清空搜索结果
+      this.$store.commit('drama/SET_SEARCH_RESULTS', []);
     },
     // 跳转到详情页
     goToDetail: function goToDetail(dramaId) {

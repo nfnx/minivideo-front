@@ -36,7 +36,7 @@
 		</view>
 		
 		<!-- 搜索结果 -->
-		<view v-if="searchResults.length > 0" class="search-results">
+		<view v-if="isSearching && searchResults.length > 0" class="search-results">
 			<view class="results-header">
 				<text class="results-count">找到 {{ searchResults.length }} 个相关结果</text>
 			</view>
@@ -61,7 +61,7 @@
 		</view>
 		
 		<!-- 无结果 -->
-		<view v-else-if="keyword" class="no-results">
+		<view v-else-if="isSearching && keyword" class="no-results">
 			<empty-state 
 				icon="🔍"
 				text="未找到相关短剧"
@@ -95,7 +95,8 @@ export default {
 		return {
 			keyword: '',
 			hotTags: ['都市爱情', '古装玄幻', '悬疑推理', '科幻未来', '喜剧搞笑'],
-			searchHistory: []
+			searchHistory: [],
+			isSearching: false // 控制是否显示搜索结果的状态变量
 		}
 	},
 	computed: {
@@ -130,6 +131,9 @@ export default {
 				});
 				return;
 			}
+			
+			// 设置搜索状态为true
+			this.isSearching = true;
 			
 			// 添加到搜索历史
 			this.addToSearchHistory(this.keyword.trim());
@@ -169,6 +173,9 @@ export default {
 		// 清空关键词
 		clearKeyword() {
 			this.keyword = '';
+			this.isSearching = false;
+			// 清空搜索结果
+			this.$store.commit('drama/SET_SEARCH_RESULTS', []);
 		},
 		
 		// 跳转到详情页
