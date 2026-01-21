@@ -17,7 +17,7 @@
 		</view>
 		
 		<!-- 搜索历史 -->
-		<view v-if="searchHistory.length > 0 && !keyword && !searchResults.length" class="search-history">
+		<view v-if="searchHistory.length > 0 && !isSearching" class="search-history">
 			<view class="history-header">
 				<text class="history-title">搜索历史</text>
 				<text class="clear-history" @click="clearSearchHistory">清空</text>
@@ -69,7 +69,7 @@
 		</view>
 		
 		<!-- 热门搜索 -->
-		<view v-else-if="hotTags.length > 0" class="hot-search">
+		<view v-else-if="hotTags.length > 0 && !isSearching" class="hot-search">
 			<text class="hot-title">热门搜索</text>
 			<view class="hot-tags">
 				<text v-for="(tag, index) in hotTags" :key="index" class="hot-tag" @click="searchByTag(tag)">{{ tag }}</text>

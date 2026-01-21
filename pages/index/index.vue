@@ -99,10 +99,10 @@
 			}
 		},
 		onShow() {
-		// 从任何页面返回首页时，都要重置分页状态并重新加载推荐内容
-		this.activeCategory = null;
-		this.loadRecommendedDramas();
-	},
+      // 从任何页面返回首页时，都要重置分页状态并重新加载推荐内容
+      this.activeCategory = null;
+      this.loadRecommendedDramas();
+	  },
 		methods: {
 			...mapActions('drama', ['fetchRecommendedDramas', 'fetchDramasByCategory', 'loadMoreRecommendedDramas', 'loadMoreCategoryDramas']),
 			...mapActions('category', ['fetchCategories', 'selectCategory']),
@@ -168,7 +168,7 @@
 					url: `/pages/detail/detail?id=${dramaId}`
 				});
 			},
-			
+
 			// 选择分类
 			async handleSelectCategory(category) {
 				this.activeCategory = category.id;

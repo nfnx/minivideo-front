@@ -11970,50 +11970,59 @@ var request = function request(url, method) {
 exports.request = request;
 var getApiResult = /*#__PURE__*/function () {
   var _ref = (0, _asyncToGenerator2.default)( /*#__PURE__*/_regenerator.default.mark(function _callee(apiCall) {
-    var result;
+    var fallbackData,
+      result,
+      _args = arguments;
     return _regenerator.default.wrap(function _callee$(_context) {
       while (1) {
         switch (_context.prev = _context.next) {
           case 0:
-            _context.prev = 0;
-            _context.next = 3;
+            fallbackData = _args.length > 1 && _args[1] !== undefined ? _args[1] : null;
+            _context.prev = 1;
+            _context.next = 4;
             return apiCall;
-          case 3:
+          case 4:
             result = _context.sent;
             if (!(result && (0, _typeof2.default)(result) === 'object')) {
-              _context.next = 11;
+              _context.next = 12;
               break;
             }
             if (!(result.success && result.data)) {
-              _context.next = 7;
+              _context.next = 8;
               break;
             }
             return _context.abrupt("return", result.data);
-          case 7:
+          case 8:
             if (!result.categories) {
-              _context.next = 9;
+              _context.next = 10;
               break;
             }
             return _context.abrupt("return", result.categories);
-          case 9:
+          case 10:
             if (!result.list) {
-              _context.next = 11;
+              _context.next = 12;
               break;
             }
             return _context.abrupt("return", result.list);
-          case 11:
+          case 12:
             return _context.abrupt("return", result);
-          case 14:
-            _context.prev = 14;
-            _context.t0 = _context["catch"](0);
-            console.log('API调用失败:', _context.t0);
+          case 15:
+            _context.prev = 15;
+            _context.t0 = _context["catch"](1);
+            console.log('API调用失败，使用后备数据:', _context.t0);
+            if (!(fallbackData !== null)) {
+              _context.next = 20;
+              break;
+            }
+            return _context.abrupt("return", fallbackData);
+          case 20:
             throw _context.t0;
-          case 18:
+          case 21:
           case "end":
             return _context.stop();
         }
       }
-    }, _callee, null, [[0, 14]]);
+    }, _callee, null, [[1, 15]]);
   }));
   return function getApiResult(_x) {
     return _ref.apply(this, arguments);
@@ -12817,6 +12826,7 @@ exports.removeFavorite = exports.isFavorited = exports.getFavorites = exports.ad
 var _regenerator = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/regenerator */ 36));
 var _asyncToGenerator2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/asyncToGenerator */ 38));
 var _index = __webpack_require__(/*! ./index.js */ 40);
+var _mockData = __webpack_require__(/*! ../data/mockData.js */ 41);
 // 收藏相关API
 
 // 添加收藏
@@ -12827,16 +12837,26 @@ var addFavorite = /*#__PURE__*/function () {
       while (1) {
         switch (_context.prev = _context.next) {
           case 0:
+            _context.prev = 0;
             apiCall = (0, _index.request)('/favorite/add', 'POST', {
               dramaId: dramaId
             });
-            return _context.abrupt("return", (0, _index.getApiResult)(apiCall));
-          case 2:
+            _context.next = 4;
+            return (0, _index.getApiResult)(apiCall);
+          case 4:
+            return _context.abrupt("return", _context.sent);
+          case 7:
+            _context.prev = 7;
+            _context.t0 = _context["catch"](0);
+            // 后端接口失败时，使用本地存储
+            console.log('后端添加收藏失败，使用本地存储:', _context.t0);
+            return _context.abrupt("return", _mockData.storage.addFavorite(dramaId));
+          case 11:
           case "end":
             return _context.stop();
         }
       }
-    }, _callee);
+    }, _callee, null, [[0, 7]]);
   }));
   return function addFavorite(_x) {
     return _ref.apply(this, arguments);
@@ -12852,16 +12872,26 @@ var removeFavorite = /*#__PURE__*/function () {
       while (1) {
         switch (_context2.prev = _context2.next) {
           case 0:
+            _context2.prev = 0;
             apiCall = (0, _index.request)('/favorite/remove', 'POST', {
               dramaId: dramaId
             });
-            return _context2.abrupt("return", (0, _index.getApiResult)(apiCall));
-          case 2:
+            _context2.next = 4;
+            return (0, _index.getApiResult)(apiCall);
+          case 4:
+            return _context2.abrupt("return", _context2.sent);
+          case 7:
+            _context2.prev = 7;
+            _context2.t0 = _context2["catch"](0);
+            // 后端接口失败时，使用本地存储
+            console.log('后端移除收藏失败，使用本地存储:', _context2.t0);
+            return _context2.abrupt("return", _mockData.storage.removeFavorite(dramaId));
+          case 11:
           case "end":
             return _context2.stop();
         }
       }
-    }, _callee2);
+    }, _callee2, null, [[0, 7]]);
   }));
   return function removeFavorite(_x2) {
     return _ref2.apply(this, arguments);
@@ -12882,14 +12912,24 @@ var getFavorites = /*#__PURE__*/function () {
           case 0:
             page = _args3.length > 0 && _args3[0] !== undefined ? _args3[0] : 1;
             pageSize = _args3.length > 1 && _args3[1] !== undefined ? _args3[1] : 10;
+            _context3.prev = 2;
             apiCall = (0, _index.request)("/favorite/list?page=".concat(page, "&pageSize=").concat(pageSize), 'GET');
-            return _context3.abrupt("return", (0, _index.getApiResult)(apiCall));
-          case 4:
+            _context3.next = 6;
+            return (0, _index.getApiResult)(apiCall);
+          case 6:
+            return _context3.abrupt("return", _context3.sent);
+          case 9:
+            _context3.prev = 9;
+            _context3.t0 = _context3["catch"](2);
+            // 后端接口失败时，使用本地存储
+            console.log('后端获取收藏列表失败，使用本地存储:', _context3.t0);
+            return _context3.abrupt("return", _mockData.storage.getPagedFavorites(page, pageSize));
+          case 13:
           case "end":
             return _context3.stop();
         }
       }
-    }, _callee3);
+    }, _callee3, null, [[2, 9]]);
   }));
   return function getFavorites() {
     return _ref3.apply(this, arguments);
@@ -12905,14 +12945,24 @@ var isFavorited = /*#__PURE__*/function () {
       while (1) {
         switch (_context4.prev = _context4.next) {
           case 0:
+            _context4.prev = 0;
             apiCall = (0, _index.request)("/favorite/check?dramaId=".concat(dramaId), 'GET');
-            return _context4.abrupt("return", (0, _index.getApiResult)(apiCall));
-          case 2:
+            _context4.next = 4;
+            return (0, _index.getApiResult)(apiCall);
+          case 4:
+            return _context4.abrupt("return", _context4.sent);
+          case 7:
+            _context4.prev = 7;
+            _context4.t0 = _context4["catch"](0);
+            // 后端接口失败时，使用本地存储
+            console.log('后端检查收藏状态失败，使用本地存储:', _context4.t0);
+            return _context4.abrupt("return", _mockData.storage.isFavorited(dramaId));
+          case 11:
           case "end":
             return _context4.stop();
         }
       }
-    }, _callee4);
+    }, _callee4, null, [[0, 7]]);
   }));
   return function isFavorited(_x3) {
     return _ref4.apply(this, arguments);
@@ -13196,6 +13246,7 @@ exports.getHistory = exports.clearHistory = exports.addHistory = void 0;
 var _regenerator = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/regenerator */ 36));
 var _asyncToGenerator2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/asyncToGenerator */ 38));
 var _index = __webpack_require__(/*! ./index.js */ 40);
+var _mockData = __webpack_require__(/*! ../data/mockData.js */ 41);
 // 历史记录相关API
 
 // 获取历史记录
@@ -13211,14 +13262,24 @@ var getHistory = /*#__PURE__*/function () {
           case 0:
             page = _args.length > 0 && _args[0] !== undefined ? _args[0] : 1;
             pageSize = _args.length > 1 && _args[1] !== undefined ? _args[1] : 10;
+            _context.prev = 2;
             apiCall = (0, _index.request)("/history/list?page=".concat(page, "&pageSize=").concat(pageSize), 'GET');
-            return _context.abrupt("return", (0, _index.getApiResult)(apiCall));
-          case 4:
+            _context.next = 6;
+            return (0, _index.getApiResult)(apiCall);
+          case 6:
+            return _context.abrupt("return", _context.sent);
+          case 9:
+            _context.prev = 9;
+            _context.t0 = _context["catch"](2);
+            // 后端接口失败时，使用本地存储
+            console.log('后端获取历史记录失败，使用本地存储:', _context.t0);
+            return _context.abrupt("return", _mockData.storage.getPagedHistory(page, pageSize));
+          case 13:
           case "end":
             return _context.stop();
         }
       }
-    }, _callee);
+    }, _callee, null, [[2, 9]]);
   }));
   return function getHistory() {
     return _ref.apply(this, arguments);
@@ -13234,14 +13295,24 @@ var clearHistory = /*#__PURE__*/function () {
       while (1) {
         switch (_context2.prev = _context2.next) {
           case 0:
+            _context2.prev = 0;
             apiCall = (0, _index.request)('/history/clear', 'POST');
-            return _context2.abrupt("return", (0, _index.getApiResult)(apiCall));
-          case 2:
+            _context2.next = 4;
+            return (0, _index.getApiResult)(apiCall);
+          case 4:
+            return _context2.abrupt("return", _context2.sent);
+          case 7:
+            _context2.prev = 7;
+            _context2.t0 = _context2["catch"](0);
+            // 后端接口失败时，使用本地存储
+            console.log('后端清除历史记录失败，使用本地存储:', _context2.t0);
+            return _context2.abrupt("return", _mockData.storage.clearHistory());
+          case 11:
           case "end":
             return _context2.stop();
         }
       }
-    }, _callee2);
+    }, _callee2, null, [[0, 7]]);
   }));
   return function clearHistory() {
     return _ref2.apply(this, arguments);
@@ -13257,14 +13328,24 @@ var addHistory = /*#__PURE__*/function () {
       while (1) {
         switch (_context3.prev = _context3.next) {
           case 0:
+            _context3.prev = 0;
             apiCall = (0, _index.request)('/history/add', 'POST', drama);
-            return _context3.abrupt("return", (0, _index.getApiResult)(apiCall));
-          case 2:
+            _context3.next = 4;
+            return (0, _index.getApiResult)(apiCall);
+          case 4:
+            return _context3.abrupt("return", _context3.sent);
+          case 7:
+            _context3.prev = 7;
+            _context3.t0 = _context3["catch"](0);
+            // 后端接口失败时，使用本地存储
+            console.log('后端添加历史记录失败，使用本地存储:', _context3.t0);
+            return _context3.abrupt("return", _mockData.storage.addHistory(drama));
+          case 11:
           case "end":
             return _context3.stop();
         }
       }
-    }, _callee3);
+    }, _callee3, null, [[0, 7]]);
   }));
   return function addHistory(_x) {
     return _ref3.apply(this, arguments);

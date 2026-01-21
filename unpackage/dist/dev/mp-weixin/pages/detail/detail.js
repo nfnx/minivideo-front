@@ -195,11 +195,8 @@ var _default = {
   methods: {
     loadDramaDetail: function loadDramaDetail() {
       var _this = this;
-      // 根据ID获取短剧详情（模拟数据作为后备）
-      var drama = (0, _mockData.getDramaById)(this.dramaId);
-      if (drama) {
-        this.dramaInfo = drama;
-      }
+      // 先清空数据，准备从后端获取
+      this.dramaInfo = {};
 
       // 调用后端接口获取短剧详情
       uni.request({
@@ -209,17 +206,29 @@ var _default = {
           console.log('短剧详情请求成功:', res);
           if (res.data && res.data.success && res.data.data) {
             _this.dramaInfo = res.data.data;
+          } else {
+            // 后端数据不可用时，使用模拟数据作为后备
+            console.log('后端数据不可用，使用模拟数据');
+            var drama = (0, _mockData.getDramaById)(_this.dramaId);
+            if (drama) {
+              _this.dramaInfo = drama;
+            }
           }
         },
         fail: function fail(err) {
           console.log('短剧详情请求失败，使用模拟数据:', err);
+          // 请求失败时，使用模拟数据作为后备
+          var drama = (0, _mockData.getDramaById)(_this.dramaId);
+          if (drama) {
+            _this.dramaInfo = drama;
+          }
         }
       });
     },
     loadEpisodes: function loadEpisodes() {
       var _this2 = this;
-      // 先使用模拟数据作为默认值
-      this.episodes = this.getMockEpisodes();
+      // 先清空数据，准备从后端获取
+      this.episodes = [];
 
       // 调用后端接口获取剧集列表
       uni.request({
@@ -230,18 +239,23 @@ var _default = {
           if (res.data && res.data.success && res.data.data) {
             // 使用后端返回的数据
             _this2.episodes = res.data.data;
+          } else {
+            // 后端数据不可用时，使用模拟数据作为后备
+            console.log('后端数据不可用，使用模拟数据');
+            _this2.episodes = _this2.getMockEpisodes();
           }
         },
         fail: function fail(err) {
           console.log('剧集列表请求失败，使用模拟数据:', err);
+          // 请求失败时，使用模拟数据作为后备
+          _this2.episodes = _this2.getMockEpisodes();
         }
       });
     },
     checkFavoriteStatus: function checkFavoriteStatus() {
       var _this3 = this;
-      // 先从本地存储获取收藏状态作为默认值
-      var favorites = uni.getStorageSync('favorites') || [];
-      this.isFavorited = favorites.includes(this.dramaId);
+      // 先设置默认值为false
+      this.isFavorited = false;
 
       // 调用后端接口获取最新的收藏状态
       uni.request({
@@ -254,10 +268,18 @@ var _default = {
           console.log('收藏状态检查成功:', res);
           if (res.data && res.data.success) {
             _this3.isFavorited = res.data.data;
+          } else {
+            // 后端数据不可用时，使用本地存储作为后备
+            console.log('后端数据不可用，使用本地存储');
+            var favorites = uni.getStorageSync('favorites') || [];
+            _this3.isFavorited = favorites.includes(_this3.dramaId);
           }
         },
         fail: function fail(err) {
           console.log('收藏状态检查失败，使用本地存储:', err);
+          // 请求失败时，使用本地存储作为后备
+          var favorites = uni.getStorageSync('favorites') || [];
+          _this3.isFavorited = favorites.includes(_this3.dramaId);
         }
       });
     },

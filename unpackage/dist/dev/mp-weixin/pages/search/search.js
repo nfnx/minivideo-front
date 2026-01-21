@@ -102,12 +102,14 @@ var render = function () {
   var _vm = this
   var _h = _vm.$createElement
   var _c = _vm._self._c || _h
-  var g0 =
-    _vm.searchHistory.length > 0 && !_vm.keyword && !_vm.searchResults.length
+  var g0 = _vm.searchHistory.length > 0 && !_vm.isSearching
   var g1 = _vm.isSearching && _vm.searchResults.length > 0
   var g2 = g1 ? _vm.searchResults.length : null
   var g3 = g1 && !_vm.hasMoreResults ? _vm.searchResults.length : null
-  var g4 = !g1 && !(_vm.isSearching && _vm.keyword) ? _vm.hotTags.length : null
+  var g4 =
+    !g1 && !(_vm.isSearching && _vm.keyword)
+      ? _vm.hotTags.length > 0 && !_vm.isSearching
+      : null
   _vm.$mp.data = Object.assign(
     {},
     {

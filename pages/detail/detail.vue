@@ -52,68 +52,90 @@
 			},
 		methods: {
 			loadDramaDetail() {
-				// 根据ID获取短剧详情（模拟数据作为后备）
-				const drama = getDramaById(this.dramaId);
-				if (drama) {
-					this.dramaInfo = drama;
+			// 先清空数据，准备从后端获取
+			this.dramaInfo = {};
+			
+			// 调用后端接口获取短剧详情
+			uni.request({
+				url: `${API_BASE_URL}/drama/detail/${this.dramaId}`,
+				method: 'GET',
+				success: (res) => {
+					console.log('短剧详情请求成功:', res);
+					if (res.data && res.data.success && res.data.data) {
+						this.dramaInfo = res.data.data;
+					} else {
+						// 后端数据不可用时，使用模拟数据作为后备
+						console.log('后端数据不可用，使用模拟数据');
+						const drama = getDramaById(this.dramaId);
+						if (drama) {
+							this.dramaInfo = drama;
+						}
+					}
+				},
+				fail: (err) => {
+					console.log('短剧详情请求失败，使用模拟数据:', err);
+					// 请求失败时，使用模拟数据作为后备
+					const drama = getDramaById(this.dramaId);
+					if (drama) {
+						this.dramaInfo = drama;
+					}
 				}
-				
-				// 调用后端接口获取短剧详情
-				uni.request({
-					url: `${API_BASE_URL}/drama/detail/${this.dramaId}`,
-					method: 'GET',
-					success: (res) => {
-						console.log('短剧详情请求成功:', res);
-						if (res.data && res.data.success && res.data.data) {
-							this.dramaInfo = res.data.data;
-						}
-					},
-					fail: (err) => {
-						console.log('短剧详情请求失败，使用模拟数据:', err);
-					}
-				});
-			},
+			});
+		},
 			loadEpisodes() {
-				// 先使用模拟数据作为默认值
-				this.episodes = this.getMockEpisodes();
-				
-				// 调用后端接口获取剧集列表
-				uni.request({
-					url: `${API_BASE_URL}/episode/list/${this.dramaId}`,
-					method: 'GET',
-					success: (res) => {
-						console.log('剧集列表请求成功:', res);
-						if (res.data && res.data.success && res.data.data) {
-							// 使用后端返回的数据
-							this.episodes = res.data.data;
-						}
-					},
-					fail: (err) => {
-						console.log('剧集列表请求失败，使用模拟数据:', err);
+			// 先清空数据，准备从后端获取
+			this.episodes = [];
+			
+			// 调用后端接口获取剧集列表
+			uni.request({
+				url: `${API_BASE_URL}/episode/list/${this.dramaId}`,
+				method: 'GET',
+				success: (res) => {
+					console.log('剧集列表请求成功:', res);
+					if (res.data && res.data.success && res.data.data) {
+						// 使用后端返回的数据
+						this.episodes = res.data.data;
+					} else {
+						// 后端数据不可用时，使用模拟数据作为后备
+						console.log('后端数据不可用，使用模拟数据');
+						this.episodes = this.getMockEpisodes();
 					}
-				});
-			},
+				},
+				fail: (err) => {
+					console.log('剧集列表请求失败，使用模拟数据:', err);
+					// 请求失败时，使用模拟数据作为后备
+					this.episodes = this.getMockEpisodes();
+				}
+			});
+		},
 			checkFavoriteStatus() {
-				// 先从本地存储获取收藏状态作为默认值
-				const favorites = uni.getStorageSync('favorites') || [];
-				this.isFavorited = favorites.includes(this.dramaId);
-				
-				// 调用后端接口获取最新的收藏状态
-				uni.request({
-					url: `${API_BASE_URL}/favorite/check`,
-					method: 'GET',
-					data: { dramaId: this.dramaId },
-					success: (res) => {
-						console.log('收藏状态检查成功:', res);
-						if (res.data && res.data.success) {
-							this.isFavorited = res.data.data;
-						}
-					},
-					fail: (err) => {
-						console.log('收藏状态检查失败，使用本地存储:', err);
+			// 先设置默认值为false
+			this.isFavorited = false;
+			
+			// 调用后端接口获取最新的收藏状态
+			uni.request({
+				url: `${API_BASE_URL}/favorite/check`,
+				method: 'GET',
+				data: { dramaId: this.dramaId },
+				success: (res) => {
+					console.log('收藏状态检查成功:', res);
+					if (res.data && res.data.success) {
+						this.isFavorited = res.data.data;
+					} else {
+						// 后端数据不可用时，使用本地存储作为后备
+						console.log('后端数据不可用，使用本地存储');
+						const favorites = uni.getStorageSync('favorites') || [];
+						this.isFavorited = favorites.includes(this.dramaId);
 					}
-				});
-			},
+				},
+				fail: (err) => {
+					console.log('收藏状态检查失败，使用本地存储:', err);
+					// 请求失败时，使用本地存储作为后备
+					const favorites = uni.getStorageSync('favorites') || [];
+					this.isFavorited = favorites.includes(this.dramaId);
+				}
+			});
+		},
 			toggleFavorite() {
 				let favorites = uni.getStorageSync('favorites') || [];
 				

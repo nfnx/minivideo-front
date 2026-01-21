@@ -45,7 +45,7 @@ const request = (url, method, data = {}) => {
 };
 
 // 简化的API结果处理函数
-const getApiResult = async (apiCall) => {
+const getApiResult = async (apiCall, fallbackData = null) => {
   try {
     const result = await apiCall;
     // 处理不同的API返回格式
@@ -66,7 +66,10 @@ const getApiResult = async (apiCall) => {
     // 默认直接返回结果
     return result;
   } catch (error) {
-    console.log('API调用失败:', error);
+    console.log('API调用失败，使用后备数据:', error);
+    if (fallbackData !== null) {
+      return fallbackData;
+    }
     throw error;
   }
 };
