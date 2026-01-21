@@ -142,7 +142,6 @@ Object.defineProperty(exports, "__esModule", {
 });
 exports.default = void 0;
 var _index = __webpack_require__(/*! ../../api/index.js */ 40);
-var _mockData = __webpack_require__(/*! ../../data/mockData.js */ 41);
 //
 //
 //
@@ -206,22 +205,10 @@ var _default = {
           console.log('短剧详情请求成功:', res);
           if (res.data && res.data.success && res.data.data) {
             _this.dramaInfo = res.data.data;
-          } else {
-            // 后端数据不可用时，使用模拟数据作为后备
-            console.log('后端数据不可用，使用模拟数据');
-            var drama = (0, _mockData.getDramaById)(_this.dramaId);
-            if (drama) {
-              _this.dramaInfo = drama;
-            }
           }
         },
         fail: function fail(err) {
-          console.log('短剧详情请求失败，使用模拟数据:', err);
-          // 请求失败时，使用模拟数据作为后备
-          var drama = (0, _mockData.getDramaById)(_this.dramaId);
-          if (drama) {
-            _this.dramaInfo = drama;
-          }
+          console.log('短剧详情请求失败:', err);
         }
       });
     },
@@ -239,16 +226,10 @@ var _default = {
           if (res.data && res.data.success && res.data.data) {
             // 使用后端返回的数据
             _this2.episodes = res.data.data;
-          } else {
-            // 后端数据不可用时，使用模拟数据作为后备
-            console.log('后端数据不可用，使用模拟数据');
-            _this2.episodes = _this2.getMockEpisodes();
           }
         },
         fail: function fail(err) {
-          console.log('剧集列表请求失败，使用模拟数据:', err);
-          // 请求失败时，使用模拟数据作为后备
-          _this2.episodes = _this2.getMockEpisodes();
+          console.log('剧集列表请求失败:', err);
         }
       });
     },
@@ -268,67 +249,39 @@ var _default = {
           console.log('收藏状态检查成功:', res);
           if (res.data && res.data.success) {
             _this3.isFavorited = res.data.data;
-          } else {
-            // 后端数据不可用时，使用本地存储作为后备
-            console.log('后端数据不可用，使用本地存储');
-            var favorites = uni.getStorageSync('favorites') || [];
-            _this3.isFavorited = favorites.includes(_this3.dramaId);
           }
         },
         fail: function fail(err) {
-          console.log('收藏状态检查失败，使用本地存储:', err);
-          // 请求失败时，使用本地存储作为后备
-          var favorites = uni.getStorageSync('favorites') || [];
-          _this3.isFavorited = favorites.includes(_this3.dramaId);
+          console.log('收藏状态检查失败:', err);
         }
       });
     },
     toggleFavorite: function toggleFavorite() {
       var _this4 = this;
-      var favorites = uni.getStorageSync('favorites') || [];
-      if (this.isFavorited) {
-        // 取消收藏
-        favorites = favorites.filter(function (id) {
-          return id !== _this4.dramaId;
-        });
-        // 调用后端取消收藏接口
-        uni.request({
-          url: "".concat(_index.API_BASE_URL, "/favorite/remove"),
-          method: 'POST',
-          data: {
-            dramaId: this.dramaId
-          },
-          success: function success(res) {
-            console.log('取消收藏请求成功:', res);
+      // 调用后端取消收藏接口
+      uni.request({
+        url: this.isFavorited ? "".concat(_index.API_BASE_URL, "/favorite/remove") : "".concat(_index.API_BASE_URL, "/favorite/add"),
+        method: 'POST',
+        data: {
+          dramaId: this.dramaId
+        },
+        success: function success(res) {
+          console.log(_this4.isFavorited ? '取消收藏请求成功:' : '添加收藏请求成功:', res);
+          if (res.data && res.data.success) {
             // 更新Vuex store
-            _this4.$store.commit('favorite/REMOVE_FAVORITE', _this4.dramaId);
-          },
-          fail: function fail(err) {
-            console.log('取消收藏请求失败:', err);
+            if (_this4.isFavorited) {
+              _this4.$store.commit('favorite/REMOVE_FAVORITE', _this4.dramaId);
+            } else {
+              _this4.$store.commit('favorite/ADD_FAVORITE', _this4.dramaInfo);
+            }
+            // 更新本地状态
+            _this4.isFavorited = !_this4.isFavorited;
           }
-        });
-      } else {
-        // 添加收藏
-        favorites.push(this.dramaId);
-        // 调用后端添加收藏接口
-        uni.request({
-          url: "".concat(_index.API_BASE_URL, "/favorite/add"),
-          method: 'POST',
-          data: {
-            dramaId: this.dramaId
-          },
-          success: function success(res) {
-            console.log('添加收藏请求成功:', res);
-            // 更新Vuex store
-            _this4.$store.commit('favorite/ADD_FAVORITE', _this4.dramaInfo);
-          },
-          fail: function fail(err) {
-            console.log('添加收藏请求失败:', err);
-          }
-        });
-      }
-      uni.setStorageSync('favorites', favorites);
-      this.isFavorited = !this.isFavorited;
+        },
+        fail: function fail(err) {
+          console.log(_this4.isFavorited ? '取消收藏请求失败:' : '添加收藏请求失败:', err);
+        }
+      });
     },
     playEpisode: function playEpisode(episodeNumber) {
       // 跳转到播放页
@@ -342,46 +295,26 @@ var _default = {
     recordHistory: function recordHistory() {
       var _this5 = this;
       // 记录观看历史
-      var history = uni.getStorageSync('history') || [];
-      // 移除已存在的记录
-      history = history.filter(function (item) {
-        return item.id !== _this5.dramaId;
-      });
-      // 添加到历史记录开头
       var historyItem = {
         id: this.dramaId,
         title: this.dramaInfo.title,
         cover: this.dramaInfo.cover,
         lastWatchTime: new Date().toISOString()
       };
-      history.unshift(historyItem);
-      // 限制历史记录数量
-      if (history.length > 20) {
-        history = history.slice(0, 20);
-      }
-      uni.setStorageSync('history', history);
-      // 更新Vuex store，同步到个人中心
-      this.$store.dispatch('history/addHistoryItem', historyItem);
-    },
-    getMockEpisodes: function getMockEpisodes() {
-      var episodes = [];
-      for (var i = 1; i <= this.dramaInfo.totalEpisodes; i++) {
-        episodes.push({
-          id: i.toString(),
-          dramaId: this.dramaId,
-          episodeNumber: i,
-          title: "\u7B2C".concat(i, "\u96C6\uFF1A").concat(this.getEpisodeTitle(i)),
-          videoUrl: "/static/mp4/".concat(i, ".mp4"),
-          duration: 600,
-          watched: i <= 2 // 模拟前两集已观看
-        });
-      }
-
-      return episodes;
-    },
-    getEpisodeTitle: function getEpisodeTitle(episodeNumber) {
-      var titles = ["相遇", "相识", "相知", "相爱", "误会", "和解", "热恋", "考验", "分离", "重逢", "求婚", "婚礼", "蜜月", "生活", "挑战", "成长", "危机", "解决", "幸福", "结局"];
-      return titles[episodeNumber - 1] || "\u5267\u60C5\u53D1\u5C55".concat(episodeNumber);
+      // 调用后端添加历史记录接口
+      uni.request({
+        url: "".concat(_index.API_BASE_URL, "/history/add"),
+        method: 'POST',
+        data: historyItem,
+        success: function success(res) {
+          console.log('添加历史记录请求成功:', res);
+          // 更新Vuex store，同步到个人中心
+          _this5.$store.dispatch('history/addHistoryItem', historyItem);
+        },
+        fail: function fail(err) {
+          console.log('添加历史记录请求失败:', err);
+        }
+      });
     }
   }
 };

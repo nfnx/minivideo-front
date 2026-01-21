@@ -1,6 +1,5 @@
 // 收藏相关状态管理
 import { getFavorites, addFavorite, removeFavorite, isFavorited } from '../../api/favorite.js';
-import { mockData } from '../../api/index.js';
 
 const state = {
   favorites: [],

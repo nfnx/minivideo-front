@@ -12032,377 +12032,7 @@ exports.getApiResult = getApiResult;
 /* WEBPACK VAR INJECTION */}.call(this, __webpack_require__(/*! ./node_modules/@dcloudio/uni-mp-weixin/dist/index.js */ 2)["default"]))
 
 /***/ }),
-/* 41 */
-/*!**********************************************************!*\
-  !*** D:/uniappProjects/miniVideo/front/data/mockData.js ***!
-  \**********************************************************/
-/*! no static exports found */
-/***/ (function(module, exports, __webpack_require__) {
-
-"use strict";
-/* WEBPACK VAR INJECTION */(function(uni) {
-
-var _interopRequireDefault = __webpack_require__(/*! @babel/runtime/helpers/interopRequireDefault */ 4);
-Object.defineProperty(exports, "__esModule", {
-  value: true
-});
-exports.storage = exports.searchDramas = exports.hotTags = exports.getRecommendedDramas = exports.getPagedSearchDramas = exports.getPagedRecommendedDramas = exports.getPagedDramasByCategory = exports.getPagedData = exports.getDramasByCategory = exports.getDramaById = exports.generateMoreDramas = exports.generateEpisodes = exports.dramas = exports.categories = exports.banners = void 0;
-var _defineProperty2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/defineProperty */ 11));
-function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); enumerableOnly && (symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; })), keys.push.apply(keys, symbols); } return keys; }
-function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = null != arguments[i] ? arguments[i] : {}; i % 2 ? ownKeys(Object(source), !0).forEach(function (key) { (0, _defineProperty2.default)(target, key, source[key]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)) : ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } return target; }
-// 模拟数据管理文件
-
-// 分类数据
-var categories = [{
-  id: "1",
-  name: "都市",
-  icon: "🏙️"
-}, {
-  id: "2",
-  name: "古装",
-  icon: "👑"
-}, {
-  id: "3",
-  name: "悬疑",
-  icon: "🔍"
-}, {
-  id: "4",
-  name: "科幻",
-  icon: "🚀"
-}, {
-  id: "5",
-  name: "喜剧",
-  icon: "😂"
-}, {
-  id: "6",
-  name: "动作",
-  icon: "💥"
-}, {
-  id: "7",
-  name: "爱情",
-  icon: "❤️"
-}, {
-  id: "8",
-  name: "奇幻",
-  icon: "🧙"
-}, {
-  id: "9",
-  name: "纪录片",
-  icon: "📹"
-}];
-
-// Banner数据
-exports.categories = categories;
-var banners = [{
-  image: "https://picsum.photos/750/300?random=1",
-  title: "都市爱情故事",
-  description: "热播短剧，不容错过"
-}, {
-  image: "https://picsum.photos/750/300?random=2",
-  title: "古装玄幻剧",
-  description: "穿越时空的爱恋"
-}, {
-  image: "https://picsum.photos/750/300?random=3",
-  title: "悬疑推理剧",
-  description: "烧脑剧情，等你来解"
-}];
-
-// 短剧数据
-exports.banners = banners;
-var dramas = [{
-  id: "1",
-  title: "都市爱情故事",
-  cover: "https://picsum.photos/300/400?random=1",
-  description: "讲述都市男女的爱情故事，充满浪漫与温馨，展现了现代年轻人的情感生活和职场挑战。",
-  category: "都市",
-  totalEpisodes: 20,
-  playCount: 12345,
-  rate: 4.8,
-  updateTime: "2026-01-13"
-}, {
-  id: "2",
-  title: "古装玄幻剧",
-  cover: "https://picsum.photos/300/400?random=2",
-  description: "穿越时空的爱恋，讲述现代女孩穿越到古代的奇幻故事，充满了浪漫与冒险。",
-  category: "古装",
-  totalEpisodes: 18,
-  playCount: 9876,
-  rate: 4.6,
-  updateTime: "2026-01-12"
-}, {
-  id: "3",
-  title: "悬疑推理剧",
-  cover: "https://picsum.photos/300/400?random=3",
-  description: "烧脑剧情，讲述刑警与心理学家联手破解连环杀人案的故事，充满了悬疑与惊悚。",
-  category: "悬疑",
-  totalEpisodes: 24,
-  playCount: 8765,
-  rate: 4.9,
-  updateTime: "2026-01-11"
-}, {
-  id: "4",
-  title: "科幻未来剧",
-  cover: "https://picsum.photos/300/400?random=4",
-  description: "未来世界的冒险，讲述人类与人工智能的关系，充满了科技与想象。",
-  category: "科幻",
-  totalEpisodes: 16,
-  playCount: 7654,
-  rate: 4.7,
-  updateTime: "2026-01-10"
-}, {
-  id: "5",
-  title: "喜剧搞笑剧",
-  cover: "https://picsum.photos/300/400?random=5",
-  description: "轻松搞笑的家庭喜剧，讲述一家人的日常生活趣事，充满了欢声笑语。",
-  category: "喜剧",
-  totalEpisodes: 22,
-  playCount: 6543,
-  rate: 4.5,
-  updateTime: "2026-01-09"
-}, {
-  id: "6",
-  title: "动作冒险剧",
-  cover: "https://picsum.photos/300/400?random=6",
-  description: "刺激的动作冒险，讲述特种兵执行任务的故事，充满了紧张与刺激。",
-  category: "动作",
-  totalEpisodes: 14,
-  playCount: 5432,
-  rate: 4.6,
-  updateTime: "2026-01-08"
-}];
-
-// 剧集数据生成函数
-exports.dramas = dramas;
-var generateEpisodes = function generateEpisodes(dramaId, totalEpisodes) {
-  var episodes = [];
-  var titles = ["相遇", "相识", "相知", "相爱", "误会", "和解", "热恋", "考验", "分离", "重逢", "求婚", "婚礼", "蜜月", "生活", "挑战", "成长", "危机", "解决", "幸福", "结局"];
-  for (var i = 1; i <= totalEpisodes; i++) {
-    episodes.push({
-      id: i.toString(),
-      dramaId: dramaId,
-      episodeNumber: i,
-      title: "\u7B2C".concat(i, "\u96C6\uFF1A").concat(titles[i - 1] || "\u5267\u60C5\u53D1\u5C55".concat(i)),
-      videoUrl: "/static/mp4/".concat(i, ".mp4"),
-      duration: 600,
-      watched: i <= 2 // 模拟前两集已观看
-    });
-  }
-
-  return episodes;
-};
-
-// 热门搜索标签
-exports.generateEpisodes = generateEpisodes;
-var hotTags = ['都市爱情', '古装玄幻', '悬疑推理', '科幻未来', '喜剧搞笑'];
-
-// 根据分类获取短剧
-exports.hotTags = hotTags;
-var getDramasByCategory = function getDramasByCategory(categoryId) {
-  return dramas.filter(function (drama) {
-    // 这里简化处理，实际应该根据分类ID匹配
-    var categoryMap = {
-      "1": "都市",
-      "2": "古装",
-      "3": "悬疑",
-      "4": "科幻",
-      "5": "喜剧",
-      "6": "动作"
-    };
-    return drama.category === categoryMap[categoryId];
-  });
-};
-
-// 根据ID获取短剧
-exports.getDramasByCategory = getDramasByCategory;
-var getDramaById = function getDramaById(dramaId) {
-  var allDramas = generateMoreDramas(50);
-  return allDramas.find(function (drama) {
-    return drama.id === dramaId;
-  });
-};
-
-// 搜索短剧
-exports.getDramaById = getDramaById;
-var searchDramas = function searchDramas(keyword) {
-  return dramas.filter(function (drama) {
-    return drama.title.includes(keyword) || drama.description.includes(keyword) || drama.category.includes(keyword);
-  });
-};
-
-// 分页搜索短剧
-exports.searchDramas = searchDramas;
-var getPagedSearchDramas = function getPagedSearchDramas(keyword) {
-  var page = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : 1;
-  var pageSize = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : 10;
-  var allDramas = generateMoreDramas(50);
-  var filteredDramas = allDramas.filter(function (drama) {
-    return drama.title.includes(keyword) || drama.description.includes(keyword) || drama.category.includes(keyword);
-  });
-  return getPagedData(filteredDramas, page, pageSize);
-};
-
-// 推荐短剧
-exports.getPagedSearchDramas = getPagedSearchDramas;
-var getRecommendedDramas = function getRecommendedDramas() {
-  return dramas.slice(0, 4);
-};
-
-// 生成更多模拟短剧数据
-exports.getRecommendedDramas = getRecommendedDramas;
-var generateMoreDramas = function generateMoreDramas() {
-  var count = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : 50;
-  var newDramas = [];
-  var categories = ['都市', '古装', '悬疑', '科幻', '喜剧', '动作', '爱情', '奇幻'];
-  for (var i = dramas.length + 1; i <= dramas.length + count; i++) {
-    var category = categories[Math.floor(Math.random() * categories.length)];
-    newDramas.push({
-      id: i.toString(),
-      title: "".concat(category, "\u77ED\u5267").concat(i),
-      cover: "https://picsum.photos/300/400?random=".concat(i),
-      description: "\u8FD9\u662F\u4E00\u90E8\u7CBE\u5F69\u7684".concat(category, "\u77ED\u5267\uFF0C\u8BB2\u8FF0\u4E86\u6263\u4EBA\u5FC3\u5F26\u7684\u6545\u4E8B\u3002"),
-      category: category,
-      totalEpisodes: Math.floor(Math.random() * 20) + 10,
-      playCount: Math.floor(Math.random() * 100000) + 1000,
-      rate: (Math.random() * 1.5 + 3.5).toFixed(1),
-      updateTime: new Date(Date.now() - Math.random() * 30 * 24 * 60 * 60 * 1000).toISOString()
-    });
-  }
-  return [].concat(dramas, newDramas);
-};
-
-// 生成分页数据
-exports.generateMoreDramas = generateMoreDramas;
-var getPagedData = function getPagedData(data) {
-  var page = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : 1;
-  var pageSize = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : 10;
-  var start = (page - 1) * pageSize;
-  var end = start + pageSize;
-  var items = data.slice(start, end);
-  return {
-    data: items,
-    currentPage: page,
-    pageSize: pageSize,
-    totalItems: data.length,
-    totalPages: Math.ceil(data.length / pageSize)
-  };
-};
-
-// 获取分页推荐短剧
-exports.getPagedData = getPagedData;
-var getPagedRecommendedDramas = function getPagedRecommendedDramas() {
-  var page = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : 1;
-  var pageSize = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : 10;
-  var allDramas = generateMoreDramas(50);
-  return getPagedData(allDramas, page, pageSize);
-};
-
-// 获取分页分类短剧
-exports.getPagedRecommendedDramas = getPagedRecommendedDramas;
-var getPagedDramasByCategory = function getPagedDramasByCategory(categoryId) {
-  var page = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : 1;
-  var pageSize = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : 10;
-  var allDramas = generateMoreDramas(50);
-  var categoryMap = {
-    "1": "都市",
-    "2": "古装",
-    "3": "悬疑",
-    "4": "科幻",
-    "5": "喜剧",
-    "6": "动作",
-    "7": "爱情",
-    "8": "奇幻"
-  };
-  var filteredDramas = allDramas.filter(function (drama) {
-    return drama.category === categoryMap[categoryId];
-  });
-  return getPagedData(filteredDramas, page, pageSize);
-};
-
-// 本地存储操作
-exports.getPagedDramasByCategory = getPagedDramasByCategory;
-var storage = {
-  // 获取收藏列表
-  getFavorites: function getFavorites() {
-    return uni.getStorageSync('favorites') || [];
-  },
-  // 获取分页收藏列表
-  getPagedFavorites: function getPagedFavorites() {
-    var page = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : 1;
-    var pageSize = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : 10;
-    var allFavorites = uni.getStorageSync('favorites') || [];
-    var allDramas = generateMoreDramas(50);
-
-    // 过滤出收藏的短剧
-    var favoritedDramas = allFavorites.map(function (id) {
-      return allDramas.find(function (drama) {
-        return drama.id === id;
-      });
-    }).filter(Boolean); // 移除undefined
-
-    return getPagedData(favoritedDramas, page, pageSize);
-  },
-  // 添加收藏
-  addFavorite: function addFavorite(dramaId) {
-    var favorites = uni.getStorageSync('favorites') || [];
-    if (!favorites.includes(dramaId)) {
-      favorites.push(dramaId);
-      uni.setStorageSync('favorites', favorites);
-    }
-    return favorites;
-  },
-  // 移除收藏
-  removeFavorite: function removeFavorite(dramaId) {
-    var favorites = uni.getStorageSync('favorites') || [];
-    var newFavorites = favorites.filter(function (id) {
-      return id !== dramaId;
-    });
-    uni.setStorageSync('favorites', newFavorites);
-    return newFavorites;
-  },
-  // 检查是否收藏
-  isFavorited: function isFavorited(dramaId) {
-    var favorites = uni.getStorageSync('favorites') || [];
-    return favorites.includes(dramaId);
-  },
-  // 获取观看历史
-  getHistory: function getHistory() {
-    return uni.getStorageSync('history') || [];
-  },
-  // 获取分页观看历史
-  getPagedHistory: function getPagedHistory() {
-    var page = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : 1;
-    var pageSize = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : 10;
-    var history = uni.getStorageSync('history') || [];
-    return getPagedData(history, page, pageSize);
-  },
-  // 添加观看历史
-  addHistory: function addHistory(drama) {
-    var history = uni.getStorageSync('history') || [];
-    // 移除已存在的记录
-    history = history.filter(function (item) {
-      return item.id !== drama.id;
-    });
-    // 添加到历史记录开头
-    history.unshift(_objectSpread(_objectSpread({}, drama), {}, {
-      lastWatchTime: new Date().toISOString()
-    }));
-    // 限制历史记录数量
-    if (history.length > 100) {
-      history = history.slice(0, 100);
-    }
-    uni.setStorageSync('history', history);
-    return history;
-  },
-  // 清除观看历史
-  clearHistory: function clearHistory() {
-    uni.setStorageSync('history', []);
-    return [];
-  }
-};
-exports.storage = storage;
-/* WEBPACK VAR INJECTION */}.call(this, __webpack_require__(/*! ./node_modules/@dcloudio/uni-mp-weixin/dist/index.js */ 2)["default"]))
-
-/***/ }),
+/* 41 */,
 /* 42 */
 /*!*******************************************************************!*\
   !*** D:/uniappProjects/miniVideo/front/store/modules/category.js ***!
@@ -12574,7 +12204,6 @@ var _asyncToGenerator2 = _interopRequireDefault(__webpack_require__(/*! @babel/r
 var _defineProperty2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/defineProperty */ 11));
 var _toConsumableArray2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/toConsumableArray */ 18));
 var _favorite = __webpack_require__(/*! ../../api/favorite.js */ 45);
-var _index = __webpack_require__(/*! ../../api/index.js */ 40);
 function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); enumerableOnly && (symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; })), keys.push.apply(keys, symbols); } return keys; }
 function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = null != arguments[i] ? arguments[i] : {}; i % 2 ? ownKeys(Object(source), !0).forEach(function (key) { (0, _defineProperty2.default)(target, key, source[key]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)) : ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } return target; }
 var state = {
@@ -12826,7 +12455,6 @@ exports.removeFavorite = exports.isFavorited = exports.getFavorites = exports.ad
 var _regenerator = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/regenerator */ 36));
 var _asyncToGenerator2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/asyncToGenerator */ 38));
 var _index = __webpack_require__(/*! ./index.js */ 40);
-var _mockData = __webpack_require__(/*! ../data/mockData.js */ 41);
 // 收藏相关API
 
 // 添加收藏
@@ -12837,26 +12465,19 @@ var addFavorite = /*#__PURE__*/function () {
       while (1) {
         switch (_context.prev = _context.next) {
           case 0:
-            _context.prev = 0;
             apiCall = (0, _index.request)('/favorite/add', 'POST', {
               dramaId: dramaId
             });
-            _context.next = 4;
+            _context.next = 3;
             return (0, _index.getApiResult)(apiCall);
-          case 4:
+          case 3:
             return _context.abrupt("return", _context.sent);
-          case 7:
-            _context.prev = 7;
-            _context.t0 = _context["catch"](0);
-            // 后端接口失败时，使用本地存储
-            console.log('后端添加收藏失败，使用本地存储:', _context.t0);
-            return _context.abrupt("return", _mockData.storage.addFavorite(dramaId));
-          case 11:
+          case 4:
           case "end":
             return _context.stop();
         }
       }
-    }, _callee, null, [[0, 7]]);
+    }, _callee);
   }));
   return function addFavorite(_x) {
     return _ref.apply(this, arguments);
@@ -12872,26 +12493,19 @@ var removeFavorite = /*#__PURE__*/function () {
       while (1) {
         switch (_context2.prev = _context2.next) {
           case 0:
-            _context2.prev = 0;
             apiCall = (0, _index.request)('/favorite/remove', 'POST', {
               dramaId: dramaId
             });
-            _context2.next = 4;
+            _context2.next = 3;
             return (0, _index.getApiResult)(apiCall);
-          case 4:
+          case 3:
             return _context2.abrupt("return", _context2.sent);
-          case 7:
-            _context2.prev = 7;
-            _context2.t0 = _context2["catch"](0);
-            // 后端接口失败时，使用本地存储
-            console.log('后端移除收藏失败，使用本地存储:', _context2.t0);
-            return _context2.abrupt("return", _mockData.storage.removeFavorite(dramaId));
-          case 11:
+          case 4:
           case "end":
             return _context2.stop();
         }
       }
-    }, _callee2, null, [[0, 7]]);
+    }, _callee2);
   }));
   return function removeFavorite(_x2) {
     return _ref2.apply(this, arguments);
@@ -12912,24 +12526,17 @@ var getFavorites = /*#__PURE__*/function () {
           case 0:
             page = _args3.length > 0 && _args3[0] !== undefined ? _args3[0] : 1;
             pageSize = _args3.length > 1 && _args3[1] !== undefined ? _args3[1] : 10;
-            _context3.prev = 2;
             apiCall = (0, _index.request)("/favorite/list?page=".concat(page, "&pageSize=").concat(pageSize), 'GET');
-            _context3.next = 6;
+            _context3.next = 5;
             return (0, _index.getApiResult)(apiCall);
-          case 6:
+          case 5:
             return _context3.abrupt("return", _context3.sent);
-          case 9:
-            _context3.prev = 9;
-            _context3.t0 = _context3["catch"](2);
-            // 后端接口失败时，使用本地存储
-            console.log('后端获取收藏列表失败，使用本地存储:', _context3.t0);
-            return _context3.abrupt("return", _mockData.storage.getPagedFavorites(page, pageSize));
-          case 13:
+          case 6:
           case "end":
             return _context3.stop();
         }
       }
-    }, _callee3, null, [[2, 9]]);
+    }, _callee3);
   }));
   return function getFavorites() {
     return _ref3.apply(this, arguments);
@@ -12945,24 +12552,17 @@ var isFavorited = /*#__PURE__*/function () {
       while (1) {
         switch (_context4.prev = _context4.next) {
           case 0:
-            _context4.prev = 0;
             apiCall = (0, _index.request)("/favorite/check?dramaId=".concat(dramaId), 'GET');
-            _context4.next = 4;
+            _context4.next = 3;
             return (0, _index.getApiResult)(apiCall);
-          case 4:
+          case 3:
             return _context4.abrupt("return", _context4.sent);
-          case 7:
-            _context4.prev = 7;
-            _context4.t0 = _context4["catch"](0);
-            // 后端接口失败时，使用本地存储
-            console.log('后端检查收藏状态失败，使用本地存储:', _context4.t0);
-            return _context4.abrupt("return", _mockData.storage.isFavorited(dramaId));
-          case 11:
+          case 4:
           case "end":
             return _context4.stop();
         }
       }
-    }, _callee4, null, [[0, 7]]);
+    }, _callee4);
   }));
   return function isFavorited(_x3) {
     return _ref4.apply(this, arguments);
@@ -13246,7 +12846,6 @@ exports.getHistory = exports.clearHistory = exports.addHistory = void 0;
 var _regenerator = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/regenerator */ 36));
 var _asyncToGenerator2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/asyncToGenerator */ 38));
 var _index = __webpack_require__(/*! ./index.js */ 40);
-var _mockData = __webpack_require__(/*! ../data/mockData.js */ 41);
 // 历史记录相关API
 
 // 获取历史记录
@@ -13262,24 +12861,17 @@ var getHistory = /*#__PURE__*/function () {
           case 0:
             page = _args.length > 0 && _args[0] !== undefined ? _args[0] : 1;
             pageSize = _args.length > 1 && _args[1] !== undefined ? _args[1] : 10;
-            _context.prev = 2;
             apiCall = (0, _index.request)("/history/list?page=".concat(page, "&pageSize=").concat(pageSize), 'GET');
-            _context.next = 6;
+            _context.next = 5;
             return (0, _index.getApiResult)(apiCall);
-          case 6:
+          case 5:
             return _context.abrupt("return", _context.sent);
-          case 9:
-            _context.prev = 9;
-            _context.t0 = _context["catch"](2);
-            // 后端接口失败时，使用本地存储
-            console.log('后端获取历史记录失败，使用本地存储:', _context.t0);
-            return _context.abrupt("return", _mockData.storage.getPagedHistory(page, pageSize));
-          case 13:
+          case 6:
           case "end":
             return _context.stop();
         }
       }
-    }, _callee, null, [[2, 9]]);
+    }, _callee);
   }));
   return function getHistory() {
     return _ref.apply(this, arguments);
@@ -13295,24 +12887,17 @@ var clearHistory = /*#__PURE__*/function () {
       while (1) {
         switch (_context2.prev = _context2.next) {
           case 0:
-            _context2.prev = 0;
             apiCall = (0, _index.request)('/history/clear', 'POST');
-            _context2.next = 4;
+            _context2.next = 3;
             return (0, _index.getApiResult)(apiCall);
-          case 4:
+          case 3:
             return _context2.abrupt("return", _context2.sent);
-          case 7:
-            _context2.prev = 7;
-            _context2.t0 = _context2["catch"](0);
-            // 后端接口失败时，使用本地存储
-            console.log('后端清除历史记录失败，使用本地存储:', _context2.t0);
-            return _context2.abrupt("return", _mockData.storage.clearHistory());
-          case 11:
+          case 4:
           case "end":
             return _context2.stop();
         }
       }
-    }, _callee2, null, [[0, 7]]);
+    }, _callee2);
   }));
   return function clearHistory() {
     return _ref2.apply(this, arguments);
@@ -13328,24 +12913,17 @@ var addHistory = /*#__PURE__*/function () {
       while (1) {
         switch (_context3.prev = _context3.next) {
           case 0:
-            _context3.prev = 0;
             apiCall = (0, _index.request)('/history/add', 'POST', drama);
-            _context3.next = 4;
+            _context3.next = 3;
             return (0, _index.getApiResult)(apiCall);
-          case 4:
+          case 3:
             return _context3.abrupt("return", _context3.sent);
-          case 7:
-            _context3.prev = 7;
-            _context3.t0 = _context3["catch"](0);
-            // 后端接口失败时，使用本地存储
-            console.log('后端添加历史记录失败，使用本地存储:', _context3.t0);
-            return _context3.abrupt("return", _mockData.storage.addHistory(drama));
-          case 11:
+          case 4:
           case "end":
             return _context3.stop();
         }
       }
-    }, _callee3, null, [[0, 7]]);
+    }, _callee3);
   }));
   return function addHistory(_x) {
     return _ref3.apply(this, arguments);
