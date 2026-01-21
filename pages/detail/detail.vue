@@ -1,33 +1,58 @@
 <template>
 	<view class="detail-container">
-		<view class="drama-header">
-			<image :src="dramaInfo.cover" class="drama-cover" mode="aspectFill"></image>
-			<view class="drama-info">
-				<text class="drama-title">{{ dramaInfo.title }}</text>
-				<text class="drama-desc">{{ dramaInfo.description }}</text>
-				<view class="drama-meta">
-					<text class="meta-item">{{ dramaInfo.category }}</text>
-					<text class="meta-item">{{ dramaInfo.totalEpisodes }}集</text>
-					<text class="meta-item">{{ dramaInfo.playCount }}次播放</text>
-					<text class="meta-item">评分 {{ dramaInfo.rate }}</text>
+		<!-- 加载中状态 -->
+		<view v-if="loading" class="loading-container">
+			<view class="loading-icon"></view>
+			<text>加载中...</text>
+		</view>
+		
+		<!-- 错误状态 -->
+		<view v-else-if="error" class="error-container">
+			<text class="error-icon">⚠️</text>
+			<text class="error-message">{{ error }}</text>
+			<button class="retry-btn" @click="reloadData">重试</button>
+		</view>
+		
+		<!-- 详情内容 -->
+		<view v-else-if="Object.keys(dramaInfo).length > 0">
+			<view class="drama-header">
+				<image :src="dramaInfo.cover" class="drama-cover" mode="aspectFill"></image>
+				<view class="drama-info">
+					<text class="drama-title">{{ dramaInfo.title }}</text>
+					<text class="drama-desc">{{ dramaInfo.description }}</text>
+					<view class="drama-meta">
+						<text class="meta-item">{{ dramaInfo.category }}</text>
+						<text class="meta-item">{{ dramaInfo.totalEpisodes }}集</text>
+						<text class="meta-item">{{ dramaInfo.playCount }}次播放</text>
+						<text class="meta-item">评分 {{ dramaInfo.rate }}</text>
+					</view>
+					<view class="drama-actions">
+						<button class="action-btn play-btn" @click="playEpisode(1)">立即播放</button>
+						<button class="action-btn favorite-btn" @click="toggleFavorite" :class="{ 'favorited': isFavorited }">
+							{{ isFavorited ? '已收藏' : '收藏' }}
+						</button>
+					</view>
 				</view>
-				<view class="drama-actions">
-					<button class="action-btn play-btn" @click="playEpisode(1)">立即播放</button>
-					<button class="action-btn favorite-btn" @click="toggleFavorite" :class="{ 'favorited': isFavorited }">
-						{{ isFavorited ? '已收藏' : '收藏' }}
-					</button>
+			</view>
+			<view class="episodes-section">
+				<text class="section-title">剧集列表</text>
+				<view v-if="episodes.length > 0" class="episode-list">
+					<view v-for="episode in episodes" :key="episode.id" class="episode-item" @click="playEpisode(episode.episodeNumber)">
+						<text class="episode-number">第{{ episode.episodeNumber }}集</text>
+						<text class="episode-title">{{ episode.title }}</text>
+						<text class="episode-status">{{ episode.watched ? '已观看' : '未观看' }}</text>
+					</view>
+				</view>
+				<view v-else class="no-episodes">
+					<text>暂无剧集信息</text>
 				</view>
 			</view>
 		</view>
-		<view class="episodes-section">
-			<text class="section-title">剧集列表</text>
-			<view class="episode-list">
-				<view v-for="episode in episodes" :key="episode.id" class="episode-item" @click="playEpisode(episode.episodeNumber)">
-					<text class="episode-number">第{{ episode.episodeNumber }}集</text>
-					<text class="episode-title">{{ episode.title }}</text>
-					<text class="episode-status">{{ episode.watched ? '已观看' : '未观看' }}</text>
-				</view>
-			</view>
+		
+		<!-- 空状态 -->
+		<view v-else class="empty-container">
+			<text class="empty-icon">📺</text>
+			<text class="empty-message">暂无短剧信息</text>
 		</view>
 	</view>
 </template>
@@ -40,73 +65,98 @@
 				dramaId: '',
 				dramaInfo: {},
 				episodes: [],
-				isFavorited: false
+				isFavorited: false,
+				loading: false,
+				error: ''
 			}
 		},
 		onLoad(options) {
 				this.dramaId = options.id;
-				this.loadDramaDetail();
-				this.loadEpisodes();
-				this.checkFavoriteStatus();
+				this.reloadData();
 			},
 		methods: {
-			loadDramaDetail() {
-				// 先清空数据，准备从后端获取
+			reloadData() {
+				// 重置状态
+				this.loading = true;
+				this.error = '';
 				this.dramaInfo = {};
+				this.episodes = [];
 				
-				// 调用后端接口获取短剧详情
-				uni.request({
-					url: `${API_BASE_URL}/drama/detail/${this.dramaId}`,
-					method: 'GET',
-					success: (res) => {
-						console.log('短剧详情请求成功:', res);
-						if (res.data && res.data.success && res.data.data) {
-							this.dramaInfo = res.data.data;
+				// 并行加载数据
+				Promise.all([
+					this.loadDramaDetail(),
+					this.loadEpisodes(),
+					this.checkFavoriteStatus()
+				]).finally(() => {
+					this.loading = false;
+				});
+			},
+			loadDramaDetail() {
+				return new Promise((resolve) => {
+					// 调用后端接口获取短剧详情
+					uni.request({
+						url: `${API_BASE_URL}/drama/detail/${this.dramaId}`,
+						method: 'GET',
+						success: (res) => {
+							console.log('短剧详情请求成功:', res);
+							if (res.data && res.data.success && res.data.data) {
+								this.dramaInfo = res.data.data;
+							} else {
+								this.error = '获取短剧详情失败';
+							}
+							resolve();
+						},
+						fail: (err) => {
+							console.log('短剧详情请求失败:', err);
+							this.error = '网络错误，请检查网络连接';
+							resolve();
 						}
-					},
-					fail: (err) => {
-						console.log('短剧详情请求失败:', err);
-					}
+					});
 				});
 			},
 			loadEpisodes() {
-				// 先清空数据，准备从后端获取
-				this.episodes = [];
-				
-				// 调用后端接口获取剧集列表
-				uni.request({
-					url: `${API_BASE_URL}/episode/list/${this.dramaId}`,
-					method: 'GET',
-					success: (res) => {
-						console.log('剧集列表请求成功:', res);
-						if (res.data && res.data.success && res.data.data) {
-							// 使用后端返回的数据
-							this.episodes = res.data.data;
+				return new Promise((resolve) => {
+					// 调用后端接口获取剧集列表
+					uni.request({
+						url: `${API_BASE_URL}/episode/list/${this.dramaId}`,
+						method: 'GET',
+						success: (res) => {
+							console.log('剧集列表请求成功:', res);
+							if (res.data && res.data.success && res.data.data) {
+								// 使用后端返回的数据
+								this.episodes = res.data.data;
+							}
+							resolve();
+						},
+						fail: (err) => {
+							console.log('剧集列表请求失败:', err);
+							resolve();
 						}
-					},
-					fail: (err) => {
-						console.log('剧集列表请求失败:', err);
-					}
+					});
 				});
 			},
 			checkFavoriteStatus() {
-				// 先设置默认值为false
-				this.isFavorited = false;
-				
-				// 调用后端接口获取最新的收藏状态
-				uni.request({
-					url: `${API_BASE_URL}/favorite/check`,
-					method: 'GET',
-					data: { dramaId: this.dramaId },
-					success: (res) => {
-						console.log('收藏状态检查成功:', res);
-						if (res.data && res.data.success) {
-							this.isFavorited = res.data.data;
+				return new Promise((resolve) => {
+					// 先设置默认值为false
+					this.isFavorited = false;
+					
+					// 调用后端接口获取最新的收藏状态
+					uni.request({
+						url: `${API_BASE_URL}/favorite/check`,
+						method: 'GET',
+						data: { dramaId: this.dramaId },
+						success: (res) => {
+							console.log('收藏状态检查成功:', res);
+							if (res.data && res.data.success) {
+								this.isFavorited = res.data.data;
+							}
+							resolve();
+						},
+						fail: (err) => {
+							console.log('收藏状态检查失败:', err);
+							resolve();
 						}
-					},
-					fail: (err) => {
-						console.log('收藏状态检查失败:', err);
-					}
+					});
 				});
 			},
 			toggleFavorite() {
@@ -172,6 +222,7 @@
 <style>
 	.detail-container {
 		padding: 20rpx;
+		min-height: 100vh;
 	}
 	
 	.drama-header {
@@ -289,5 +340,93 @@
 		font-size: 18rpx;
 		color: #999;
 		display: block;
+	}
+	
+	/* 加载中状态 */
+	.loading-container {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		padding: 100rpx 0;
+		gap: 20rpx;
+	}
+	
+	.loading-icon {
+		display: inline-block;
+		width: 60rpx;
+		height: 60rpx;
+		border: 4rpx solid #ccc;
+		border-top: 4rpx solid #007AFF;
+		border-radius: 50%;
+		animation: spin 1s linear infinite;
+	}
+	
+	@keyframes spin {
+		0% { transform: rotate(0deg); }
+		100% { transform: rotate(360deg); }
+	}
+	
+	/* 错误状态 */
+	.error-container {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		padding: 100rpx 0;
+		gap: 20rpx;
+		text-align: center;
+	}
+	
+	.error-icon {
+		font-size: 80rpx;
+		margin-bottom: 20rpx;
+	}
+	
+	.error-message {
+		font-size: 28rpx;
+		color: #666;
+		margin-bottom: 30rpx;
+		padding: 0 40rpx;
+	}
+	
+	.retry-btn {
+		padding: 15rpx 40rpx;
+		background-color: #007AFF;
+		color: white;
+		border-radius: 30rpx;
+		font-size: 24rpx;
+	}
+	
+	/* 空状态 */
+	.empty-container {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		padding: 100rpx 0;
+		gap: 20rpx;
+		text-align: center;
+	}
+	
+	.empty-icon {
+		font-size: 80rpx;
+		margin-bottom: 20rpx;
+	}
+	
+	.empty-message {
+		font-size: 28rpx;
+		color: #666;
+		padding: 0 40rpx;
+	}
+	
+	/* 无剧集状态 */
+	.no-episodes {
+		padding: 60rpx 0;
+		text-align: center;
+		color: #999;
+		font-size: 24rpx;
+		background-color: #f9f9f9;
+		border-radius: 10rpx;
 	}
 </style>

@@ -1,6 +1,7 @@
 
 .detail-container {
 	padding: 20rpx;
+	min-height: 100vh;
 }
 .drama-header {
 	display: flex;
@@ -99,5 +100,95 @@
 	font-size: 18rpx;
 	color: #999;
 	display: block;
+}
+
+/* 加载中状态 */
+.loading-container {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	padding: 100rpx 0;
+	gap: 20rpx;
+}
+.loading-icon {
+	display: inline-block;
+	width: 60rpx;
+	height: 60rpx;
+	border: 4rpx solid #ccc;
+	border-top: 4rpx solid #007AFF;
+	border-radius: 50%;
+	-webkit-animation: spin 1s linear infinite;
+	        animation: spin 1s linear infinite;
+}
+@-webkit-keyframes spin {
+0% { -webkit-transform: rotate(0deg); transform: rotate(0deg);
+}
+100% { -webkit-transform: rotate(360deg); transform: rotate(360deg);
+}
+}
+@keyframes spin {
+0% { -webkit-transform: rotate(0deg); transform: rotate(0deg);
+}
+100% { -webkit-transform: rotate(360deg); transform: rotate(360deg);
+}
+}
+
+/* 错误状态 */
+.error-container {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	padding: 100rpx 0;
+	gap: 20rpx;
+	text-align: center;
+}
+.error-icon {
+	font-size: 80rpx;
+	margin-bottom: 20rpx;
+}
+.error-message {
+	font-size: 28rpx;
+	color: #666;
+	margin-bottom: 30rpx;
+	padding: 0 40rpx;
+}
+.retry-btn {
+	padding: 15rpx 40rpx;
+	background-color: #007AFF;
+	color: white;
+	border-radius: 30rpx;
+	font-size: 24rpx;
+}
+
+/* 空状态 */
+.empty-container {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	padding: 100rpx 0;
+	gap: 20rpx;
+	text-align: center;
+}
+.empty-icon {
+	font-size: 80rpx;
+	margin-bottom: 20rpx;
+}
+.empty-message {
+	font-size: 28rpx;
+	color: #666;
+	padding: 0 40rpx;
+}
+
+/* 无剧集状态 */
+.no-episodes {
+	padding: 60rpx 0;
+	text-align: center;
+	color: #999;
+	font-size: 24rpx;
+	background-color: #f9f9f9;
+	border-radius: 10rpx;
 }
 
