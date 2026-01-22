@@ -851,6 +851,13 @@
 
 
 
+
+
+
+
+
+
+
 /* 全局样式重置 */
 /* 主容器 */
 .player-container {
@@ -1069,8 +1076,11 @@
 }
 /* 调整滑块样式 */
 .progress-bar slider {
-	width: 100%;
-	height: 80rpx;
+		width: 100%;
+		height: 80rpx;
+		-webkit-appearance: none;
+		appearance: none;
+		outline: none;
 }
 /* 倍速控制 */
 .speed-control {

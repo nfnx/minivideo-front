@@ -15,6 +15,13 @@
 					object-fit="cover"
 					controls="false"
 					preload="metadata"
+					show-progress="false"
+					hide-progress="true"
+					show-center-play-btn="false"
+					show-play-btn="false"
+					show-fullscreen-btn="false"
+					show-volume-btn="false"
+					autoplay="true"
 				></video>
 		
 			<!-- 视频覆盖层 -->
@@ -1093,9 +1100,12 @@
 	
 	/* 调整滑块样式 */
 	.progress-bar slider {
-		width: 100%;
-		height: 80rpx;
-	}
+			width: 100%;
+			height: 80rpx;
+			-webkit-appearance: none;
+			appearance: none;
+			outline: none;
+		}
 	
 	/* 倍速控制 */
 	.speed-control {
