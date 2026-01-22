@@ -858,6 +858,62 @@
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 /* 全局样式重置 */
 /* 主容器 */
 .player-container {
@@ -1073,14 +1129,68 @@
 /* 进度条 */
 .progress-bar {
 	flex: 1;
+	height: 80rpx;
+	display: flex;
+	align-items: center;
+	cursor: pointer;
 }
-/* 调整滑块样式 */
-.progress-bar slider {
-		width: 100%;
-		height: 80rpx;
-		-webkit-appearance: none;
-		appearance: none;
-		outline: none;
+/* 进度条轨道 */
+.progress-track {
+	position: relative;
+	width: 100%;
+	height: 6rpx;
+	background-color: rgba(255, 255, 255, 0.3);
+	border-radius: 3rpx;
+	overflow: hidden;
+}
+/* 缓存部分 */
+.progress-buffered {
+	position: absolute;
+	top: 0;
+	left: 0;
+	height: 100%;
+	background-color: rgba(255, 255, 255, 0.5);
+	border-radius: 3rpx;
+	transition: width 0.3s ease;
+}
+/* 已播放部分 */
+.progress-played {
+	position: absolute;
+	top: 0;
+	left: 0;
+	height: 100%;
+	background-color: #ff4d4f;
+	border-radius: 3rpx;
+	transition: width 0.1s ease;
+}
+/* 滑块 */
+.progress-handle {
+	position: absolute;
+	top: 50%;
+	-webkit-transform: translate(-50%, -50%);
+	        transform: translate(-50%, -50%);
+	width: 20rpx;
+	height: 20rpx;
+	background-color: #fff;
+	border-radius: 50%;
+	box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.3);
+	cursor: pointer;
+	transition: all 0.2s ease;
+}
+/* 滑块悬停效果 */
+.progress-handle:hover {
+	-webkit-transform: translate(-50%, -50%) scale(1.2);
+	        transform: translate(-50%, -50%) scale(1.2);
+	box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.4);
+}
+/* 进度条点击区域 */
+.progress-track::before {
+	content: '';
+	position: absolute;
+	top: -20rpx;
+	left: 0;
+	width: 100%;
+	height: 52rpx;
 }
 /* 倍速控制 */
 .speed-control {

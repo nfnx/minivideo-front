@@ -3,26 +3,29 @@
 		<!-- 视频播放器 -->
 		<view class="video-player" @touchstart="onTouchStart" @touchend="onTouchEnd" @click="togglePlayPause">
 			<video
-					id="videoPlayer"
-					:src="currentEpisode.videoUrl"
-					class="video"
-					@error="onVideoError"
-					@loadedmetadata="onVideoLoaded"
-					@play="onVideoPlay"
-					@pause="onVideoPause"
-					@ended="onVideoEnded"
-					@timeupdate="onVideoTimeUpdate"
-					object-fit="cover"
-					controls="false"
-					preload="metadata"
-					show-progress="false"
-					hide-progress="true"
-					show-center-play-btn="false"
-					show-play-btn="false"
-					show-fullscreen-btn="false"
-					show-volume-btn="false"
-					autoplay="true"
-				></video>
+						id="videoPlayer"
+						:src="currentEpisode.videoUrl"
+						class="video"
+						@error="onVideoError"
+						@loadedmetadata="onVideoLoaded"
+						@play="onVideoPlay"
+						@pause="onVideoPause"
+						@ended="onVideoEnded"
+						@timeupdate="onVideoTimeUpdate"
+						object-fit="cover"
+						controls="false"
+						preload="metadata"
+						show-progress="false"
+						hide-progress="true"
+						show-center-play-btn="false"
+						show-play-btn="false"
+						show-fullscreen-btn="false"
+						show-volume-btn="false"
+						autoplay="true"
+						hide-fullscreen-btn="true"
+						hide-play-btn="true"
+						hide-volume-btn="true"
+					></video>
 		
 			<!-- 视频覆盖层 -->
 			<view class="video-overlay">
@@ -83,20 +86,18 @@
 						<!-- 当前时间 -->
 						<text class="time-text">{{ currentTimeFormatted }}</text>
 						
-						<!-- 进度条滑块 -->
-						<view class="progress-bar">
-							<slider 
-								v-model="progress" 
-								:min="0" 
-								:max="100" 
-								:activeColor="'#ff4d4f'" 
-								:backgroundColor="'rgba(255,255,255,0.3)'"
-								:dot-size="10"
-								@changing.stop="onProgressChanging"
-								@change.stop="onProgressChanged"
-								@click.stop="onProgressBarClick"
-							></slider>
-						</view>
+						<!-- 自定义进度条 -->
+				<view class="progress-bar" @click.stop="onProgressBarClick">
+					<!-- 背景轨道 -->
+					<view class="progress-track">
+						<!-- 缓存部分 -->
+						<view class="progress-buffered" :style="{ width: bufferedProgress + '%' }"></view>
+						<!-- 已播放部分 -->
+						<view class="progress-played" :style="{ width: progress + '%' }"></view>
+						<!-- 滑块 -->
+						<view class="progress-handle" :style="{ left: progress + '%' }" @touchstart.stop="onHandleTouchStart" @touchmove.stop="onHandleTouchMove" @touchend.stop="onHandleTouchEnd"></view>
+					</view>
+				</view>
 						
 						<!-- 总时长 -->
 						<text class="time-text">{{ durationFormatted }}</text>
@@ -227,9 +228,11 @@
 				hidePlayButtonTimer: null,
 				
 				// 视频进度相关属性
-				currentTime: 0,
-				duration: 0,
-				progress: 0,
+			currentTime: 0,
+			duration: 0,
+			progress: 0,
+			// 缓存进度
+			bufferedProgress: 0,
 				
 				// 评论数据
 			comments: [],
@@ -445,13 +448,64 @@
 			
 			// 点击进度条跳转
 			onProgressBarClick(e) {
-				// UniApp 滑块点击事件传递的是对象，需要提取 value
-				const value = e.detail.value;
+				// 获取点击位置相对于进度条的百分比
+				const rect = e.currentTarget.getBoundingClientRect();
+				const clickX = e.clientX - rect.left;
+				const percent = (clickX / rect.width) * 100;
+				const value = Math.max(0, Math.min(100, percent));
+				
 				if (this.duration > 0) {
 					const seekTime = (value * this.duration) / 100;
 					this.videoContext.seek(seekTime);
 					this.currentTime = seekTime;
 					this.progress = value;
+					
+					// 强制继续播放
+					this.videoContext.play();
+					// 更新播放状态
+					this.isPlaying = true;
+				}
+			},
+			
+			// 滑块触摸开始
+			onHandleTouchStart(e) {
+				// 记录触摸开始位置
+				this.touchStartX = e.touches[0].clientX;
+				this.touchStartProgress = this.progress;
+			},
+			
+			// 滑块触摸移动
+			onHandleTouchMove(e) {
+				// 计算触摸移动距离
+				const touchX = e.touches[0].clientX;
+				const deltaX = touchX - this.touchStartX;
+				
+				// 获取进度条宽度
+				const progressBar = uni.createSelectorQuery().in(this).select('.progress-track');
+				progressBar.boundingClientRect((rect) => {
+					if (rect) {
+						// 计算新的进度值
+						const percentChange = (deltaX / rect.width) * 100;
+						let newValue = this.touchStartProgress + percentChange;
+						newValue = Math.max(0, Math.min(100, newValue));
+						
+						// 更新进度
+						this.progress = newValue;
+						// 更新当前时间显示
+						if (this.duration > 0) {
+							this.currentTime = (newValue * this.duration) / 100;
+						}
+					}
+				}).exec();
+			},
+			
+			// 滑块触摸结束
+			onHandleTouchEnd(e) {
+				// 应用最终进度值
+				if (this.duration > 0) {
+					const seekTime = (this.progress * this.duration) / 100;
+					this.videoContext.seek(seekTime);
+					this.currentTime = seekTime;
 					
 					// 强制继续播放
 					this.videoContext.play();
@@ -506,6 +560,8 @@
 				// 计算进度百分比
 				if (this.duration > 0) {
 					this.progress = (this.currentTime / this.duration) * 100;
+					// 模拟缓存进度（实际项目中应该从视频元素获取真实的缓存数据）
+					this.bufferedProgress = Math.min(this.progress + Math.random() * 20, 100);
 				}
 			},
 			onVideoPlay(e) {
@@ -1096,16 +1152,73 @@
 	/* 进度条 */
 	.progress-bar {
 		flex: 1;
+		height: 80rpx;
+		display: flex;
+		align-items: center;
+		cursor: pointer;
 	}
 	
-	/* 调整滑块样式 */
-	.progress-bar slider {
-			width: 100%;
-			height: 80rpx;
-			-webkit-appearance: none;
-			appearance: none;
-			outline: none;
-		}
+	/* 进度条轨道 */
+	.progress-track {
+		position: relative;
+		width: 100%;
+		height: 6rpx;
+		background-color: rgba(255, 255, 255, 0.3);
+		border-radius: 3rpx;
+		overflow: hidden;
+	}
+	
+	/* 缓存部分 */
+	.progress-buffered {
+		position: absolute;
+		top: 0;
+		left: 0;
+		height: 100%;
+		background-color: rgba(255, 255, 255, 0.5);
+		border-radius: 3rpx;
+		transition: width 0.3s ease;
+	}
+	
+	/* 已播放部分 */
+	.progress-played {
+		position: absolute;
+		top: 0;
+		left: 0;
+		height: 100%;
+		background-color: #ff4d4f;
+		border-radius: 3rpx;
+		transition: width 0.1s ease;
+	}
+	
+	/* 滑块 */
+	.progress-handle {
+		position: absolute;
+		top: 50%;
+		transform: translate(-50%, -50%);
+		width: 20rpx;
+		height: 20rpx;
+		background-color: #fff;
+		border-radius: 50%;
+		box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.3);
+		cursor: pointer;
+		transition: all 0.2s ease;
+	}
+	
+	/* 滑块悬停效果 */
+	.progress-handle:hover {
+		transform: translate(-50%, -50%) scale(1.2);
+		box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.4);
+	}
+	
+	/* 进度条点击区域 */
+	.progress-track::before {
+		content: '';
+		position: absolute;
+		top: -20rpx;
+		left: 0;
+		width: 100%;
+		height: 52rpx;
+	}
 	
 	/* 倍速控制 */
 	.speed-control {

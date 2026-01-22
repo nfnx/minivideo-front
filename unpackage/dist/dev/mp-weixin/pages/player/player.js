@@ -355,6 +355,7 @@ var _index = __webpack_require__(/*! ../../api/index.js */ 40);
 //
 //
 //
+//
 var _default = {
   data: function data() {
     return {
@@ -390,6 +391,8 @@ var _default = {
       currentTime: 0,
       duration: 0,
       progress: 0,
+      // 缓存进度
+      bufferedProgress: 0,
       // 评论数据
       comments: [],
       newComment: ""
@@ -604,8 +607,11 @@ var _default = {
     },
     // 点击进度条跳转
     onProgressBarClick: function onProgressBarClick(e) {
-      // UniApp 滑块点击事件传递的是对象，需要提取 value
-      var value = e.detail.value;
+      // 获取点击位置相对于进度条的百分比
+      var rect = e.currentTarget.getBoundingClientRect();
+      var clickX = e.clientX - rect.left;
+      var percent = clickX / rect.width * 100;
+      var value = Math.max(0, Math.min(100, percent));
       if (this.duration > 0) {
         var seekTime = value * this.duration / 100;
         this.videoContext.seek(seekTime);
@@ -618,8 +624,53 @@ var _default = {
         this.isPlaying = true;
       }
     },
-    onVideoError: function onVideoError(e) {
+    // 滑块触摸开始
+    onHandleTouchStart: function onHandleTouchStart(e) {
+      // 记录触摸开始位置
+      this.touchStartX = e.touches[0].clientX;
+      this.touchStartProgress = this.progress;
+    },
+    // 滑块触摸移动
+    onHandleTouchMove: function onHandleTouchMove(e) {
       var _this3 = this;
+      // 计算触摸移动距离
+      var touchX = e.touches[0].clientX;
+      var deltaX = touchX - this.touchStartX;
+
+      // 获取进度条宽度
+      var progressBar = uni.createSelectorQuery().in(this).select('.progress-track');
+      progressBar.boundingClientRect(function (rect) {
+        if (rect) {
+          // 计算新的进度值
+          var percentChange = deltaX / rect.width * 100;
+          var newValue = _this3.touchStartProgress + percentChange;
+          newValue = Math.max(0, Math.min(100, newValue));
+
+          // 更新进度
+          _this3.progress = newValue;
+          // 更新当前时间显示
+          if (_this3.duration > 0) {
+            _this3.currentTime = newValue * _this3.duration / 100;
+          }
+        }
+      }).exec();
+    },
+    // 滑块触摸结束
+    onHandleTouchEnd: function onHandleTouchEnd(e) {
+      // 应用最终进度值
+      if (this.duration > 0) {
+        var seekTime = this.progress * this.duration / 100;
+        this.videoContext.seek(seekTime);
+        this.currentTime = seekTime;
+
+        // 强制继续播放
+        this.videoContext.play();
+        // 更新播放状态
+        this.isPlaying = true;
+      }
+    },
+    onVideoError: function onVideoError(e) {
+      var _this4 = this;
       console.log('视频播放错误 - 错误对象:', e);
       console.log('视频播放错误 - 错误类型:', e.detail ? e.detail.errMsg : '未知错误');
       console.log('当前视频URL:', this.currentEpisode.videoUrl);
@@ -635,8 +686,8 @@ var _default = {
 
         // 重新加载视频
         setTimeout(function () {
-          _this3.videoContext = uni.createVideoContext('videoPlayer');
-          _this3.videoContext.play();
+          _this4.videoContext = uni.createVideoContext('videoPlayer');
+          _this4.videoContext.play();
         }, 100);
       } else {
         this.playStatus = '播放错误';
@@ -665,6 +716,8 @@ var _default = {
       // 计算进度百分比
       if (this.duration > 0) {
         this.progress = this.currentTime / this.duration * 100;
+        // 模拟缓存进度（实际项目中应该从视频元素获取真实的缓存数据）
+        this.bufferedProgress = Math.min(this.progress + Math.random() * 20, 100);
       }
     },
     onVideoPlay: function onVideoPlay(e) {
@@ -689,7 +742,7 @@ var _default = {
     },
     // 切换播放/暂停
     togglePlayPause: function togglePlayPause() {
-      var _this4 = this;
+      var _this5 = this;
       // 如果评论面板或剧集列表显示，则关闭它们
       if (this.showCommentsPanel || this.showEpisodeList) {
         this.showCommentsPanel = false;
@@ -711,7 +764,7 @@ var _default = {
 
       // 1.5秒后自动隐藏播放按钮
       this.hidePlayButtonTimer = setTimeout(function () {
-        _this4.showPlayButton = false;
+        _this5.showPlayButton = false;
       }, 1500);
     },
     // 触摸开始事件
@@ -762,7 +815,7 @@ var _default = {
     },
     // 加载评论数据
     loadComments: function loadComments() {
-      var _this5 = this;
+      var _this6 = this;
       // 从后端加载评论数据
       console.log('加载评论数据');
       uni.request({
@@ -772,7 +825,7 @@ var _default = {
           console.log('评论数据加载成功:', res);
           if (res.data && res.data.success && res.data.data) {
             // 更新评论数据
-            _this5.comments = res.data.data.map(function (comment) {
+            _this6.comments = res.data.data.map(function (comment) {
               return {
                 id: comment.id,
                 userName: comment.userName,
@@ -783,7 +836,7 @@ var _default = {
               };
             });
             // 更新评论数量
-            _this5.commentCount = res.data.count || _this5.comments.length;
+            _this6.commentCount = res.data.count || _this6.comments.length;
           }
         },
         fail: function fail(err) {
@@ -906,7 +959,7 @@ var _default = {
     },
     // 发送评论
     sendComment: function sendComment() {
-      var _this6 = this;
+      var _this7 = this;
       // 去除首尾空格
       var commentContent = this.newComment.trim();
 
@@ -943,9 +996,9 @@ var _default = {
           console.log('评论发送成功:', res);
           if (res.data && res.data.success) {
             // 清空输入框
-            _this6.newComment = "";
+            _this7.newComment = "";
             // 重新加载评论数据
-            _this6.loadComments();
+            _this7.loadComments();
             // 显示成功提示
             uni.showToast({
               title: '评论成功',
@@ -956,7 +1009,7 @@ var _default = {
             // 自动滚动到顶部查看新评论
             setTimeout(function () {
               // 获取评论列表元素
-              var commentsList = uni.createSelectorQuery().in(_this6).select('.comments-list');
+              var commentsList = uni.createSelectorQuery().in(_this7).select('.comments-list');
               commentsList.scrollOffset(function (res) {
                 // 滚动到顶部查看新评论
                 commentsList.scrollToLocation({
