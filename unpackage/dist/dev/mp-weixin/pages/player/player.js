@@ -102,19 +102,23 @@ var render = function () {
   var _vm = this
   var _h = _vm.$createElement
   var _c = _vm._self._c || _h
+  var g0 = _vm.comments.length
   var l0 = _vm.__map(_vm.comments, function (comment, __i2__) {
     var $orig = _vm.__get_orig(comment)
-    var g0 = comment.userName.charAt(0)
+    var g1 = comment.userName.charAt(0)
     return {
       $orig: $orig,
-      g0: g0,
+      g1: g1,
     }
   })
+  var g2 = _vm.newComment.trim()
   _vm.$mp.data = Object.assign(
     {},
     {
       $root: {
+        g0: g0,
         l0: l0,
+        g2: g2,
       },
     }
   )
@@ -339,6 +343,11 @@ var _index = __webpack_require__(/*! ../../api/index.js */ 40);
 //
 //
 //
+//
+//
+//
+//
+//
 var _default = {
   data: function data() {
     return {
@@ -375,23 +384,8 @@ var _default = {
       duration: 0,
       progress: 0,
       // 评论数据
-      comments: [{
-        id: 1,
-        userName: "用户123",
-        content: "剧情太精彩了！",
-        time: "2小时前",
-        likeCount: 123,
-        isLiked: false
-      }, {
-        id: 2,
-        userName: "追剧达人",
-        content: "演员演技在线，期待下一集！",
-        time: "4小时前",
-        likeCount: 89,
-        isLiked: true
-      }],
-      newComment: "",
-      inputFocus: false
+      comments: [],
+      newComment: ""
     };
   },
   onLoad: function onLoad(options) {
@@ -400,6 +394,8 @@ var _default = {
     console.log('onLoad - Current episode number:', this.currentEpisodeNumber);
     console.log('onLoad - Current video URL:', this.currentEpisode.videoUrl);
     this.loadEpisodes();
+    // 加载评论数据
+    this.loadComments();
   },
   onReady: function onReady() {
     // 获取视频上下文
@@ -687,6 +683,15 @@ var _default = {
     // 切换播放/暂停
     togglePlayPause: function togglePlayPause() {
       var _this4 = this;
+      // 如果评论面板或剧集列表显示，则关闭它们
+      if (this.showCommentsPanel || this.showEpisodeList) {
+        this.showCommentsPanel = false;
+        this.showEpisodeList = false;
+        this.showSpeedMenu = false;
+        return;
+      }
+
+      // 否则执行正常的播放/暂停逻辑
       if (this.isPlaying) {
         this.videoContext.pause();
       } else {
@@ -748,13 +753,43 @@ var _default = {
         icon: 'success'
       });
     },
+    // 加载评论数据
+    loadComments: function loadComments() {
+      var _this5 = this;
+      // 从后端加载评论数据
+      console.log('加载评论数据');
+      uni.request({
+        url: "".concat(_index.API_BASE_URL, "/comment/episode/").concat(this.currentEpisode.id),
+        method: 'GET',
+        success: function success(res) {
+          console.log('评论数据加载成功:', res);
+          if (res.data && res.data.success && res.data.data) {
+            // 更新评论数据
+            _this5.comments = res.data.data.map(function (comment) {
+              return {
+                id: comment.id,
+                userName: comment.userName,
+                content: comment.content,
+                time: comment.timeString,
+                likeCount: comment.likeCount,
+                isLiked: comment.isLiked
+              };
+            });
+            // 更新评论数量
+            _this5.commentCount = res.data.count || _this5.comments.length;
+          }
+        },
+        fail: function fail(err) {
+          console.log('评论数据加载失败:', err);
+        }
+      });
+    },
     // 显示评论面板
     showComments: function showComments() {
       // 确保状态正确更新
       this.showCommentsPanel = true;
       this.showEpisodeList = false;
       this.showSpeedMenu = false;
-      this.inputFocus = true; // 设置输入框焦点
 
       // 防止自动隐藏播放按钮
       clearTimeout(this.hidePlayButtonTimer);
@@ -764,7 +799,6 @@ var _default = {
     hideComments: function hideComments() {
       // 确保状态正确更新
       this.showCommentsPanel = false;
-      this.inputFocus = false; // 移除输入框焦点
       // 确保其他面板不会被意外影响
       this.showSpeedMenu = false;
     },
@@ -825,13 +859,47 @@ var _default = {
         return c.id === commentId;
       });
       if (comment) {
+        // 计算新的点赞数
+        var newLikeCount = comment.isLiked ? comment.likeCount - 1 : comment.likeCount + 1;
+        // 先更新本地状态
         comment.isLiked = !comment.isLiked;
-        comment.likeCount += comment.isLiked ? 1 : -1;
+        comment.likeCount = newLikeCount;
+
+        // 调用后端API更新点赞状态
+        uni.request({
+          url: "".concat(_index.API_BASE_URL, "/comment/like/").concat(commentId),
+          method: 'POST',
+          data: {
+            likeCount: newLikeCount
+          },
+          success: function success(res) {
+            console.log('点赞状态更新成功:', res);
+            if (!res.data || !res.data.success) {
+              // 如果后端更新失败，恢复本地状态
+              comment.isLiked = !comment.isLiked;
+              comment.likeCount = comment.isLiked ? newLikeCount + 1 : newLikeCount - 1;
+              uni.showToast({
+                title: '点赞失败',
+                icon: 'none'
+              });
+            }
+          },
+          fail: function fail(err) {
+            console.log('点赞状态更新失败:', err);
+            // 如果网络错误，恢复本地状态
+            comment.isLiked = !comment.isLiked;
+            comment.likeCount = comment.isLiked ? newLikeCount + 1 : newLikeCount - 1;
+            uni.showToast({
+              title: '网络错误，点赞失败',
+              icon: 'none'
+            });
+          }
+        });
       }
     },
     // 发送评论
     sendComment: function sendComment() {
-      var _this5 = this;
+      var _this6 = this;
       // 去除首尾空格
       var commentContent = this.newComment.trim();
 
@@ -853,46 +921,60 @@ var _default = {
         return;
       }
 
-      // 创建新评论
-      var newComment = {
-        id: Date.now(),
-        userName: "当前用户",
-        content: commentContent,
-        time: "刚刚",
-        likeCount: 0,
-        isLiked: false
-      };
+      // 调用后端API发送评论
+      uni.request({
+        url: "".concat(_index.API_BASE_URL, "/comment/add"),
+        method: 'POST',
+        data: {
+          dramaId: this.dramaId,
+          episodeId: this.currentEpisode.id,
+          userName: "当前用户",
+          // 实际项目中应该从登录状态获取
+          content: commentContent
+        },
+        success: function success(res) {
+          console.log('评论发送成功:', res);
+          if (res.data && res.data.success) {
+            // 清空输入框
+            _this6.newComment = "";
+            // 重新加载评论数据
+            _this6.loadComments();
+            // 显示成功提示
+            uni.showToast({
+              title: '评论成功',
+              icon: 'success',
+              duration: 1500
+            });
 
-      // 添加到评论列表（模拟发布成功）
-      this.comments.unshift(newComment);
-      // 更新评论数量
-      this.commentCount++;
-      // 清空输入框
-      this.newComment = "";
-
-      // 显示成功提示
-      uni.showToast({
-        title: '评论成功',
-        icon: 'success',
-        duration: 1500
-      });
-
-      // 自动滚动到底部查看新评论
-      setTimeout(function () {
-        // 获取评论列表元素
-        var commentsList = uni.createSelectorQuery().in(_this5).select('.comments-list');
-        commentsList.scrollOffset(function (res) {
-          // 滚动到顶部查看新评论
-          commentsList.scrollToLocation({
-            top: 0,
-            duration: 300
+            // 自动滚动到顶部查看新评论
+            setTimeout(function () {
+              // 获取评论列表元素
+              var commentsList = uni.createSelectorQuery().in(_this6).select('.comments-list');
+              commentsList.scrollOffset(function (res) {
+                // 滚动到顶部查看新评论
+                commentsList.scrollToLocation({
+                  top: 0,
+                  duration: 300
+                });
+              }).exec();
+            }, 100);
+          } else {
+            // 显示失败提示
+            uni.showToast({
+              title: res.data.message || '评论失败',
+              icon: 'none'
+            });
+          }
+        },
+        fail: function fail(err) {
+          console.log('评论发送失败:', err);
+          // 显示失败提示
+          uni.showToast({
+            title: '网络错误，评论失败',
+            icon: 'none'
           });
-        }).exec();
-      }, 100);
-    },
-    // 处理输入框确认事件
-    handleConfirm: function handleConfirm() {
-      this.sendComment(); // 直接调用发送评论
+        }
+      });
     },
     // 视频播放结束事件
     onVideoEnded: function onVideoEnded() {

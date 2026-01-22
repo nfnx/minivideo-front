@@ -16,7 +16,7 @@
 					controls="false"
 					preload="metadata"
 				></video>
-			
+		
 			<!-- 视频覆盖层 -->
 			<view class="video-overlay">
 				<!-- 顶部导航栏 -->
@@ -146,6 +146,9 @@
 					<text class="close-btn" @click="hideComments">✕</text>
 				</view>
 			<view class="comments-list">
+				<view v-if="comments.length === 0" class="no-comments">
+					<text>暂无评论，快来抢沙发吧！</text>
+				</view>
 				<view v-for="comment in comments" :key="comment.id" class="comment-item">
 					<view class="comment-avatar">
 						<text class="avatar-text">{{ comment.userName.charAt(0) }}</text>
@@ -170,10 +173,12 @@
 					placeholder="写下你的评论..." 
 					class="comment-input" 
 					v-model="newComment" 
-					@confirm="handleConfirm"
-					:focus="inputFocus"
+					@confirm="sendComment"
+					:style="{ zIndex: 9999 }"
+					autocomplete="off"
+					spellcheck="false"
 				/>
-				<button class="send-btn" @click="sendComment">发送</button>
+				<button class="send-btn" @click="sendComment" :disabled="!newComment.trim()" :style="{ zIndex: 9999 }">发送</button>
 			</view>
 		</view>
 	</view>
@@ -220,26 +225,8 @@
 				progress: 0,
 				
 				// 评论数据
-				comments: [
-					{
-						id: 1,
-						userName: "用户123",
-						content: "剧情太精彩了！",
-						time: "2小时前",
-						likeCount: 123,
-						isLiked: false
-					},
-					{
-						id: 2,
-						userName: "追剧达人",
-						content: "演员演技在线，期待下一集！",
-						time: "4小时前",
-						likeCount: 89,
-						isLiked: true
-					}
-				],
-				newComment: "",
-				inputFocus: false
+			comments: [],
+			newComment: ""
 			}
 		},
 		onLoad(options) {
@@ -248,6 +235,8 @@
 				console.log('onLoad - Current episode number:', this.currentEpisodeNumber);
 				console.log('onLoad - Current video URL:', this.currentEpisode.videoUrl);
 				this.loadEpisodes();
+				// 加载评论数据
+				this.loadComments();
 			},
 		onReady() {
 			// 获取视频上下文
@@ -537,6 +526,15 @@
 			},
 			// 切换播放/暂停
 			togglePlayPause() {
+				// 如果评论面板或剧集列表显示，则关闭它们
+				if (this.showCommentsPanel || this.showEpisodeList) {
+					this.showCommentsPanel = false;
+					this.showEpisodeList = false;
+					this.showSpeedMenu = false;
+					return;
+				}
+				
+				// 否则执行正常的播放/暂停逻辑
 				if (this.isPlaying) {
 					this.videoContext.pause();
 				} else {
@@ -601,13 +599,41 @@
 				});
 			},
 			
+			// 加载评论数据
+			loadComments() {
+				// 从后端加载评论数据
+				console.log('加载评论数据');
+				uni.request({
+					url: `${API_BASE_URL}/comment/episode/${this.currentEpisode.id}`,
+					method: 'GET',
+					success: (res) => {
+						console.log('评论数据加载成功:', res);
+						if (res.data && res.data.success && res.data.data) {
+							// 更新评论数据
+							this.comments = res.data.data.map(comment => ({
+								id: comment.id,
+								userName: comment.userName,
+								content: comment.content,
+								time: comment.timeString,
+								likeCount: comment.likeCount,
+								isLiked: comment.isLiked
+							}));
+							// 更新评论数量
+							this.commentCount = res.data.count || this.comments.length;
+						}
+					},
+					fail: (err) => {
+						console.log('评论数据加载失败:', err);
+					}
+				});
+			},
+			
 			// 显示评论面板
 			showComments() {
 				// 确保状态正确更新
 				this.showCommentsPanel = true;
 				this.showEpisodeList = false;
 				this.showSpeedMenu = false;
-				this.inputFocus = true; // 设置输入框焦点
 				
 				// 防止自动隐藏播放按钮
 				clearTimeout(this.hidePlayButtonTimer);
@@ -618,7 +644,6 @@
 			hideComments() {
 				// 确保状态正确更新
 				this.showCommentsPanel = false;
-				this.inputFocus = false; // 移除输入框焦点
 				// 确保其他面板不会被意外影响
 				this.showSpeedMenu = false;
 			},
@@ -682,8 +707,42 @@
 			likeComment(commentId) {
 				const comment = this.comments.find(c => c.id === commentId);
 				if (comment) {
+					// 计算新的点赞数
+					const newLikeCount = comment.isLiked ? comment.likeCount - 1 : comment.likeCount + 1;
+					// 先更新本地状态
 					comment.isLiked = !comment.isLiked;
-					comment.likeCount += comment.isLiked ? 1 : -1;
+					comment.likeCount = newLikeCount;
+					
+					// 调用后端API更新点赞状态
+					uni.request({
+						url: `${API_BASE_URL}/comment/like/${commentId}`,
+						method: 'POST',
+						data: {
+							likeCount: newLikeCount
+						},
+						success: (res) => {
+							console.log('点赞状态更新成功:', res);
+							if (!res.data || !res.data.success) {
+								// 如果后端更新失败，恢复本地状态
+								comment.isLiked = !comment.isLiked;
+								comment.likeCount = comment.isLiked ? newLikeCount + 1 : newLikeCount - 1;
+								uni.showToast({
+									title: '点赞失败',
+									icon: 'none'
+								});
+							}
+						},
+						fail: (err) => {
+							console.log('点赞状态更新失败:', err);
+							// 如果网络错误，恢复本地状态
+							comment.isLiked = !comment.isLiked;
+							comment.likeCount = comment.isLiked ? newLikeCount + 1 : newLikeCount - 1;
+							uni.showToast({
+								title: '网络错误，点赞失败',
+								icon: 'none'
+							});
+						}
+					});
 				}
 			},
 			
@@ -710,47 +769,59 @@
 					return;
 				}
 				
-				// 创建新评论
-				const newComment = {
-					id: Date.now(),
-					userName: "当前用户",
-					content: commentContent,
-					time: "刚刚",
-					likeCount: 0,
-					isLiked: false
-				};
-				
-				// 添加到评论列表（模拟发布成功）
-				this.comments.unshift(newComment);
-				// 更新评论数量
-				this.commentCount++;
-				// 清空输入框
-				this.newComment = "";
-				
-				// 显示成功提示
-				uni.showToast({
-					title: '评论成功',
-					icon: 'success',
-					duration: 1500
-				});
-				
-				// 自动滚动到底部查看新评论
-				setTimeout(() => {
-					// 获取评论列表元素
-					const commentsList = uni.createSelectorQuery().in(this).select('.comments-list');
-					commentsList.scrollOffset((res) => {
-						// 滚动到顶部查看新评论
-						commentsList.scrollToLocation({
-							top: 0,
-							duration: 300
+				// 调用后端API发送评论
+				uni.request({
+					url: `${API_BASE_URL}/comment/add`,
+					method: 'POST',
+					data: {
+						dramaId: this.dramaId,
+						episodeId: this.currentEpisode.id,
+						userName: "当前用户", // 实际项目中应该从登录状态获取
+						content: commentContent
+					},
+					success: (res) => {
+						console.log('评论发送成功:', res);
+						if (res.data && res.data.success) {
+							// 清空输入框
+							this.newComment = "";
+							// 重新加载评论数据
+							this.loadComments();
+							// 显示成功提示
+							uni.showToast({
+								title: '评论成功',
+								icon: 'success',
+								duration: 1500
+							});
+							
+							// 自动滚动到顶部查看新评论
+							setTimeout(() => {
+								// 获取评论列表元素
+								const commentsList = uni.createSelectorQuery().in(this).select('.comments-list');
+								commentsList.scrollOffset((res) => {
+									// 滚动到顶部查看新评论
+									commentsList.scrollToLocation({
+										top: 0,
+										duration: 300
+									});
+								}).exec();
+							}, 100);
+						} else {
+							// 显示失败提示
+							uni.showToast({
+								title: res.data.message || '评论失败',
+								icon: 'none'
+							});
+						}
+					},
+					fail: (err) => {
+						console.log('评论发送失败:', err);
+						// 显示失败提示
+						uni.showToast({
+							title: '网络错误，评论失败',
+							icon: 'none'
 						});
-					}).exec();
-				}, 100);
-			},
-			
-			// 处理输入框确认事件
-			handleConfirm() {
-				this.sendComment(); // 直接调用发送评论
+					}
+				});
 			},
 			
 			// 视频播放结束事件
@@ -840,9 +911,16 @@
 		display: flex;
 		align-items: center;
 		padding: 10rpx 20rpx;
-		background-color: rgba(0, 0, 0, 0.5);
+		background-color: rgba(138, 159, 209, 0.8);
 		border-radius: 40rpx;
 		pointer-events: auto;
+		transition: all 0.3s ease;
+		backdrop-filter: blur(10rpx);
+	}
+	
+	.back-home-button:hover {
+		background-color: rgba(138, 159, 209, 1);
+		transform: scale(1.05);
 	}
 	
 	.back-icon {
@@ -880,18 +958,25 @@
 		width: 150rpx;
 		height: 150rpx;
 		border-radius: 50%;
-		background-color: rgba(0, 0, 0, 0.5);
+		background-color: rgba(138, 159, 209, 0.8);
 		display: flex;
 		justify-content: center;
 		align-items: center;
 		pointer-events: auto;
 		opacity: 0;
-		transition: opacity 0.3s ease;
+		transition: all 0.3s ease;
 		z-index: 5;
+		backdrop-filter: blur(10rpx);
+		box-shadow: 0 4rpx 20rpx rgba(138, 159, 209, 0.5);
 	}
 	
 	.play-pause-center.show {
 		opacity: 1;
+	}
+	
+	.play-pause-center:hover {
+		background-color: rgba(138, 159, 209, 1);
+		transform: translate(-50%, -50%) scale(1.1);
 	}
 	
 	.play-icon {
@@ -922,20 +1007,31 @@
 		align-items: center;
 		gap: 10rpx;
 		cursor: pointer;
+		transition: all 0.3s ease;
+	}
+	
+	.control-item:hover {
+		transform: scale(1.1);
+	}
+	
+	.control-item:active {
+		transform: scale(0.95);
 	}
 	
 	.control-icon {
 		font-size: 50rpx;
 		color: #fff;
+		filter: drop-shadow(0 2rpx 4rpx rgba(0, 0, 0, 0.5));
 	}
 	
 	.control-text {
 		font-size: 24rpx;
 		color: #fff;
-		background-color: rgba(0, 0, 0, 0.5);
+		background-color: rgba(138, 159, 209, 0.8);
 		padding: 5rpx 15rpx;
 		border-radius: 20rpx;
 		white-space: nowrap;
+		backdrop-filter: blur(10rpx);
 	}
 	
 	/* 底部控制栏 */
@@ -1005,9 +1101,16 @@
 	.speed-control {
 		position: relative;
 		padding: 15rpx 25rpx;
-		background-color: rgba(255, 255, 255, 0.2);
+		background-color: rgba(138, 159, 209, 0.8);
 		border-radius: 30rpx;
 		cursor: pointer;
+		transition: all 0.3s ease;
+		backdrop-filter: blur(10rpx);
+	}
+	
+	.speed-control:hover {
+		background-color: rgba(138, 159, 209, 1);
+		transform: scale(1.05);
 	}
 	
 	.speed-text {
@@ -1022,11 +1125,13 @@
 		bottom: 100%;
 		right: 0;
 		margin-bottom: 20rpx;
-		background-color: rgba(0, 0, 0, 0.9);
+		background-color: rgba(138, 159, 209, 0.95);
 		border-radius: 15rpx;
 		padding: 10rpx;
 		min-width: 120rpx;
 		z-index: 20;
+		backdrop-filter: blur(10rpx);
+		box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.3);
 	}
 	
 	.speed-item {
@@ -1034,11 +1139,17 @@
 		text-align: center;
 		border-radius: 10rpx;
 		cursor: pointer;
-		transition: background-color 0.2s ease;
+		transition: all 0.3s ease;
+	}
+	
+	.speed-item:hover {
+		background-color: rgba(255, 255, 255, 0.2);
+		transform: scale(1.05);
 	}
 	
 	.speed-item.active {
-		background-color: rgba(255, 255, 255, 0.2);
+		background-color: rgba(255, 255, 255, 0.3);
+		font-weight: bold;
 	}
 	
 	/* 剧集选择列表 */
@@ -1048,9 +1159,11 @@
 		left: 0;
 		width: 100%;
 		height: 70%;
-		background-color: rgba(0, 0, 0, 0.95);
+		background-color: rgba(138, 159, 209, 0.95);
 		transition: bottom 0.3s ease;
 		z-index: 30;
+		backdrop-filter: blur(20rpx);
+		box-shadow: 0 -4rpx 20rpx rgba(0, 0, 0, 0.3);
 	}
 	
 	.episode-list-container.show {
@@ -1062,7 +1175,7 @@
 		justify-content: space-between;
 		align-items: center;
 		padding: 30rpx;
-		border-bottom: 1rpx solid #333;
+		border-bottom: 1rpx solid rgba(255, 255, 255, 0.2);
 	}
 	
 	.list-title {
@@ -1075,6 +1188,11 @@
 		font-size: 40rpx;
 		color: #fff;
 		cursor: pointer;
+		transition: all 0.3s ease;
+	}
+	
+	.close-btn:hover {
+		transform: scale(1.2);
 	}
 	
 	.episode-scroll {
@@ -1092,7 +1210,7 @@
 	
 	.episode-item {
 		padding: 25rpx 0;
-		background-color: #333;
+		background-color: rgba(255, 255, 255, 0.2);
 		border-radius: 15rpx;
 		text-align: center;
 		cursor: pointer;
@@ -1100,17 +1218,21 @@
 	}
 	
 	.episode-item:hover {
-		background-color: #555;
+		background-color: rgba(255, 255, 255, 0.3);
 		transform: scale(1.05);
 	}
 	
+	.episode-item:active {
+		transform: scale(0.95);
+	}
+	
 	.episode-item.current {
-		background-color: #FF6B6B;
-		box-shadow: 0 4rpx 12rpx rgba(255, 107, 107, 0.5);
+		background-color: rgba(255, 255, 255, 0.5);
+		box-shadow: 0 4rpx 12rpx rgba(255, 255, 255, 0.3);
 	}
 	
 	.episode-item.watched {
-		background-color: #4ECDC4;
+		background-color: rgba(255, 255, 255, 0.1);
 	}
 	
 	.episode-number {
@@ -1126,11 +1248,15 @@
 		left: 0;
 		width: 100%;
 		height: 80%;
-		background-color: rgba(0, 0, 0, 0.95);
+		background-color: rgba(138, 159, 209, 0.95);
 		transition: bottom 0.3s ease;
 		z-index: 31; /* 比剧集列表高1 */
+		backdrop-filter: blur(20rpx);
+		box-shadow: 0 -4rpx 20rpx rgba(0, 0, 0, 0.3);
+		display: flex;
+		flex-direction: column;
 	}
-	
+
 	.comments-container.show {
 		bottom: 0;
 	}
@@ -1140,7 +1266,7 @@
 		justify-content: space-between;
 		align-items: center;
 		padding: 30rpx;
-		border-bottom: 1rpx solid #333;
+		border-bottom: 1rpx solid rgba(255, 255, 255, 0.2);
 	}
 	
 	.comments-title {
@@ -1150,58 +1276,75 @@
 	}
 	
 	.comments-list {
-		height: calc(100% - 200rpx);
 		overflow-y: auto;
 		padding: 20rpx;
+		max-height: calc(100% - 200rpx);
 	}
-	
+
+	.no-comments {
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		height: 300rpx;
+		color: rgba(255, 255, 255, 0.6);
+		font-size: 28rpx;
+	}
+
 	.comment-item {
 		display: flex;
 		gap: 20rpx;
 		padding: 20rpx 0;
-		border-bottom: 1rpx solid #333;
+		border-bottom: 1rpx solid rgba(255, 255, 255, 0.2);
+		transition: all 0.3s ease;
 	}
-	
+
+	.comment-item:hover {
+		background-color: rgba(255, 255, 255, 0.05);
+		padding-left: 10rpx;
+		padding-right: 10rpx;
+		border-radius: 15rpx;
+	}
+
 	.comment-avatar {
 		width: 70rpx;
 		height: 70rpx;
 		border-radius: 50%;
-		background-color: #FF6B6B;
+		background-color: rgba(255, 255, 255, 0.3);
 		display: flex;
 		justify-content: center;
 		align-items: center;
 		flex-shrink: 0;
 	}
-	
+
 	.avatar-text {
 		font-size: 32rpx;
 		font-weight: bold;
 		color: #fff;
 	}
-	
+
 	.comment-content {
 		flex: 1;
 		min-width: 0;
 	}
-	
+
 	.comment-header {
 		display: flex;
 		justify-content: space-between;
 		align-items: center;
 		margin-bottom: 10rpx;
 	}
-	
+
 	.comment-username {
 		font-size: 28rpx;
 		font-weight: 600;
 		color: #fff;
 	}
-	
+
 	.comment-time {
 		font-size: 22rpx;
 		color: rgba(255, 255, 255, 0.6);
 	}
-	
+
 	.comment-text {
 		font-size: 26rpx;
 		color: rgba(255, 255, 255, 0.9);
@@ -1209,12 +1352,12 @@
 		margin-bottom: 15rpx;
 		word-wrap: break-word;
 	}
-	
+
 	.comment-actions {
 		display: flex;
 		align-items: center;
 	}
-	
+
 	.like-btn {
 		font-size: 24rpx;
 		color: rgba(255, 255, 255, 0.6);
@@ -1222,37 +1365,80 @@
 		display: flex;
 		align-items: center;
 		gap: 5rpx;
+		transition: all 0.3s ease;
 	}
-	
+
+	.like-btn:hover {
+		color: #fff;
+		transform: scale(1.1);
+	}
+
 	/* 评论输入区域 */
 	.comment-input-area {
 		display: flex;
 		align-items: center;
 		gap: 20rpx;
 		padding: 20rpx 30rpx;
-		border-top: 1rpx solid #333;
-		background-color: rgba(0, 0, 0, 0.8);
+		border-top: 1rpx solid rgba(255, 255, 255, 0.2);
+		background-color: rgba(138, 159, 209, 0.8);
+		position: relative;
+		z-index: 9999;
+		box-shadow: 0 -2rpx 10rpx rgba(0, 0, 0, 0.1);
 	}
 	
 	.comment-input {
-		flex: 1;
-		padding: 20rpx 30rpx;
-		background-color: rgba(255, 255, 255, 0.1);
-		border: none;
-		border-radius: 50rpx;
-		color: #fff;
-		font-size: 28rpx;
+			flex: 1;
+			padding: 15rpx 25rpx;
+			background-color: rgba(255, 255, 255, 0.2);
+			border: none;
+			border-radius: 50rpx;
+			color: #fff;
+			font-size: 26rpx;
+			backdrop-filter: blur(10rpx);
+			-webkit-appearance: none;
+			appearance: none;
+			outline: none;
+			pointer-events: auto;
+			min-height: 60rpx;
+		}
+		
+		.comment-input:focus {
+			outline: 2rpx solid rgba(255, 255, 255, 0.5);
+			box-shadow: 0 0 10rpx rgba(255, 255, 255, 0.3);
+		}
+	
+	.comment-input::placeholder {
+		color: rgba(255, 255, 255, 0.6);
 	}
 	
 	.send-btn {
-		padding: 20rpx 40rpx;
-		background-color: #FF6B6B;
-		border: none;
-		border-radius: 50rpx;
-		color: #fff;
-		font-size: 28rpx;
-		font-weight: 600;
-		cursor: pointer;
+			padding: 15rpx 30rpx;
+			background-color: rgba(255, 255, 255, 0.3);
+			border: none;
+			border-radius: 50rpx;
+			color: #fff;
+			font-size: 26rpx;
+			font-weight: 600;
+			cursor: pointer;
+			transition: all 0.3s ease;
+			backdrop-filter: blur(10rpx);
+			-webkit-appearance: none;
+			appearance: none;
+			pointer-events: auto;
+			min-height: 60rpx;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+		}
+	
+	.send-btn:hover:not(:disabled) {
+		background-color: rgba(255, 255, 255, 0.5);
+		transform: scale(1.05);
+	}
+	
+	.send-btn:disabled {
+		opacity: 0.5;
+		cursor: not-allowed;
 	}
 	
 	/* 滚动条样式 */
