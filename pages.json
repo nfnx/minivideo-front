@@ -42,20 +42,6 @@
 			"style": {
 				"navigationBarTitleText": "个人中心"
 			}
-		},
-		{
-			"path": "pages/login/login",
-			"style": {
-				"navigationBarTitleText": "登录",
-				"navigationStyle": "default"
-			}
-		},
-		{
-			"path": "pages/admin/admin",
-			"style": {
-				"navigationBarTitleText": "管理后台",
-				"navigationStyle": "default"
-			}
 		}
 	],
 	"globalStyle": {

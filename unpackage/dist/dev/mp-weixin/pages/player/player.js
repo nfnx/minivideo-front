@@ -1039,15 +1039,11 @@ var _default = {
 
             // 自动滚动到顶部查看新评论
             setTimeout(function () {
-              // 获取评论列表元素
-              var commentsList = uni.createSelectorQuery().in(_this7).select('.comments-list');
-              commentsList.scrollOffset(function (res) {
-                // 滚动到顶部查看新评论
-                commentsList.scrollToLocation({
-                  top: 0,
-                  duration: 300
-                });
-              }).exec();
+              // 使用页面滚动到指定位置
+              uni.pageScrollTo({
+                scrollTop: 0,
+                duration: 300
+              });
             }, 100);
           } else {
             // 显示失败提示

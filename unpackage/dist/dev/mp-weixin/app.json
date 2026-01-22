@@ -5,9 +5,7 @@
     "pages/search/search",
     "pages/detail/detail",
     "pages/player/player",
-    "pages/profile/profile",
-    "pages/login/login",
-    "pages/admin/admin"
+    "pages/profile/profile"
   ],
   "subPackages": [],
   "window": {

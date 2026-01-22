@@ -9721,10 +9721,10 @@ exports.default = void 0;
 var _vue = _interopRequireDefault(__webpack_require__(/*! vue */ 25));
 var _vuex = _interopRequireDefault(__webpack_require__(/*! vuex */ 34));
 var _drama = _interopRequireDefault(__webpack_require__(/*! ./modules/drama.js */ 35));
-var _category = _interopRequireDefault(__webpack_require__(/*! ./modules/category.js */ 42));
-var _favorite = _interopRequireDefault(__webpack_require__(/*! ./modules/favorite.js */ 44));
-var _history = _interopRequireDefault(__webpack_require__(/*! ./modules/history.js */ 46));
-var _user = _interopRequireDefault(__webpack_require__(/*! ./modules/user.js */ 48));
+var _category = _interopRequireDefault(__webpack_require__(/*! ./modules/category.js */ 41));
+var _favorite = _interopRequireDefault(__webpack_require__(/*! ./modules/favorite.js */ 43));
+var _history = _interopRequireDefault(__webpack_require__(/*! ./modules/history.js */ 45));
+var _user = _interopRequireDefault(__webpack_require__(/*! ./modules/user.js */ 47));
 // Vuex状态管理主文件
 
 _vue.default.use(_vuex.default);
@@ -12033,50 +12033,6 @@ exports.getApiResult = getApiResult;
 
 /***/ }),
 /* 41 */
-/*!********************************************************!*\
-  !*** D:/uniappProjects/miniVideo/front/api/episode.js ***!
-  \********************************************************/
-/*! no static exports found */
-/***/ (function(module, exports, __webpack_require__) {
-
-"use strict";
-
-
-var _interopRequireDefault = __webpack_require__(/*! @babel/runtime/helpers/interopRequireDefault */ 4);
-Object.defineProperty(exports, "__esModule", {
-  value: true
-});
-exports.getEpisodes = void 0;
-var _regenerator = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/regenerator */ 36));
-var _asyncToGenerator2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/asyncToGenerator */ 38));
-var _index = __webpack_require__(/*! ./index.js */ 40);
-// 剧集相关API
-
-// 获取剧集列表
-var getEpisodes = /*#__PURE__*/function () {
-  var _ref = (0, _asyncToGenerator2.default)( /*#__PURE__*/_regenerator.default.mark(function _callee(dramaId) {
-    var apiCall;
-    return _regenerator.default.wrap(function _callee$(_context) {
-      while (1) {
-        switch (_context.prev = _context.next) {
-          case 0:
-            apiCall = (0, _index.request)("/episode/list/".concat(dramaId), 'GET');
-            return _context.abrupt("return", (0, _index.getApiResult)(apiCall));
-          case 2:
-          case "end":
-            return _context.stop();
-        }
-      }
-    }, _callee);
-  }));
-  return function getEpisodes(_x) {
-    return _ref.apply(this, arguments);
-  };
-}();
-exports.getEpisodes = getEpisodes;
-
-/***/ }),
-/* 42 */
 /*!*******************************************************************!*\
   !*** D:/uniappProjects/miniVideo/front/store/modules/category.js ***!
   \*******************************************************************/
@@ -12093,7 +12049,7 @@ Object.defineProperty(exports, "__esModule", {
 exports.default = void 0;
 var _regenerator = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/regenerator */ 36));
 var _asyncToGenerator2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/asyncToGenerator */ 38));
-var _category = __webpack_require__(/*! ../../api/category.js */ 43);
+var _category = __webpack_require__(/*! ../../api/category.js */ 42);
 // 分类相关状态管理
 
 var state = {
@@ -12183,7 +12139,7 @@ var _default = {
 exports.default = _default;
 
 /***/ }),
-/* 43 */
+/* 42 */
 /*!*********************************************************!*\
   !*** D:/uniappProjects/miniVideo/front/api/category.js ***!
   \*********************************************************/
@@ -12227,7 +12183,7 @@ var getCategories = /*#__PURE__*/function () {
 exports.getCategories = getCategories;
 
 /***/ }),
-/* 44 */
+/* 43 */
 /*!*******************************************************************!*\
   !*** D:/uniappProjects/miniVideo/front/store/modules/favorite.js ***!
   \*******************************************************************/
@@ -12246,7 +12202,7 @@ var _regenerator = _interopRequireDefault(__webpack_require__(/*! @babel/runtime
 var _asyncToGenerator2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/asyncToGenerator */ 38));
 var _defineProperty2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/defineProperty */ 11));
 var _toConsumableArray2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/toConsumableArray */ 18));
-var _favorite = __webpack_require__(/*! ../../api/favorite.js */ 45);
+var _favorite = __webpack_require__(/*! ../../api/favorite.js */ 44);
 function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); enumerableOnly && (symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; })), keys.push.apply(keys, symbols); } return keys; }
 function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = null != arguments[i] ? arguments[i] : {}; i % 2 ? ownKeys(Object(source), !0).forEach(function (key) { (0, _defineProperty2.default)(target, key, source[key]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)) : ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } return target; }
 var state = {
@@ -12480,7 +12436,7 @@ var _default = {
 exports.default = _default;
 
 /***/ }),
-/* 45 */
+/* 44 */
 /*!*********************************************************!*\
   !*** D:/uniappProjects/miniVideo/front/api/favorite.js ***!
   \*********************************************************/
@@ -12614,7 +12570,7 @@ var isFavorited = /*#__PURE__*/function () {
 exports.isFavorited = isFavorited;
 
 /***/ }),
-/* 46 */
+/* 45 */
 /*!******************************************************************!*\
   !*** D:/uniappProjects/miniVideo/front/store/modules/history.js ***!
   \******************************************************************/
@@ -12633,7 +12589,7 @@ var _regenerator = _interopRequireDefault(__webpack_require__(/*! @babel/runtime
 var _asyncToGenerator2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/asyncToGenerator */ 38));
 var _defineProperty2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/defineProperty */ 11));
 var _toConsumableArray2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/toConsumableArray */ 18));
-var _history = __webpack_require__(/*! ../../api/history.js */ 47);
+var _history = __webpack_require__(/*! ../../api/history.js */ 46);
 function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); enumerableOnly && (symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; })), keys.push.apply(keys, symbols); } return keys; }
 function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = null != arguments[i] ? arguments[i] : {}; i % 2 ? ownKeys(Object(source), !0).forEach(function (key) { (0, _defineProperty2.default)(target, key, source[key]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)) : ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } return target; }
 var state = {
@@ -12871,7 +12827,7 @@ var _default = {
 exports.default = _default;
 
 /***/ }),
-/* 47 */
+/* 46 */
 /*!********************************************************!*\
   !*** D:/uniappProjects/miniVideo/front/api/history.js ***!
   \********************************************************/
@@ -12975,7 +12931,7 @@ var addHistory = /*#__PURE__*/function () {
 exports.addHistory = addHistory;
 
 /***/ }),
-/* 48 */
+/* 47 */
 /*!***************************************************************!*\
   !*** D:/uniappProjects/miniVideo/front/store/modules/user.js ***!
   \***************************************************************/
@@ -13098,7 +13054,7 @@ exports.default = _default;
 /* WEBPACK VAR INJECTION */}.call(this, __webpack_require__(/*! ./node_modules/@dcloudio/uni-mp-weixin/dist/index.js */ 2)["default"]))
 
 /***/ }),
-/* 49 */
+/* 48 */
 /*!******************************************************************!*\
   !*** D:/uniappProjects/miniVideo/front/uni.promisify.adaptor.js ***!
   \******************************************************************/
@@ -13120,6 +13076,80 @@ uni.addInterceptor({
   }
 });
 /* WEBPACK VAR INJECTION */}.call(this, __webpack_require__(/*! ./node_modules/@dcloudio/uni-mp-weixin/dist/index.js */ 2)["default"]))
+
+/***/ }),
+/* 49 */,
+/* 50 */,
+/* 51 */,
+/* 52 */,
+/* 53 */,
+/* 54 */,
+/* 55 */,
+/* 56 */,
+/* 57 */,
+/* 58 */,
+/* 59 */,
+/* 60 */,
+/* 61 */,
+/* 62 */,
+/* 63 */,
+/* 64 */,
+/* 65 */,
+/* 66 */,
+/* 67 */,
+/* 68 */,
+/* 69 */,
+/* 70 */,
+/* 71 */,
+/* 72 */,
+/* 73 */,
+/* 74 */,
+/* 75 */,
+/* 76 */,
+/* 77 */,
+/* 78 */,
+/* 79 */
+/*!********************************************************!*\
+  !*** D:/uniappProjects/miniVideo/front/api/episode.js ***!
+  \********************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+"use strict";
+
+
+var _interopRequireDefault = __webpack_require__(/*! @babel/runtime/helpers/interopRequireDefault */ 4);
+Object.defineProperty(exports, "__esModule", {
+  value: true
+});
+exports.getEpisodes = void 0;
+var _regenerator = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/regenerator */ 36));
+var _asyncToGenerator2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/asyncToGenerator */ 38));
+var _index = __webpack_require__(/*! ./index.js */ 40);
+// 剧集相关API
+
+// 获取剧集列表
+var getEpisodes = /*#__PURE__*/function () {
+  var _ref = (0, _asyncToGenerator2.default)( /*#__PURE__*/_regenerator.default.mark(function _callee(dramaId) {
+    var apiCall;
+    return _regenerator.default.wrap(function _callee$(_context) {
+      while (1) {
+        switch (_context.prev = _context.next) {
+          case 0:
+            apiCall = (0, _index.request)("/episode/list/".concat(dramaId), 'GET');
+            return _context.abrupt("return", (0, _index.getApiResult)(apiCall));
+          case 2:
+          case "end":
+            return _context.stop();
+        }
+      }
+    }, _callee);
+  }));
+  return function getEpisodes(_x) {
+    return _ref.apply(this, arguments);
+  };
+}();
+exports.getEpisodes = getEpisodes;
 
 /***/ })
 ]]);
