@@ -87,9 +87,9 @@
 						<text class="time-text">{{ currentTimeFormatted }}</text>
 						
 						<!-- 自定义进度条 -->
-				<view class="progress-bar" @click.stop="onProgressBarClick">
+				<view class="progress-bar">
 					<!-- 背景轨道 -->
-					<view class="progress-track">
+					<view class="progress-track" @click.stop="onProgressBarClick">
 						<!-- 缓存部分 -->
 						<view class="progress-buffered" :style="{ width: bufferedProgress + '%' }"></view>
 						<!-- 已播放部分 -->
@@ -343,11 +343,16 @@
 					this.currentEpisode = episode;
 					
 					// 重置视频播放状态
-					this.isPlaying = false;
-					this.playbackRate = 1.0;
-					this.showSpeedMenu = false;
-					this.showEpisodeList = false;
-					this.showCommentsPanel = false;
+				this.isPlaying = false;
+				this.playbackRate = 1.0;
+				this.showSpeedMenu = false;
+				this.showEpisodeList = false;
+				this.showCommentsPanel = false;
+				// 重置进度条和缓存条状态
+				this.progress = 0;
+				this.bufferedProgress = 0;
+				this.currentTime = 0;
+				this.duration = 0;
 					
 					// 重新加载视频并从头播放 - 优化播放控制顺序
 					setTimeout(() => {
@@ -448,17 +453,33 @@
 			
 			// 点击进度条跳转
 			onProgressBarClick(e) {
-				// 获取点击位置相对于进度条的百分比
-				const rect = e.currentTarget.getBoundingClientRect();
-				const clickX = e.clientX - rect.left;
-				const percent = (clickX / rect.width) * 100;
+				// 阻止事件冒泡和默认行为
+				e.stopPropagation();
+				e.preventDefault();
+				
+				// 获取进度条轨道的位置和尺寸
+				const track = e.currentTarget;
+				const rect = track.getBoundingClientRect();
+				
+				// 计算点击位置相对于进度条的百分比
+				const clickX = e.clientX || e.touches[0].clientX;
+				const relativeX = Math.max(0, Math.min(clickX - rect.left, rect.width));
+				const percent = (relativeX / rect.width) * 100;
 				const value = Math.max(0, Math.min(100, percent));
+				
+				// 直接更新进度值，确保UI立即响应
+				this.progress = value;
+				
+				// 更新缓存进度，确保缓存条跟上点击后的位置
+				// 模拟新位置的缓存情况
+				this.bufferedProgress = Math.min(value + 10, 100);
 				
 				if (this.duration > 0) {
 					const seekTime = (value * this.duration) / 100;
-					this.videoContext.seek(seekTime);
+					// 更新当前时间显示
 					this.currentTime = seekTime;
-					this.progress = value;
+					// 跳转到指定位置
+					this.videoContext.seek(seekTime);
 					
 					// 强制继续播放
 					this.videoContext.play();
@@ -506,6 +527,10 @@
 					const seekTime = (this.progress * this.duration) / 100;
 					this.videoContext.seek(seekTime);
 					this.currentTime = seekTime;
+					
+					// 更新缓存进度，确保缓存条跟上拖动后的位置
+					// 模拟新位置的缓存情况
+					this.bufferedProgress = Math.min(this.progress + 10, 100);
 					
 					// 强制继续播放
 					this.videoContext.play();
@@ -561,7 +586,13 @@
 				if (this.duration > 0) {
 					this.progress = (this.currentTime / this.duration) * 100;
 					// 模拟缓存进度（实际项目中应该从视频元素获取真实的缓存数据）
-					this.bufferedProgress = Math.min(this.progress + Math.random() * 20, 100);
+					// 使用平滑的缓存增长逻辑，避免跳动
+					const targetBufferedProgress = Math.min(this.progress + 20, 100);
+					if (this.bufferedProgress < targetBufferedProgress) {
+						// 缓存在播放进度之前，缓慢增长
+						this.bufferedProgress += 0.5;
+						this.bufferedProgress = Math.min(this.bufferedProgress, targetBufferedProgress);
+					}
 				}
 			},
 			onVideoPlay(e) {
@@ -1156,6 +1187,8 @@
 		display: flex;
 		align-items: center;
 		cursor: pointer;
+		-webkit-tap-highlight-color: transparent;
+		user-select: none;
 	}
 	
 	/* 进度条轨道 */
@@ -1202,6 +1235,26 @@
 		box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.3);
 		cursor: pointer;
 		transition: all 0.2s ease;
+		z-index: 100;
+		-webkit-tap-highlight-color: transparent;
+	}
+	
+	/* 禁用默认的点击高亮效果 */
+	.progress-track {
+		-webkit-tap-highlight-color: transparent;
+		tap-highlight-color: transparent;
+		user-select: none;
+		-webkit-user-select: none;
+		-moz-user-select: none;
+		-ms-user-select: none;
+	}
+	
+	/* 缓存和播放部分也禁用高亮 */
+	.progress-buffered,
+	.progress-played {
+		-webkit-tap-highlight-color: transparent;
+		tap-highlight-color: transparent;
+		user-select: none;
 	}
 	
 	/* 滑块悬停效果 */

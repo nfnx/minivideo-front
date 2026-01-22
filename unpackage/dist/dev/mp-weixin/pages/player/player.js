@@ -511,6 +511,11 @@ var _default = {
         this.showSpeedMenu = false;
         this.showEpisodeList = false;
         this.showCommentsPanel = false;
+        // 重置进度条和缓存条状态
+        this.progress = 0;
+        this.bufferedProgress = 0;
+        this.currentTime = 0;
+        this.duration = 0;
 
         // 重新加载视频并从头播放 - 优化播放控制顺序
         setTimeout(function () {
@@ -607,16 +612,32 @@ var _default = {
     },
     // 点击进度条跳转
     onProgressBarClick: function onProgressBarClick(e) {
-      // 获取点击位置相对于进度条的百分比
-      var rect = e.currentTarget.getBoundingClientRect();
-      var clickX = e.clientX - rect.left;
-      var percent = clickX / rect.width * 100;
+      // 阻止事件冒泡和默认行为
+      e.stopPropagation();
+      e.preventDefault();
+
+      // 获取进度条轨道的位置和尺寸
+      var track = e.currentTarget;
+      var rect = track.getBoundingClientRect();
+
+      // 计算点击位置相对于进度条的百分比
+      var clickX = e.clientX || e.touches[0].clientX;
+      var relativeX = Math.max(0, Math.min(clickX - rect.left, rect.width));
+      var percent = relativeX / rect.width * 100;
       var value = Math.max(0, Math.min(100, percent));
+
+      // 直接更新进度值，确保UI立即响应
+      this.progress = value;
+
+      // 更新缓存进度，确保缓存条跟上点击后的位置
+      // 模拟新位置的缓存情况
+      this.bufferedProgress = Math.min(value + 10, 100);
       if (this.duration > 0) {
         var seekTime = value * this.duration / 100;
-        this.videoContext.seek(seekTime);
+        // 更新当前时间显示
         this.currentTime = seekTime;
-        this.progress = value;
+        // 跳转到指定位置
+        this.videoContext.seek(seekTime);
 
         // 强制继续播放
         this.videoContext.play();
@@ -662,6 +683,10 @@ var _default = {
         var seekTime = this.progress * this.duration / 100;
         this.videoContext.seek(seekTime);
         this.currentTime = seekTime;
+
+        // 更新缓存进度，确保缓存条跟上拖动后的位置
+        // 模拟新位置的缓存情况
+        this.bufferedProgress = Math.min(this.progress + 10, 100);
 
         // 强制继续播放
         this.videoContext.play();
@@ -717,7 +742,13 @@ var _default = {
       if (this.duration > 0) {
         this.progress = this.currentTime / this.duration * 100;
         // 模拟缓存进度（实际项目中应该从视频元素获取真实的缓存数据）
-        this.bufferedProgress = Math.min(this.progress + Math.random() * 20, 100);
+        // 使用平滑的缓存增长逻辑，避免跳动
+        var targetBufferedProgress = Math.min(this.progress + 20, 100);
+        if (this.bufferedProgress < targetBufferedProgress) {
+          // 缓存在播放进度之前，缓慢增长
+          this.bufferedProgress += 0.5;
+          this.bufferedProgress = Math.min(this.bufferedProgress, targetBufferedProgress);
+        }
       }
     },
     onVideoPlay: function onVideoPlay(e) {

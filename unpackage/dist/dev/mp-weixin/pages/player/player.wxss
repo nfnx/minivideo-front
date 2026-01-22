@@ -914,6 +914,37 @@
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 /* 全局样式重置 */
 /* 主容器 */
 .player-container {
@@ -1133,6 +1164,9 @@
 	display: flex;
 	align-items: center;
 	cursor: pointer;
+	-webkit-tap-highlight-color: transparent;
+	-webkit-user-select: none;
+	        user-select: none;
 }
 /* 进度条轨道 */
 .progress-track {
@@ -1176,6 +1210,25 @@
 	box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.3);
 	cursor: pointer;
 	transition: all 0.2s ease;
+	z-index: 100;
+	-webkit-tap-highlight-color: transparent;
+}
+/* 禁用默认的点击高亮效果 */
+.progress-track {
+	-webkit-tap-highlight-color: transparent;
+	tap-highlight-color: transparent;
+	user-select: none;
+	-webkit-user-select: none;
+	-moz-user-select: none;
+	-ms-user-select: none;
+}
+/* 缓存和播放部分也禁用高亮 */
+.progress-buffered,
+.progress-played {
+	-webkit-tap-highlight-color: transparent;
+	tap-highlight-color: transparent;
+	-webkit-user-select: none;
+	        user-select: none;
 }
 /* 滑块悬停效果 */
 .progress-handle:hover {
