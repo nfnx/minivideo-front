@@ -1255,6 +1255,7 @@
 		box-shadow: 0 -4rpx 20rpx rgba(0, 0, 0, 0.3);
 		display: flex;
 		flex-direction: column;
+		justify-content: space-between;
 	}
 
 	.comments-container.show {
@@ -1276,10 +1277,11 @@
 	}
 	
 	.comments-list {
-		overflow-y: auto;
-		padding: 20rpx;
-		max-height: calc(100% - 200rpx);
-	}
+			overflow-y: auto;
+			padding: 20rpx;
+			flex: 1;
+			min-height: 0;
+		}
 
 	.no-comments {
 		display: flex;
