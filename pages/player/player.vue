@@ -908,20 +908,20 @@
 	
 	/* 返回首页按钮 */
 	.back-home-button {
-		display: flex;
-		align-items: center;
-		padding: 10rpx 20rpx;
-		background-color: rgba(138, 159, 209, 0.8);
-		border-radius: 40rpx;
-		pointer-events: auto;
-		transition: all 0.3s ease;
-		backdrop-filter: blur(10rpx);
-	}
-	
-	.back-home-button:hover {
-		background-color: rgba(138, 159, 209, 1);
-		transform: scale(1.05);
-	}
+			display: flex;
+			align-items: center;
+			padding: 10rpx 20rpx;
+			background-color: rgba(0, 0, 0, 0.5);
+			border-radius: 40rpx;
+			pointer-events: auto;
+			transition: all 0.3s ease;
+			backdrop-filter: blur(10rpx);
+		}
+		
+		.back-home-button:hover {
+			background-color: rgba(0, 0, 0, 0.5);
+			transform: scale(1.05);
+		}
 	
 	.back-icon {
 		color: #fff;
@@ -958,7 +958,7 @@
 		width: 150rpx;
 		height: 150rpx;
 		border-radius: 50%;
-		background-color: rgba(138, 159, 209, 0.8);
+		background-color: rgba(0, 0, 0, 0.5);
 		display: flex;
 		justify-content: center;
 		align-items: center;
@@ -967,7 +967,7 @@
 		transition: all 0.3s ease;
 		z-index: 5;
 		backdrop-filter: blur(10rpx);
-		box-shadow: 0 4rpx 20rpx rgba(138, 159, 209, 0.5);
+		box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.3);
 	}
 	
 	.play-pause-center.show {
@@ -975,7 +975,7 @@
 	}
 	
 	.play-pause-center:hover {
-		background-color: rgba(138, 159, 209, 1);
+		background-color: rgba(0, 0, 0, 0.5);
 		transform: translate(-50%, -50%) scale(1.1);
 	}
 	
@@ -1027,7 +1027,7 @@
 	.control-text {
 		font-size: 24rpx;
 		color: #fff;
-		background-color: rgba(138, 159, 209, 0.8);
+		background-color: rgba(0, 0, 0, 0.5);
 		padding: 5rpx 15rpx;
 		border-radius: 20rpx;
 		white-space: nowrap;
@@ -1101,7 +1101,7 @@
 	.speed-control {
 		position: relative;
 		padding: 15rpx 25rpx;
-		background-color: rgba(138, 159, 209, 0.8);
+		background-color: rgba(0, 0, 0, 0.5);
 		border-radius: 30rpx;
 		cursor: pointer;
 		transition: all 0.3s ease;
@@ -1109,7 +1109,7 @@
 	}
 	
 	.speed-control:hover {
-		background-color: rgba(138, 159, 209, 1);
+		background-color: rgba(0, 0, 0, 0.5);
 		transform: scale(1.05);
 	}
 	
@@ -1125,7 +1125,7 @@
 		bottom: 100%;
 		right: 0;
 		margin-bottom: 20rpx;
-		background-color: rgba(138, 159, 209, 0.95);
+		background-color: rgba(0, 0, 0, 0.65);
 		border-radius: 15rpx;
 		padding: 10rpx;
 		min-width: 120rpx;
@@ -1159,7 +1159,7 @@
 		left: 0;
 		width: 100%;
 		height: 70%;
-		background-color: rgba(138, 159, 209, 0.95);
+		background-color: rgba(0, 0, 0, 0.65);
 		transition: bottom 0.3s ease;
 		z-index: 30;
 		backdrop-filter: blur(20rpx);
@@ -1247,8 +1247,8 @@
 		bottom: -100%;
 		left: 0;
 		width: 100%;
-		height: 80%;
-		background-color: rgba(138, 159, 209, 0.95);
+		height: 50%;
+		background-color: rgba(0, 0, 0, 0.65);
 		transition: bottom 0.3s ease;
 		z-index: 31; /* 比剧集列表高1 */
 		backdrop-filter: blur(20rpx);
@@ -1281,6 +1281,7 @@
 			padding: 20rpx;
 			flex: 1;
 			min-height: 0;
+			pointer-events: auto;
 		}
 
 	.no-comments {
@@ -1301,10 +1302,11 @@
 	}
 
 	.comment-item:hover {
-		background-color: rgba(255, 255, 255, 0.05);
+		background-color: rgba(255, 255, 255, 0.15);
 		padding-left: 10rpx;
 		padding-right: 10rpx;
 		border-radius: 15rpx;
+		pointer-events: auto;
 	}
 
 	.comment-avatar {
@@ -1382,7 +1384,7 @@
 		gap: 20rpx;
 		padding: 20rpx 30rpx;
 		border-top: 1rpx solid rgba(255, 255, 255, 0.2);
-		background-color: rgba(138, 159, 209, 0.8);
+		background-color: rgba(0, 0, 0, 0.5);
 		position: relative;
 		z-index: 9999;
 		box-shadow: 0 -2rpx 10rpx rgba(0, 0, 0, 0.1);
