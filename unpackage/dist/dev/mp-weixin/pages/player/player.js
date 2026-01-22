@@ -102,8 +102,17 @@ var render = function () {
   var _vm = this
   var _h = _vm.$createElement
   var _c = _vm._self._c || _h
+  var m1 = Number(_vm.currentEpisode.episodeNumber)
+  var l0 = _vm.__map(_vm.episodes, function (episode, __i1__) {
+    var $orig = _vm.__get_orig(episode)
+    var m0 = Number(episode.episodeNumber)
+    return {
+      $orig: $orig,
+      m0: m0,
+    }
+  })
   var g0 = _vm.comments.length
-  var l0 = _vm.__map(_vm.comments, function (comment, __i2__) {
+  var l1 = _vm.__map(_vm.comments, function (comment, __i2__) {
     var $orig = _vm.__get_orig(comment)
     var g1 = comment.userName.charAt(0)
     return {
@@ -116,8 +125,10 @@ var render = function () {
     {},
     {
       $root: {
-        g0: g0,
+        m1: m1,
         l0: l0,
+        g0: g0,
+        l1: l1,
         g2: g2,
       },
     }

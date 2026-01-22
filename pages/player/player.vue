@@ -136,9 +136,9 @@
 						:key="episode.id"
 						class="episode-item"
 						:class="{ 
-							'current': episode.episodeNumber === currentEpisode.episodeNumber, 
-							'watched': episode.watched 
-						}"
+								'current': Number(episode.episodeNumber) === Number(currentEpisode.episodeNumber), 
+								'watched': episode.watched 
+							}"
 						@click="playSpecificEpisode(episode.episodeNumber)"
 					>
 						<text class="episode-number">{{ episode.episodeNumber }}</text>
