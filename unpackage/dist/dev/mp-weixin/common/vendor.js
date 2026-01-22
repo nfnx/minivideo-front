@@ -12032,7 +12032,50 @@ exports.getApiResult = getApiResult;
 /* WEBPACK VAR INJECTION */}.call(this, __webpack_require__(/*! ./node_modules/@dcloudio/uni-mp-weixin/dist/index.js */ 2)["default"]))
 
 /***/ }),
-/* 41 */,
+/* 41 */
+/*!********************************************************!*\
+  !*** D:/uniappProjects/miniVideo/front/api/episode.js ***!
+  \********************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+"use strict";
+
+
+var _interopRequireDefault = __webpack_require__(/*! @babel/runtime/helpers/interopRequireDefault */ 4);
+Object.defineProperty(exports, "__esModule", {
+  value: true
+});
+exports.getEpisodes = void 0;
+var _regenerator = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/regenerator */ 36));
+var _asyncToGenerator2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/asyncToGenerator */ 38));
+var _index = __webpack_require__(/*! ./index.js */ 40);
+// 剧集相关API
+
+// 获取剧集列表
+var getEpisodes = /*#__PURE__*/function () {
+  var _ref = (0, _asyncToGenerator2.default)( /*#__PURE__*/_regenerator.default.mark(function _callee(dramaId) {
+    var apiCall;
+    return _regenerator.default.wrap(function _callee$(_context) {
+      while (1) {
+        switch (_context.prev = _context.next) {
+          case 0:
+            apiCall = (0, _index.request)("/episode/list/".concat(dramaId), 'GET');
+            return _context.abrupt("return", (0, _index.getApiResult)(apiCall));
+          case 2:
+          case "end":
+            return _context.stop();
+        }
+      }
+    }, _callee);
+  }));
+  return function getEpisodes(_x) {
+    return _ref.apply(this, arguments);
+  };
+}();
+exports.getEpisodes = getEpisodes;
+
+/***/ }),
 /* 42 */
 /*!*******************************************************************!*\
   !*** D:/uniappProjects/miniVideo/front/store/modules/category.js ***!

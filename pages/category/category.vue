@@ -20,11 +20,11 @@
 			
 			<view v-else-if="categoryDramas.length > 0" class="drama-list">
 				<drama-card 
-					v-for="drama in categoryDramas" 
-					:key="drama.id" 
-					:drama="drama" 
-					@click="goToDetail(drama.id)"
-				></drama-card>
+								v-for="drama in categoryDramas" 
+								:key="drama.id" 
+								:drama="drama" 
+								@click="goToDetail(drama.id, drama.cover)"
+							></drama-card>
 			</view>
 			
 			<!-- 加载更多 -->
@@ -138,9 +138,9 @@ export default {
 			},
 			
 			// 跳转到详情页
-			goToDetail(dramaId) {
+			goToDetail(dramaId, cover) {
 				uni.navigateTo({
-					url: `/pages/detail/detail?id=${dramaId}`
+					url: `/pages/detail/detail?id=${dramaId}&cover=${encodeURIComponent(cover)}`
 				});
 			},
 			

@@ -214,9 +214,9 @@ var _default = {
       this.showFavorites = false;
       this.showHistory = true;
     },
-    goToDetail: function goToDetail(dramaId) {
+    goToDetail: function goToDetail(dramaId, cover) {
       uni.navigateTo({
-        url: "/pages/detail/detail?id=".concat(dramaId)
+        url: "/pages/detail/detail?id=".concat(dramaId, "&cover=").concat(encodeURIComponent(cover))
       });
     },
     clearCache: function clearCache() {

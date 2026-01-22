@@ -263,9 +263,9 @@ var _default = {
         url: '/pages/category/category'
       });
     },
-    goToDetail: function goToDetail(dramaId) {
+    goToDetail: function goToDetail(dramaId, cover) {
       uni.navigateTo({
-        url: "/pages/detail/detail?id=".concat(dramaId)
+        url: "/pages/detail/detail?id=".concat(dramaId, "&cover=").concat(encodeURIComponent(cover))
       });
     },
     // 选择分类

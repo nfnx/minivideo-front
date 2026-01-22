@@ -8,7 +8,7 @@
 		
 		<view class="banner-section">
 			<swiper class="banner-swiper" autoplay interval="3000" circular>
-				<swiper-item v-for="(banner, index) in banners" :key="index" @click="goToDetail(banner.id)">
+				<swiper-item v-for="(banner, index) in banners" :key="index" @click="goToDetail(banner.id, banner.image)">
 					<image :src="banner.image" class="banner-image" mode="aspectFill"></image>
 					<view class="banner-content">
 						<text class="banner-title">{{ banner.title }}</text>
@@ -35,11 +35,11 @@
 		<view class="recommend-section">
 			<text class="section-title">推荐短剧</text>
 			<view class="drama-list">
-				<view v-for="drama in recommendedDramas" :key="drama.id" class="drama-item" @click="goToDetail(drama.id)">
-						<image :src="drama.cover" class="drama-cover" mode="aspectFill"></image>
-						<text class="drama-title">{{ drama.title }}</text>
-						<text class="drama-info">{{ drama.totalEpisodes }}集 | {{ drama.playCount }}次播放</text>
-					</view>
+				<view v-for="drama in recommendedDramas" :key="drama.id" class="drama-item" @click="goToDetail(drama.id, drama.cover)">
+								<image :src="drama.cover" class="drama-cover" mode="aspectFill"></image>
+								<text class="drama-title">{{ drama.title }}</text>
+								<text class="drama-info">{{ drama.totalEpisodes }}集 | {{ drama.playCount }}次播放</text>
+							</view>
 			</view>
 			
 			<!-- 加载更多 -->
@@ -163,9 +163,9 @@
 					url: '/pages/category/category'
 				});
 			},
-			goToDetail(dramaId) {
+			goToDetail(dramaId, cover) {
 				uni.navigateTo({
-					url: `/pages/detail/detail?id=${dramaId}`
+					url: `/pages/detail/detail?id=${dramaId}&cover=${encodeURIComponent(cover)}`
 				});
 			},
 

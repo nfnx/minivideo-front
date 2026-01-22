@@ -41,11 +41,11 @@
 				<text class="results-count">找到 {{ searchResults.length }} 个相关结果</text>
 			</view>
 			<drama-card 
-				v-for="drama in searchResults" 
-				:key="drama.id" 
-				:drama="drama" 
-				@click="goToDetail(drama.id)"
-			></drama-card>
+								v-for="drama in searchResults" 
+								:key="drama.id" 
+								:drama="drama" 
+								@click="goToDetail(drama.id, drama.cover)"
+							></drama-card>
 			
 			<!-- 加载更多 -->
 			<view v-if="hasMoreResults" class="load-more">
@@ -179,11 +179,11 @@ export default {
 		},
 		
 		// 跳转到详情页
-		goToDetail(dramaId) {
-			uni.navigateTo({
-				url: `/pages/detail/detail?id=${dramaId}`
-			});
-		},
+			goToDetail(dramaId, cover) {
+				uni.navigateTo({
+					url: `/pages/detail/detail?id=${dramaId}&cover=${encodeURIComponent(cover)}`
+				});
+			},
 		
 		// 加载搜索历史
 		loadSearchHistory() {

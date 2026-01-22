@@ -302,9 +302,9 @@ var _default = {
       this.$store.commit('drama/SET_SEARCH_RESULTS', []);
     },
     // 跳转到详情页
-    goToDetail: function goToDetail(dramaId) {
+    goToDetail: function goToDetail(dramaId, cover) {
       uni.navigateTo({
-        url: "/pages/detail/detail?id=".concat(dramaId)
+        url: "/pages/detail/detail?id=".concat(dramaId, "&cover=").concat(encodeURIComponent(cover))
       });
     },
     // 加载搜索历史

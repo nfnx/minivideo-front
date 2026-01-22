@@ -40,13 +40,13 @@
 		<view class="favorites-list" v-if="showFavorites">
 			<text class="list-title">我的收藏</text>
 			<view v-if="favorites.length > 0" class="drama-list">
-				<view v-for="drama in favorites" :key="drama.id" class="drama-item" @click="goToDetail(drama.id)">
-					<image :src="drama.cover" class="drama-cover" mode="aspectFill"></image>
-					<view class="drama-info">
-						<text class="drama-title">{{ drama.title }}</text>
-						<text class="drama-meta">{{ drama.category }} | {{ drama.totalEpisodes }}集</text>
-					</view>
-				</view>
+				<view v-for="drama in favorites" :key="drama.id" class="drama-item" @click="goToDetail(drama.id, drama.cover)">
+							<image :src="drama.cover" class="drama-cover" mode="aspectFill"></image>
+							<view class="drama-info">
+								<text class="drama-title">{{ drama.title }}</text>
+								<text class="drama-meta">{{ drama.category }} | {{ drama.totalEpisodes }}集</text>
+							</view>
+						</view>
 			</view>
 			<view v-else class="empty-state">
 				<text>暂无收藏内容</text>
@@ -64,13 +64,13 @@
 		<view class="history-list" v-if="showHistory">
 			<text class="list-title">观看历史</text>
 			<view v-if="history.length > 0" class="drama-list">
-				<view v-for="item in history" :key="item.id" class="drama-item" @click="goToDetail(item.id)">
-					<image :src="item.cover" class="drama-cover" mode="aspectFill"></image>
-					<view class="drama-info">
-						<text class="drama-title">{{ item.title }}</text>
-						<text class="drama-meta">{{ item.lastWatchTime }}</text>
-					</view>
-				</view>
+				<view v-for="item in history" :key="item.id" class="drama-item" @click="goToDetail(item.id, item.cover)">
+							<image :src="item.cover" class="drama-cover" mode="aspectFill"></image>
+							<view class="drama-info">
+								<text class="drama-title">{{ item.title }}</text>
+								<text class="drama-meta">{{ item.lastWatchTime }}</text>
+							</view>
+						</view>
 			</view>
 			<view v-else class="empty-state">
 				<text>暂无观看历史</text>
@@ -136,9 +136,9 @@
 				this.showFavorites = false;
 				this.showHistory = true;
 			},
-			goToDetail(dramaId) {
+			goToDetail(dramaId, cover) {
 				uni.navigateTo({
-					url: `/pages/detail/detail?id=${dramaId}`
+					url: `/pages/detail/detail?id=${dramaId}&cover=${encodeURIComponent(cover)}`
 				});
 			},
 			clearCache() {

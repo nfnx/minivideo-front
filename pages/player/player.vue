@@ -143,7 +143,7 @@
 		<view class="comments-container" :class="{ 'show': showCommentsPanel }">
 			<view class="comments-header">
 					<text class="comments-title">评论 ({{ commentCount }})</text>
-					<text class="close-btn" @click.stop="hideComments">✕</text>
+					<text class="close-btn" @click="hideComments">✕</text>
 				</view>
 			<view class="comments-list">
 				<view v-for="comment in comments" :key="comment.id" class="comment-item">
@@ -166,13 +166,13 @@
 			</view>
 			<view class="comment-input-area">
 				<input 
-	type="text" 
-	placeholder="写下你的评论..." 
-	class="comment-input" 
-	v-model="newComment" 
-	@confirm="sendComment"
-	:focus="showCommentsPanel"
-/>
+					type="text" 
+					placeholder="写下你的评论..." 
+					class="comment-input" 
+					v-model="newComment" 
+					@confirm="handleConfirm"
+					:focus="inputFocus"
+				/>
 				<button class="send-btn" @click="sendComment">发送</button>
 			</view>
 		</view>
@@ -186,7 +186,7 @@
 			return {
 				dramaId: '',
 				currentEpisodeNumber: 1,
-				totalEpisodes: 96,
+				totalEpisodes: 0,
 				currentEpisode: {
 					id: "1",
 					dramaId: "",
@@ -238,7 +238,8 @@
 						isLiked: true
 					}
 				],
-				newComment: ""
+				newComment: "",
+				inputFocus: false
 			}
 		},
 		onLoad(options) {
@@ -264,25 +265,75 @@
 		},
 		methods: {
 			loadEpisodes() {
-				// 调用后端接口获取剧集列表
+				// 先获取短剧详情，获取正确的总集数
 				uni.request({
-					url: `${API_BASE_URL}/episode/list/${this.dramaId}`,
+					url: `${API_BASE_URL}/drama/detail/${this.dramaId}`,
 					method: 'GET',
-					success: (res) => {
-						console.log('剧集列表请求成功:', res);
-						// 后端只返回成功标志，使用本地模拟数据
-						this.episodes = this.getMockEpisodes();
-						this.updateCurrentEpisode();
-            // 打印episodes
-            console.log('episodes:', this.episodes);
+					success: (detailRes) => {
+						console.log('短剧详情请求成功:', detailRes);
+						if (detailRes.data && detailRes.data.data) {
+							// 设置正确的总集数
+							this.totalEpisodes = detailRes.data.data.totalEpisodes || 20;
+						}
+						
+						// 然后获取剧集列表
+						uni.request({
+							url: `${API_BASE_URL}/episode/list/${this.dramaId}`,
+							method: 'GET',
+							success: (res) => {
+								console.log('剧集列表请求成功:', res);
+								if (res.data && res.data.data && res.data.data.length > 0) {
+									// 使用后端返回的剧集数据
+									this.episodes = res.data.data;
+								} else {
+									// 使用本地模拟数据
+									this.episodes = this.getMockEpisodes();
+								}
+								this.updateCurrentEpisode();
+								// 打印episodes
+								console.log('episodes:', this.episodes);
+							},
+							fail: (err) => {
+								console.log('剧集列表请求失败:', err);
+								// 使用本地模拟数据
+								this.episodes = this.getMockEpisodes();
+								this.updateCurrentEpisode();
+								// 打印episodes
+								console.log('episodes:', this.episodes);
+							}
+						});
 					},
 					fail: (err) => {
-						console.log('剧集列表请求失败:', err);
-						// 使用本地模拟数据
-						this.episodes = this.getMockEpisodes();
-						this.updateCurrentEpisode();
-            // 打印episodes
-            console.log('episodes:', this.episodes);
+						console.log('短剧详情请求失败:', err);
+						// 使用默认值
+						this.totalEpisodes = 20;
+						
+						// 获取剧集列表
+						uni.request({
+							url: `${API_BASE_URL}/episode/list/${this.dramaId}`,
+							method: 'GET',
+							success: (res) => {
+								console.log('剧集列表请求成功:', res);
+								if (res.data && res.data.data && res.data.data.length > 0) {
+									// 使用后端返回的剧集数据
+									this.episodes = res.data.data;
+								} else {
+									// 使用本地模拟数据
+									this.episodes = this.getMockEpisodes();
+								}
+								this.updateCurrentEpisode();
+								// 打印episodes
+								console.log('episodes:', this.episodes);
+							},
+							fail: (err) => {
+								console.log('剧集列表请求失败:', err);
+								// 使用本地模拟数据
+								this.episodes = this.getMockEpisodes();
+								this.updateCurrentEpisode();
+								// 打印episodes
+								console.log('episodes:', this.episodes);
+							}
+						});
 					}
 				});
 			},
@@ -553,9 +604,10 @@
 			// 显示评论面板
 			showComments() {
 				// 确保状态正确更新
-				this.$set(this, 'showCommentsPanel', true);
-				this.$set(this, 'showEpisodeList', false);
-				this.$set(this, 'showSpeedMenu', false);
+				this.showCommentsPanel = true;
+				this.showEpisodeList = false;
+				this.showSpeedMenu = false;
+				this.inputFocus = true; // 设置输入框焦点
 				
 				// 防止自动隐藏播放按钮
 				clearTimeout(this.hidePlayButtonTimer);
@@ -564,10 +616,11 @@
 			
 			// 隐藏评论面板
 			hideComments() {
-				// 使用$set确保状态正确更新
-				this.$set(this, 'showCommentsPanel', false);
+				// 确保状态正确更新
+				this.showCommentsPanel = false;
+				this.inputFocus = false; // 移除输入框焦点
 				// 确保其他面板不会被意外影响
-				this.$set(this, 'showSpeedMenu', false);
+				this.showSpeedMenu = false;
 			},
 			
 			// 切换剧集列表
@@ -693,6 +746,11 @@
 						});
 					}).exec();
 				}, 100);
+			},
+			
+			// 处理输入框确认事件
+			handleConfirm() {
+				this.sendComment(); // 直接调用发送评论
 			},
 			
 			// 视频播放结束事件

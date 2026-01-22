@@ -344,7 +344,7 @@ var _default = {
     return {
       dramaId: '',
       currentEpisodeNumber: 1,
-      totalEpisodes: 96,
+      totalEpisodes: 0,
       currentEpisode: {
         id: "1",
         dramaId: "",
@@ -390,7 +390,8 @@ var _default = {
         likeCount: 89,
         isLiked: true
       }],
-      newComment: ""
+      newComment: "",
+      inputFocus: false
     };
   },
   onLoad: function onLoad(options) {
@@ -417,25 +418,75 @@ var _default = {
   methods: {
     loadEpisodes: function loadEpisodes() {
       var _this = this;
-      // 调用后端接口获取剧集列表
+      // 先获取短剧详情，获取正确的总集数
       uni.request({
-        url: "".concat(_index.API_BASE_URL, "/episode/list/").concat(this.dramaId),
+        url: "".concat(_index.API_BASE_URL, "/drama/detail/").concat(this.dramaId),
         method: 'GET',
-        success: function success(res) {
-          console.log('剧集列表请求成功:', res);
-          // 后端只返回成功标志，使用本地模拟数据
-          _this.episodes = _this.getMockEpisodes();
-          _this.updateCurrentEpisode();
-          // 打印episodes
-          console.log('episodes:', _this.episodes);
+        success: function success(detailRes) {
+          console.log('短剧详情请求成功:', detailRes);
+          if (detailRes.data && detailRes.data.data) {
+            // 设置正确的总集数
+            _this.totalEpisodes = detailRes.data.data.totalEpisodes || 20;
+          }
+
+          // 然后获取剧集列表
+          uni.request({
+            url: "".concat(_index.API_BASE_URL, "/episode/list/").concat(_this.dramaId),
+            method: 'GET',
+            success: function success(res) {
+              console.log('剧集列表请求成功:', res);
+              if (res.data && res.data.data && res.data.data.length > 0) {
+                // 使用后端返回的剧集数据
+                _this.episodes = res.data.data;
+              } else {
+                // 使用本地模拟数据
+                _this.episodes = _this.getMockEpisodes();
+              }
+              _this.updateCurrentEpisode();
+              // 打印episodes
+              console.log('episodes:', _this.episodes);
+            },
+            fail: function fail(err) {
+              console.log('剧集列表请求失败:', err);
+              // 使用本地模拟数据
+              _this.episodes = _this.getMockEpisodes();
+              _this.updateCurrentEpisode();
+              // 打印episodes
+              console.log('episodes:', _this.episodes);
+            }
+          });
         },
         fail: function fail(err) {
-          console.log('剧集列表请求失败:', err);
-          // 使用本地模拟数据
-          _this.episodes = _this.getMockEpisodes();
-          _this.updateCurrentEpisode();
-          // 打印episodes
-          console.log('episodes:', _this.episodes);
+          console.log('短剧详情请求失败:', err);
+          // 使用默认值
+          _this.totalEpisodes = 20;
+
+          // 获取剧集列表
+          uni.request({
+            url: "".concat(_index.API_BASE_URL, "/episode/list/").concat(_this.dramaId),
+            method: 'GET',
+            success: function success(res) {
+              console.log('剧集列表请求成功:', res);
+              if (res.data && res.data.data && res.data.data.length > 0) {
+                // 使用后端返回的剧集数据
+                _this.episodes = res.data.data;
+              } else {
+                // 使用本地模拟数据
+                _this.episodes = _this.getMockEpisodes();
+              }
+              _this.updateCurrentEpisode();
+              // 打印episodes
+              console.log('episodes:', _this.episodes);
+            },
+            fail: function fail(err) {
+              console.log('剧集列表请求失败:', err);
+              // 使用本地模拟数据
+              _this.episodes = _this.getMockEpisodes();
+              _this.updateCurrentEpisode();
+              // 打印episodes
+              console.log('episodes:', _this.episodes);
+            }
+          });
         }
       });
     },
@@ -700,9 +751,10 @@ var _default = {
     // 显示评论面板
     showComments: function showComments() {
       // 确保状态正确更新
-      this.$set(this, 'showCommentsPanel', true);
-      this.$set(this, 'showEpisodeList', false);
-      this.$set(this, 'showSpeedMenu', false);
+      this.showCommentsPanel = true;
+      this.showEpisodeList = false;
+      this.showSpeedMenu = false;
+      this.inputFocus = true; // 设置输入框焦点
 
       // 防止自动隐藏播放按钮
       clearTimeout(this.hidePlayButtonTimer);
@@ -710,10 +762,11 @@ var _default = {
     },
     // 隐藏评论面板
     hideComments: function hideComments() {
-      // 使用$set确保状态正确更新
-      this.$set(this, 'showCommentsPanel', false);
+      // 确保状态正确更新
+      this.showCommentsPanel = false;
+      this.inputFocus = false; // 移除输入框焦点
       // 确保其他面板不会被意外影响
-      this.$set(this, 'showSpeedMenu', false);
+      this.showSpeedMenu = false;
     },
     // 切换剧集列表
     toggleEpisodeList: function toggleEpisodeList() {
@@ -836,6 +889,10 @@ var _default = {
           });
         }).exec();
       }, 100);
+    },
+    // 处理输入框确认事件
+    handleConfirm: function handleConfirm() {
+      this.sendComment(); // 直接调用发送评论
     },
     // 视频播放结束事件
     onVideoEnded: function onVideoEnded() {

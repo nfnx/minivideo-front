@@ -152,7 +152,10 @@ Object.defineProperty(exports, "__esModule", {
   value: true
 });
 exports.default = void 0;
-var _index = __webpack_require__(/*! ../../api/index.js */ 40);
+var _drama = __webpack_require__(/*! ../../api/drama.js */ 39);
+var _episode = __webpack_require__(/*! ../../api/episode.js */ 41);
+var _favorite = __webpack_require__(/*! ../../api/favorite.js */ 45);
+var _history = __webpack_require__(/*! ../../api/history.js */ 47);
 //
 //
 //
@@ -225,6 +228,10 @@ var _default = {
   },
   onLoad: function onLoad(options) {
     this.dramaId = options.id;
+    // 保存传入的cover参数，用于保持图片一致性
+    if (options.cover) {
+      this.dramaInfo.cover = decodeURIComponent(options.cover);
+    }
     this.reloadData();
   },
   methods: {
@@ -233,57 +240,65 @@ var _default = {
       // 重置状态
       this.loading = true;
       this.error = '';
+      // 保存当前的cover值，避免被重置
+      var currentCover = this.dramaInfo.cover;
       this.dramaInfo = {};
       this.episodes = [];
 
       // 并行加载数据
-      Promise.all([this.loadDramaDetail(), this.loadEpisodes(), this.checkFavoriteStatus()]).finally(function () {
+      Promise.all([this.loadDramaDetail(currentCover), this.loadEpisodes(), this.checkFavoriteStatus()]).finally(function () {
         _this.loading = false;
       });
     },
-    loadDramaDetail: function loadDramaDetail() {
+    loadDramaDetail: function loadDramaDetail(currentCover) {
       var _this2 = this;
       return new Promise(function (resolve) {
-        // 调用后端接口获取短剧详情
-        uni.request({
-          url: "".concat(_index.API_BASE_URL, "/drama/detail/").concat(_this2.dramaId),
-          method: 'GET',
-          success: function success(res) {
-            console.log('短剧详情请求成功:', res);
-            if (res.data && res.data.success && res.data.data) {
-              _this2.dramaInfo = res.data.data;
-            } else {
-              _this2.error = '获取短剧详情失败';
+        // 使用api/drama.js中的getDramaDetail方法获取短剧详情
+        (0, _drama.getDramaDetail)(_this2.dramaId).then(function (data) {
+          console.log('短剧详情请求成功:', data);
+          if (data) {
+            // 保存后端返回的数据
+            _this2.dramaInfo = data;
+            // 如果有currentCover值，保留它以保持图片一致性
+            if (currentCover) {
+              _this2.dramaInfo.cover = currentCover;
             }
-            resolve();
-          },
-          fail: function fail(err) {
-            console.log('短剧详情请求失败:', err);
-            _this2.error = '网络错误，请检查网络连接';
-            resolve();
+          } else {
+            _this2.error = '获取短剧详情失败';
+            // 如果有currentCover值，仍然保留它
+            if (currentCover) {
+              _this2.dramaInfo = {
+                cover: currentCover
+              };
+            }
           }
+          resolve();
+        }).catch(function (err) {
+          console.log('短剧详情请求失败:', err);
+          _this2.error = '网络错误，请检查网络连接';
+          // 如果有currentCover值，仍然保留它
+          if (currentCover) {
+            _this2.dramaInfo = {
+              cover: currentCover
+            };
+          }
+          resolve();
         });
       });
     },
     loadEpisodes: function loadEpisodes() {
       var _this3 = this;
       return new Promise(function (resolve) {
-        // 调用后端接口获取剧集列表
-        uni.request({
-          url: "".concat(_index.API_BASE_URL, "/episode/list/").concat(_this3.dramaId),
-          method: 'GET',
-          success: function success(res) {
-            console.log('剧集列表请求成功:', res);
-            if (res.data && res.data.success && res.data.data) {
-              // 使用后端返回的数据
-              _this3.episodes = res.data.data;
-            }
-            resolve();
-          },
-          fail: function fail(err) {
-            console.log('剧集列表请求失败:', err);
-            resolve();
+        // 使用api/episode.js中的getEpisodes方法获取剧集列表
+        (0, _episode.getEpisodes)(_this3.dramaId).then(function (data) {
+          console.log('剧集列表请求成功:', data);
+          if (data) {
+            _this3.episodes = data;
           }
+          resolve();
+        }).catch(function (err) {
+          console.log('剧集列表请求失败:', err);
+          resolve();
         });
       });
     },
@@ -293,52 +308,34 @@ var _default = {
         // 先设置默认值为false
         _this4.isFavorited = false;
 
-        // 调用后端接口获取最新的收藏状态
-        uni.request({
-          url: "".concat(_index.API_BASE_URL, "/favorite/check"),
-          method: 'GET',
-          data: {
-            dramaId: _this4.dramaId
-          },
-          success: function success(res) {
-            console.log('收藏状态检查成功:', res);
-            if (res.data && res.data.success) {
-              _this4.isFavorited = res.data.data;
-            }
-            resolve();
-          },
-          fail: function fail(err) {
-            console.log('收藏状态检查失败:', err);
-            resolve();
-          }
+        // 使用api/favorite.js中的isFavorited方法检查收藏状态
+        (0, _favorite.isFavorited)(_this4.dramaId).then(function (data) {
+          console.log('收藏状态检查成功:', data);
+          _this4.isFavorited = data.data;
+          console.log('this.isFavorited', _this4.isFavorited);
+          resolve();
+        }).catch(function (err) {
+          console.log('收藏状态检查失败:', err);
+          resolve();
         });
       });
     },
     toggleFavorite: function toggleFavorite() {
       var _this5 = this;
-      // 调用后端取消收藏接口
-      uni.request({
-        url: this.isFavorited ? "".concat(_index.API_BASE_URL, "/favorite/remove") : "".concat(_index.API_BASE_URL, "/favorite/add"),
-        method: 'POST',
-        data: {
-          dramaId: this.dramaId
-        },
-        success: function success(res) {
-          console.log(_this5.isFavorited ? '取消收藏请求成功:' : '添加收藏请求成功:', res);
-          if (res.data && res.data.success) {
-            // 更新Vuex store
-            if (_this5.isFavorited) {
-              _this5.$store.commit('favorite/REMOVE_FAVORITE', _this5.dramaId);
-            } else {
-              _this5.$store.commit('favorite/ADD_FAVORITE', _this5.dramaInfo);
-            }
-            // 更新本地状态
-            _this5.isFavorited = !_this5.isFavorited;
-          }
-        },
-        fail: function fail(err) {
-          console.log(_this5.isFavorited ? '取消收藏请求失败:' : '添加收藏请求失败:', err);
+      // 使用api/favorite.js中的方法添加或移除收藏
+      var favoritePromise = this.isFavorited ? (0, _favorite.removeFavorite)(this.dramaId) : (0, _favorite.addFavorite)(this.dramaId);
+      favoritePromise.then(function (data) {
+        console.log(_this5.isFavorited ? '取消收藏请求成功:' : '添加收藏请求成功:', data);
+        // 更新Vuex store
+        if (_this5.isFavorited) {
+          _this5.$store.commit('favorite/REMOVE_FAVORITE', _this5.dramaId);
+        } else {
+          _this5.$store.commit('favorite/ADD_FAVORITE', _this5.dramaInfo);
         }
+        // 更新本地状态
+        _this5.isFavorited = !_this5.isFavorited;
+      }).catch(function (err) {
+        console.log(_this5.isFavorited ? '取消收藏请求失败:' : '添加收藏请求失败:', err);
       });
     },
     playEpisode: function playEpisode(episodeNumber) {
@@ -359,19 +356,14 @@ var _default = {
         cover: this.dramaInfo.cover,
         lastWatchTime: new Date().toISOString()
       };
-      // 调用后端添加历史记录接口
-      uni.request({
-        url: "".concat(_index.API_BASE_URL, "/history/add"),
-        method: 'POST',
-        data: historyItem,
-        success: function success(res) {
-          console.log('添加历史记录请求成功:', res);
-          // 更新Vuex store，同步到个人中心
-          _this6.$store.dispatch('history/addHistoryItem', historyItem);
-        },
-        fail: function fail(err) {
-          console.log('添加历史记录请求失败:', err);
-        }
+
+      // 使用api/history.js中的addHistory方法记录观看历史
+      (0, _history.addHistory)(historyItem).then(function (data) {
+        console.log('记录观看历史成功:', data);
+        // 更新Vuex store，同步到个人中心
+        _this6.$store.dispatch('history/addHistoryItem', historyItem);
+      }).catch(function (err) {
+        console.log('记录观看历史失败:', err);
       });
     }
   }
