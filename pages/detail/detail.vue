@@ -230,18 +230,25 @@
 	.detail-container {
 		padding: 20rpx;
 		min-height: 100vh;
+		background-color: #fafafa;
 	}
 	
 	.drama-header {
 		display: flex;
 		margin-bottom: 30rpx;
+		background-color: #fff;
+		border-radius: 16rpx;
+		padding: 20rpx;
+		box-shadow: 0 4rpx 12rpx rgba(0,0,0,0.08);
 	}
 	
 	.drama-cover {
 		width: 200rpx;
 		height: 280rpx;
-		border-radius: 10rpx;
+		border-radius: 12rpx;
 		margin-right: 20rpx;
+		box-shadow: 0 4rpx 12rpx rgba(0,0,0,0.1);
+		overflow: hidden;
 	}
 	
 	.drama-info {
@@ -252,57 +259,74 @@
 	
 	.drama-title {
 		font-size: 36rpx;
-		font-weight: bold;
+		font-weight: 600;
 		margin-bottom: 15rpx;
+		color: #4a4a4a;
+		line-height: 1.3;
 	}
 	
 	.drama-desc {
 		font-size: 24rpx;
-		color: #666;
+		color: #6a6a6a;
 		margin-bottom: 20rpx;
 		line-height: 1.4;
+		flex: 1;
 	}
 	
 	.drama-meta {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 15rpx;
+		gap: 12rpx;
 		margin-bottom: 20rpx;
 	}
 	
 	.meta-item {
 		font-size: 20rpx;
-		color: #999;
-		background-color: #f5f5f5;
-		padding: 5rpx 15rpx;
-		border-radius: 15rpx;
+		color: #9a9a9a;
+		background-color: #f0f0f0;
+		padding: 6rpx 16rpx;
+		border-radius: 18rpx;
+		transition: all 0.3s ease;
 	}
 	
 	.drama-actions {
 		display: flex;
 		gap: 15rpx;
+		margin-top: 10rpx;
 	}
 	
 	.action-btn {
 		flex: 1;
-		height: 60rpx;
-		border-radius: 30rpx;
+		height: 64rpx;
+		border-radius: 32rpx;
 		font-size: 28rpx;
+		transition: all 0.3s ease;
+		box-shadow: 0 2rpx 8rpx rgba(0,0,0,0.1);
+		display: flex;
+		align-items: center;
+		justify-content: center;
+	}
+	
+	.action-btn:active {
+		transform: translateY(2rpx);
+		box-shadow: 0 1rpx 4rpx rgba(0,0,0,0.1);
 	}
 	
 	.play-btn {
-		background-color: #007AFF;
+		background-color: #8a9fd1;
 		color: white;
+		box-shadow: 0 4rpx 12rpx rgba(138, 159, 209, 0.3);
 	}
 	
 	.favorite-btn {
-		background-color: #f5f5f5;
-		color: #333;
+		background-color: #f0f0f0;
+		color: #4a4a4a;
 	}
 	
 	.favorite-btn.favorited {
-		background-color: #FF6B6B;
+		background-color: #e8a87c;
 		color: white;
+		box-shadow: 0 4rpx 12rpx rgba(232, 168, 124, 0.3);
 	}
 	
 	.episodes-section {
@@ -311,41 +335,69 @@
 	
 	.section-title {
 		font-size: 32rpx;
-		font-weight: bold;
+		font-weight: 600;
 		margin-bottom: 20rpx;
 		display: block;
+		color: #4a4a4a;
+		position: relative;
+		padding-left: 12rpx;
+	}
+	
+	.section-title::before {
+		content: '';
+		position: absolute;
+		left: 0;
+		top: 50%;
+		transform: translateY(-50%);
+		width: 4rpx;
+		height: 24rpx;
+		background-color: #8a9fd1;
+		border-radius: 2rpx;
 	}
 	
 	.episode-list {
 		display: grid;
 		grid-template-columns: repeat(3, 1fr);
-		gap: 15rpx;
+		gap: 16rpx;
 	}
 	
 	.episode-item {
 		padding: 20rpx;
 		background-color: #f5f5f5;
-		border-radius: 10rpx;
+		border-radius: 12rpx;
 		text-align: center;
+		transition: all 0.3s ease;
+		box-shadow: 0 2rpx 8rpx rgba(0,0,0,0.05);
+		cursor: pointer;
+	}
+	
+	.episode-item:active {
+		transform: translateY(2rpx);
+		box-shadow: 0 1rpx 4rpx rgba(0,0,0,0.05);
 	}
 	
 	.episode-number {
 		font-size: 24rpx;
-		font-weight: bold;
+		font-weight: 600;
 		margin-bottom: 5rpx;
 		display: block;
+		color: #4a4a4a;
 	}
 	
 	.episode-title {
 		font-size: 20rpx;
-		color: #666;
+		color: #6a6a6a;
 		margin-bottom: 5rpx;
 		display: block;
+		line-height: 1.2;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
 	}
 	
 	.episode-status {
 		font-size: 18rpx;
-		color: #999;
+		color: #9a9a9a;
 		display: block;
 	}
 	
@@ -355,16 +407,20 @@
 		flex-direction: column;
 		align-items: center;
 		justify-content: center;
-		padding: 100rpx 0;
+		padding: 120rpx 0;
 		gap: 20rpx;
+		background-color: #fff;
+		border-radius: 16rpx;
+		margin: 20rpx 0;
+		box-shadow: 0 4rpx 12rpx rgba(0,0,0,0.08);
 	}
 	
 	.loading-icon {
 		display: inline-block;
 		width: 60rpx;
 		height: 60rpx;
-		border: 4rpx solid #ccc;
-		border-top: 4rpx solid #007AFF;
+		border: 4rpx solid #e0e0e0;
+		border-top: 4rpx solid #8a9fd1;
 		border-radius: 50%;
 		animation: spin 1s linear infinite;
 	}
@@ -380,9 +436,13 @@
 		flex-direction: column;
 		align-items: center;
 		justify-content: center;
-		padding: 100rpx 0;
+		padding: 120rpx 0;
 		gap: 20rpx;
 		text-align: center;
+		background-color: #fff;
+		border-radius: 16rpx;
+		margin: 20rpx 0;
+		box-shadow: 0 4rpx 12rpx rgba(0,0,0,0.08);
 	}
 	
 	.error-icon {
@@ -392,17 +452,24 @@
 	
 	.error-message {
 		font-size: 28rpx;
-		color: #666;
+		color: #6a6a6a;
 		margin-bottom: 30rpx;
 		padding: 0 40rpx;
 	}
 	
 	.retry-btn {
 		padding: 15rpx 40rpx;
-		background-color: #007AFF;
+		background-color: #8a9fd1;
 		color: white;
 		border-radius: 30rpx;
 		font-size: 24rpx;
+		transition: all 0.3s ease;
+		box-shadow: 0 4rpx 12rpx rgba(138, 159, 209, 0.3);
+	}
+	
+	.retry-btn:active {
+		transform: translateY(2rpx);
+		box-shadow: 0 2rpx 6rpx rgba(138, 159, 209, 0.3);
 	}
 	
 	/* 空状态 */
@@ -411,9 +478,13 @@
 		flex-direction: column;
 		align-items: center;
 		justify-content: center;
-		padding: 100rpx 0;
+		padding: 120rpx 0;
 		gap: 20rpx;
 		text-align: center;
+		background-color: #fff;
+		border-radius: 16rpx;
+		margin: 20rpx 0;
+		box-shadow: 0 4rpx 12rpx rgba(0,0,0,0.08);
 	}
 	
 	.empty-icon {
@@ -423,7 +494,7 @@
 	
 	.empty-message {
 		font-size: 28rpx;
-		color: #666;
+		color: #6a6a6a;
 		padding: 0 40rpx;
 	}
 	
@@ -431,9 +502,11 @@
 	.no-episodes {
 		padding: 60rpx 0;
 		text-align: center;
-		color: #999;
+		color: #9a9a9a;
 		font-size: 24rpx;
-		background-color: #f9f9f9;
-		border-radius: 10rpx;
+		background-color: #f5f5f5;
+		border-radius: 12rpx;
+		margin-top: 20rpx;
+		box-shadow: 0 2rpx 8rpx rgba(0,0,0,0.05);
 	}
 </style>

@@ -157,32 +157,41 @@ export default {
 	display: flex;
 	flex-direction: column;
 	height: 100vh;
-	background-color: #f5f5f5;
+	background-color: #fafafa;
 	overflow: hidden;
 }
 
 /* 分类导航 */
 .category-nav {
 	white-space: nowrap;
-	padding: 20rpx;
+	padding: 16rpx;
 	background-color: #fff;
-	border-bottom: 1rpx solid #eee;
+	border-bottom: 1rpx solid #e8e8e8;
+	box-shadow: 0 2rpx 8rpx rgba(0,0,0,0.05);
 }
 
 .category-nav-item {
 	display: inline-flex;
 	flex-direction: column;
 	align-items: center;
-	padding: 15rpx 25rpx;
+	padding: 18rpx 28rpx;
 	margin-right: 20rpx;
 	cursor: pointer;
-	border-radius: 10rpx;
+	border-radius: 12rpx;
 	transition: all 0.3s ease;
+	background-color: #fff;
+	box-shadow: 0 2rpx 8rpx rgba(0,0,0,0.05);
+}
+
+.category-nav-item:active {
+	transform: translateY(2rpx);
+	box-shadow: 0 1rpx 4rpx rgba(0,0,0,0.05);
 }
 
 .category-nav-item.active {
-	background-color: #007AFF;
+	background-color: #8a9fd1;
 	color: #fff;
+	box-shadow: 0 4rpx 12rpx rgba(138, 159, 209, 0.3);
 }
 
 .category-icon {
@@ -192,6 +201,11 @@ export default {
 
 .category-name {
 	font-size: 24rpx;
+	color: #4a4a4a;
+}
+
+.category-nav-item.active .category-name {
+	color: #fff;
 }
 
 /* 分类内容 */
@@ -203,41 +217,41 @@ export default {
 
 /* 短剧列表 */
 .drama-list {
-				display: grid;
-				grid-template-columns: repeat(2, 1fr);
-				gap: 20rpx;
-			}
-			
-			.loading-more,
-			.no-more {
-				text-align: center;
-				padding: 30rpx 0;
-				color: #999;
-				font-size: 26rpx;
-				display: flex;
-				align-items: center;
-				justify-content: center;
-				gap: 10rpx;
-				width: 100%;
-				margin: 0 auto;
-				clear: both;
-			}
+		display: grid;
+		grid-template-columns: repeat(2, 1fr);
+		gap: 24rpx;
+	}
+	
+	.loading-more,
+	.no-more {
+		text-align: center;
+		padding: 40rpx 0;
+		color: #9a9a9a;
+		font-size: 26rpx;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 10rpx;
+		width: 100%;
+		margin: 0 auto;
+		clear: both;
+	}
 
-			/* 加载动画效果 */
-			.loading-icon {
-				display: inline-block;
-				width: 36rpx;
-				height: 36rpx;
-				border: 2rpx solid #ccc;
-				border-top: 2rpx solid #007AFF;
-				border-radius: 50%;
-				animation: spin 1s linear infinite;
-				margin-right: 10rpx;
-				vertical-align: middle;
-			}
+	/* 加载动画效果 */
+	.loading-icon {
+		display: inline-block;
+		width: 36rpx;
+		height: 36rpx;
+		border: 2rpx solid #e0e0e0;
+		border-top: 2rpx solid #8a9fd1;
+		border-radius: 50%;
+		animation: spin 1s linear infinite;
+		margin-right: 10rpx;
+		vertical-align: middle;
+	}
 
-			@keyframes spin {
-				0% { transform: rotate(0deg); }
-				100% { transform: rotate(360deg); }
-			}
+	@keyframes spin {
+		0% { transform: rotate(0deg); }
+		100% { transform: rotate(360deg); }
+	}
 </style>
