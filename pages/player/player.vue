@@ -1032,9 +1032,9 @@
       // 加载评论数据
       loadComments() {
         // 从后端加载评论数据
-        console.log('加载评论数据');
+        console.log('加载评论数据，dramaId:', this.dramaId, 'episodeId:', this.currentEpisode.id);
         uni.request({
-          url: `${API_BASE_URL}/comment/episode/${this.currentEpisode.id}`,
+          url: `${API_BASE_URL}/comment/drama/${this.dramaId}/episode/${this.currentEpisode.id}`,
           method: 'GET',
           success: (res) => {
             console.log('评论数据加载成功:', res);
