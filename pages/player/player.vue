@@ -244,6 +244,13 @@
           newComment: ""
 			}
 		},
+		/**
+		 * 页面加载时调用
+		 * @param {Object} options - 页面参数
+		 * @param {string} options.id - 剧集ID
+		 * @param {string} options.dramaId - 剧集ID（备用参数名）
+		 * @param {string} options.episodeNumber - 集数
+		 */
 		onLoad(options) {
 				this.dramaId = options.id || options.dramaId;
 				this.currentEpisodeNumber = parseInt(options.episodeNumber) || 1;
@@ -252,13 +259,21 @@
 				this.loadEpisodes();
 				// 加载评论数据
 				this.loadComments();
-			},
+    },
+		/**
+		 * 页面初次渲染完成时调用
+		 * 用于初始化视频上下文和启动自动隐藏定时器
+		 */
 		onReady() {
       // 获取视频上下文
       this.videoContext = uni.createVideoContext('videoPlayer');
       // 启动自动隐藏定时器
       this.resetHideControlsTimer();
     },
+		/**
+		 * 页面卸载时调用
+		 * 用于清除所有定时器，防止内存泄漏
+		 */
 		onUnload() {
       // 清除定时器
       if (this.hideControlsTimer) {
@@ -279,6 +294,11 @@
 			}
 		},
 		methods: {
+			/**
+			 * 加载剧集数据
+			 * 先获取短剧详情获取总集数，再获取剧集列表
+			 * 如果后端数据获取失败，使用本地模拟数据
+			 */
 			loadEpisodes() {
 				// 先获取短剧详情，获取正确的总集数
 				uni.request({
@@ -352,75 +372,98 @@
 					}
 				});
 			},
+			/**
+			 * 更新当前剧集信息
+			 * 根据currentEpisodeNumber查找并更新当前剧集
+			 * 重置视频播放状态、进度条状态
+			 * 重新加载评论数据和视频
+			 */
 			updateCurrentEpisode() {
-								const episode = this.episodes.find(e => e.episodeNumber === this.currentEpisodeNumber);
-								if (episode) {
-									// 保存当前剧集信息
-									this.currentEpisode = episode;
+        const episode = this.episodes.find(e => e.episodeNumber === this.currentEpisodeNumber);
+        if (episode) {
+          // 保存当前剧集信息
+          this.currentEpisode = episode;
 									
-									// 显示控制按钮
-									this.showControls = true;
-									// 重置自动隐藏定时器
-									this.resetHideControlsTimer();
+          // 显示控制按钮
+          this.showControls = true;
+          // 重置自动隐藏定时器
+          this.resetHideControlsTimer();
 									
-									// 重置视频播放状态
-								this.isPlaying = false;
-								this.playbackRate = 1.0;
-								this.showSpeedMenu = false;
-								this.showEpisodeList = false;
-								this.showCommentsPanel = false;
-								// 重置进度条和缓存条状态
-								this.progress = 0;
-								this.bufferedProgress = 0;
-								this.currentTime = 0;
-								this.duration = 0;
+          // 重置视频播放状态
+          this.isPlaying = false;
+          this.playbackRate = 1.0;
+          this.showSpeedMenu = false;
+          this.showEpisodeList = false;
+          this.showCommentsPanel = false;
+          // 重置进度条和缓存条状态
+          this.progress = 0;
+          this.bufferedProgress = 0;
+          this.currentTime = 0;
+          this.duration = 0;
 								
-								// 重新加载评论数据
-								this.loadComments();
+          // 重新加载评论数据
+          this.loadComments();
 								
-								// 重新加载视频并从头播放 - 优化播放控制顺序
-								setTimeout(() => {
-									try {
-										// 先暂停当前播放（如果正在播放）
-										this.videoContext.pause();
-									} catch (e) {
-										// 忽略暂停错误
-									}
+          // 重新加载视频并从头播放 - 优化播放控制顺序
+          setTimeout(() => {
+            try {
+              // 先暂停当前播放（如果正在播放）
+              this.videoContext.pause();
+            } catch (e) {
+              // 忽略暂停错误
+            }
 									
-									// 延迟一小段时间确保暂停完成
-									setTimeout(() => {
-										try {
-											// 设置播放位置为0（从头开始）
-											this.videoContext.seek(0);
-											// 重新设置播放速率
-											this.videoContext.playbackRate(this.playbackRate);
-											// 开始播放新视频
-											this.videoContext.play();
-											this.isPlaying = true;
-										} catch (e) {
-											console.log('视频播放控制错误:', e);
-										}
-									}, 100);
-								}, 200);
-							}
-						},
+            // 延迟一小段时间确保暂停完成
+            setTimeout(() => {
+              try {
+                // 设置播放位置为0（从头开始）
+                this.videoContext.seek(0);
+                // 重新设置播放速率
+                this.videoContext.playbackRate(this.playbackRate);
+                // 开始播放新视频
+                this.videoContext.play();
+                this.isPlaying = true;
+              } catch (e) {
+                console.log('视频播放控制错误:', e);
+              }
+            }, 100);
+          }, 200);
+        }
+      },
+			/**
+			 * 播放上一集
+			 * 如果当前不是第一集，则切换到上一集
+			 */
 			playPreviousEpisode() {
 				if (this.currentEpisodeNumber > 1) {
 					this.currentEpisodeNumber--;
 					this.updateCurrentEpisode();
 				}
 			},
+			/**
+			 * 播放下一集
+			 * 如果当前不是最后一集，则切换到下一集
+			 */
 			playNextEpisode() {
 				if (this.currentEpisodeNumber < this.totalEpisodes) {
 					this.currentEpisodeNumber++;
 					this.updateCurrentEpisode();
 				}
 			},
+			/**
+			 * 播放指定集数
+			 * @param {number} episodeNumber - 要播放的集数
+			 */
 			playSpecificEpisode(episodeNumber) {
 				this.currentEpisodeNumber = episodeNumber;
 				this.updateCurrentEpisode();
 				this.showEpisodeList = false;
 			},
+			/**
+			 * 获取模拟剧集数据
+			 * 当后端剧集数据获取失败时使用
+			 * @returns {Array} 模拟的剧集数据数组
+			 */
 			getMockEpisodes() {
 				const episodes = [];
 				for (let i = 1; i <= this.totalEpisodes; i++) {
@@ -438,7 +481,11 @@
 				return episodes;
 			},
 			
-			// 格式化时间为 MM:SS 格式
+			/**
+			 * 格式化时间为 MM:SS 格式
+			 * @param {number} seconds - 秒数
+			 * @returns {string} 格式化后的时间字符串
+			 */
 			formatTime(seconds) {
 				if (!seconds || isNaN(seconds)) {
 					return '00:00';
@@ -447,81 +494,72 @@
 				const remainingSeconds = Math.floor(seconds % 60);
 				return `${minutes.toString().padStart(2, '0')}:${remainingSeconds.toString().padStart(2, '0')}`;
 			},
+
+			/**
+			 * 点击进度条跳转
+			 * @param {Object} e - 点击事件对象
+			 * @param {Object} e.currentTarget - 当前目标元素
+			 * @param {number} e.clientX - 点击的X坐标
+			 * @param {Array} e.touches - 触摸点数组
+			 */
+			onProgressBarClick(e) {
+								// 重置自动隐藏定时器
+								this.resetHideControlsTimer();
+								// 阻止事件冒泡和默认行为
+								e.stopPropagation();
+								e.preventDefault();
+								
+								// 获取进度条轨道的位置和尺寸
+								const track = e.currentTarget;
+								const rect = track.getBoundingClientRect();
+								
+								// 计算点击位置相对于进度条的百分比
+								const clickX = e.clientX || e.touches[0].clientX;
+								const relativeX = Math.max(0, Math.min(clickX - rect.left, rect.width));
+								const percent = (relativeX / rect.width) * 100;
+								const value = Math.max(0, Math.min(100, percent));
+								
+								// 直接更新进度值，确保UI立即响应
+								this.progress = value;
+								
+								// 更新缓存进度，确保缓存条跟上点击后的位置
+								// 模拟新位置的缓存情况
+								this.bufferedProgress = Math.min(value + 10, 100);
+								
+								if (this.duration > 0) {
+									const seekTime = (value * this.duration) / 100;
+									// 更新当前时间显示
+									this.currentTime = seekTime;
+									// 跳转到指定位置
+									this.videoContext.seek(seekTime);
+									
+									// 强制继续播放
+									this.videoContext.play();
+									// 更新播放状态
+									this.isPlaying = true;
+								}
+							},
 			
-			// 进度条滑动过程中实时更新
-			onProgressChanging(e) {
-				// UniApp 滑块事件传递的是对象，需要提取 value
-				const value = e.detail.value;
-				// 滑动过程中，通过计算更新当前时间显示
-				this.currentTime = (value * this.duration) / 100;
-				// 更新进度值
-				this.progress = value;
-			},
-			
-			// 进度条滑动结束后，定位到指定位置
-			onProgressChanged(e) {
-				// UniApp 滑块事件传递的是对象，需要提取 value
-				const value = e.detail.value;
-				if (this.duration > 0) {
-					const seekTime = (value * this.duration) / 100;
-					this.videoContext.seek(seekTime);
-					this.currentTime = seekTime;
-					this.progress = value;
-					
-					// 强制继续播放
-					this.videoContext.play();
-					// 更新播放状态
-					this.isPlaying = true;
-				}
-			},
-			
-			// 点击进度条跳转
-      onProgressBarClick(e) {
-										// 重置自动隐藏定时器
-										this.resetHideControlsTimer();
-										// 阻止事件冒泡和默认行为
-										e.stopPropagation();
-										e.preventDefault();
-										
-										// 获取进度条轨道的位置和尺寸
-										const track = e.currentTarget;
-										const rect = track.getBoundingClientRect();
-										
-										// 计算点击位置相对于进度条的百分比
-										const clickX = e.clientX || e.touches[0].clientX;
-										const relativeX = Math.max(0, Math.min(clickX - rect.left, rect.width));
-										const percent = (relativeX / rect.width) * 100;
-										const value = Math.max(0, Math.min(100, percent));
-										
-										// 直接更新进度值，确保UI立即响应
-										this.progress = value;
-										
-										// 更新缓存进度，确保缓存条跟上点击后的位置
-										// 模拟新位置的缓存情况
-										this.bufferedProgress = Math.min(value + 10, 100);
-										
-										if (this.duration > 0) {
-											const seekTime = (value * this.duration) / 100;
-											// 更新当前时间显示
-											this.currentTime = seekTime;
-											// 跳转到指定位置
-											this.videoContext.seek(seekTime);
-											
-											// 强制继续播放
-											this.videoContext.play();
-											// 更新播放状态
-											this.isPlaying = true;
-										}
-									},
-			
-			// 滑块触摸开始
+			/**
+			 * 滑块触摸开始
+			 * @param {Object} e - 触摸事件对象
+			 * @param {Array} e.touches - 触摸点数组
+			 * @param {Object} e.touches[0] - 第一个触摸点
+			 * @param {number} e.touches[0].clientX - 触摸点的X坐标
+			 */
 			onHandleTouchStart(e) {
 				// 记录触摸开始位置
 				this.touchStartX = e.touches[0].clientX;
 				this.touchStartProgress = this.progress;
 			},
 			
-			// 滑块触摸移动
+			/**
+			 * 滑块触摸移动
+			 * @param {Object} e - 触摸事件对象
+			 * @param {Array} e.touches - 触摸点数组
+			 * @param {Object} e.touches[0] - 第一个触摸点
+			 * @param {number} e.touches[0].clientX - 触摸点的X坐标
+			 */
 			onHandleTouchMove(e) {
 				// 计算触摸移动距离
 				const touchX = e.touches[0].clientX;
@@ -546,7 +584,10 @@
 				}).exec();
 			},
 			
-			// 滑块触摸结束
+			/**
+			 * 滑块触摸结束
+			 * @param {Object} e - 触摸事件对象
+			 */
 			onHandleTouchEnd(e) {
 				// 应用最终进度值
 				if (this.duration > 0) {
@@ -564,6 +605,13 @@
 					this.isPlaying = true;
 				}
 			},
+
+			/**
+			 * 视频播放错误处理
+			 * @param {Object} e - 错误事件对象
+			 * @param {Object} e.detail - 错误详情
+			 * @param {string} e.detail.errMsg - 错误信息
+			 */
 			onVideoError(e) {
 				console.log('视频播放错误 - 错误对象:', e);
 				console.log('视频播放错误 - 错误类型:', e.detail ? e.detail.errMsg : '未知错误');
@@ -592,6 +640,13 @@
 					});
 				}
 			},
+
+			/**
+			 * 视频加载成功处理
+			 * @param {Object} e - 加载成功事件对象
+			 * @param {Object} e.detail - 事件详情
+			 * @param {number} e.detail.duration - 视频总时长（秒）
+			 */
 			onVideoLoaded(e) {
 				console.log('视频加载成功:', e);
 				this.playStatus = '加载成功';
@@ -603,8 +658,13 @@
 					icon: 'success'
 				});
 			},
-			
-			// 视频播放时间更新事件
+
+			/**
+			 * 视频播放时间更新事件
+			 * @param {Object} e - 时间更新事件对象
+			 * @param {Object} e.detail - 事件详情
+			 * @param {number} e.detail.currentTime - 当前播放时间（秒）
+			 */
 			onVideoTimeUpdate(e) {
 				// 更新当前播放时间
 				this.currentTime = e.detail.currentTime;
@@ -621,23 +681,27 @@
 					}
 				}
 			},
+
+			/**
+			 * 视频开始播放事件
+			 * @param {Object} e - 播放事件对象
+			 */
 			onVideoPlay(e) {
 				console.log('视频开始播放:', e);
 				this.playStatus = '正在播放';
 				this.isPlaying = true;
 			},
+
+      /**
+			 * 播放暂停事件
+			 * @param {Object} e - 暂停事件对象
+			 */
 			onVideoPause(e) {
 				console.log('视频暂停:', e);
 				this.playStatus = '已暂停';
 				this.isPlaying = false;
 			},
-			getEpisodeTitle(episodeNumber) {
-				const titles = [
-					"相遇", "相识", "相知", "相爱", "误会", "和解", "热恋", "考验", "分离", "重逢",
-					"求婚", "婚礼", "蜜月", "生活", "挑战", "成长", "危机", "解决", "幸福", "结局"
-				];
-				return titles[episodeNumber - 1] || `剧情发展${episodeNumber}`;
-			},
+
 			// 返回首页
       goBackHome() {
       // 重置自动隐藏定时器
@@ -646,7 +710,7 @@
         url: '/pages/index/index'
       });
     },
-// 切换播放/暂停
+      // 切换播放/暂停
       togglePlayPause() {
         // 如果评论面板或剧集列表显示，则关闭它们
         if (this.showCommentsPanel || this.showEpisodeList) {
@@ -675,7 +739,7 @@
         // 重置控制按钮自动隐藏定时器
         this.resetHideControlsTimer();
       },
-// 触摸开始事件
+      // 触摸开始事件
       onTouchStart(e) {
         this.touchStartY = e.touches[0].clientY;
       },
@@ -691,7 +755,7 @@
           this.togglePlayPause();
         }
       },
-// 触摸结束事件
+      // 触摸结束事件
       onTouchEnd(e) {
         this.touchEndY = e.changedTouches[0].clientY;
         this.handleSwipeGesture();
@@ -735,64 +799,20 @@
 					}
 				}
 			},
-			
-			// 新添加的方法
+
 			// 切换点赞状态
       toggleLike() {
-										// 重置自动隐藏定时器
-										this.resetHideControlsTimer();
-										this.isLiked = !this.isLiked;
-										this.likeCount += this.isLiked ? 1 : -1;
-										uni.showToast({
-											title: this.isLiked ? '已点赞' : '取消点赞',
-											icon: 'success'
-										});
-									},
-			
-			// 加载评论数据
-			loadComments() {
-				// 从后端加载评论数据
-				console.log('加载评论数据');
-				uni.request({
-					url: `${API_BASE_URL}/comment/episode/${this.currentEpisode.id}`,
-					method: 'GET',
-					success: (res) => {
-						console.log('评论数据加载成功:', res);
-						if (res.data && res.data.success && res.data.data) {
-							// 更新评论数据
-							this.comments = res.data.data.map(comment => ({
-								id: comment.id,
-								userName: comment.userName,
-								content: comment.content,
-								time: comment.timeString,
-								likeCount: comment.likeCount,
-								isLiked: comment.isLiked
-							}));
-							// 更新评论数量
-							this.commentCount = res.data.count || this.comments.length;
-						}
-					},
-					fail: (err) => {
-						console.log('评论数据加载失败:', err);
-					}
-				});
-			},
-			
-			// 显示评论面板
-      showComments() {
         // 重置自动隐藏定时器
         this.resetHideControlsTimer();
-        // 确保状态正确更新
-        this.showCommentsPanel = true;
-        this.showEpisodeList = false;
-        this.showSpeedMenu = false;
-
-        // 防止自动隐藏播放按钮
-        clearTimeout(this.hidePlayButtonTimer);
-        this.showPlayButton = false;
+        this.isLiked = !this.isLiked;
+        this.likeCount += this.isLiked ? 1 : -1;
+        uni.showToast({
+          title: this.isLiked ? '已点赞' : '取消点赞',
+          icon: 'success'
+        });
       },
 
-// 隐藏评论面板
+      // 隐藏评论面板
       hideComments() {
         // 重置自动隐藏定时器
         this.resetHideControlsTimer();
@@ -802,7 +822,7 @@
         this.showSpeedMenu = false;
       },
 
-// 切换剧集列表
+      // 切换剧集列表
       toggleEpisodeList() {
         // 重置自动隐藏定时器
         this.resetHideControlsTimer();
@@ -816,7 +836,7 @@
         this.showPlayButton = false;
       },
 
-// 分享功能
+      // 分享功能
       onShare() {
         // 重置自动隐藏定时器
         this.resetHideControlsTimer();
@@ -843,7 +863,7 @@
         });
       },
 
-// 切换倍速菜单
+      // 切换倍速菜单
       toggleSpeedMenu() {
         // 重置自动隐藏定时器
         this.resetHideControlsTimer();
@@ -852,7 +872,7 @@
         this.showCommentsPanel = false;
       },
 
-// 设置播放速度
+      // 设置播放速度
       setPlaybackRate(rate) {
         // 重置自动隐藏定时器
         this.resetHideControlsTimer();
@@ -865,7 +885,30 @@
         });
       },
 
-// 点赞评论
+      // 视频播放结束事件
+      onVideoEnded() {
+        console.log('视频播放结束');
+        this.isPlaying = false;
+
+        // 检查是否有下一集
+        if (this.currentEpisodeNumber < this.totalEpisodes) {
+          // 自动播放下一集
+          this.currentEpisodeNumber++;
+          this.updateCurrentEpisode();
+          uni.showToast({
+            title: `正在播放第${this.currentEpisodeNumber}集`,
+            icon: 'none'
+          });
+        } else {
+          // 全部剧集播放完毕
+          uni.showToast({
+            title: '已播放完所有剧集',
+            icon: 'success'
+          });
+        }
+      },
+
+      // 点赞评论
       likeComment(commentId) {
         // 重置自动隐藏定时器
         this.resetHideControlsTimer();
@@ -910,7 +953,7 @@
         }
       },
 
-// 发送评论
+      // 发送评论
       sendComment() {
         // 重置自动隐藏定时器
         this.resetHideControlsTimer();
@@ -985,29 +1028,49 @@
           }
         });
       },
-			
-			// 视频播放结束事件
-			onVideoEnded() {
-				console.log('视频播放结束');
-				this.isPlaying = false;
-				
-				// 检查是否有下一集
-				if (this.currentEpisodeNumber < this.totalEpisodes) {
-					// 自动播放下一集
-					this.currentEpisodeNumber++;
-					this.updateCurrentEpisode();
-					uni.showToast({
-						title: `正在播放第${this.currentEpisodeNumber}集`,
-						icon: 'none'
-					});
-				} else {
-					// 全部剧集播放完毕
-					uni.showToast({
-						title: '已播放完所有剧集',
-						icon: 'success'
-					});
-				}
-			}
+
+      // 加载评论数据
+      loadComments() {
+        // 从后端加载评论数据
+        console.log('加载评论数据');
+        uni.request({
+          url: `${API_BASE_URL}/comment/episode/${this.currentEpisode.id}`,
+          method: 'GET',
+          success: (res) => {
+            console.log('评论数据加载成功:', res);
+            if (res.data && res.data.success && res.data.data) {
+              // 更新评论数据
+              this.comments = res.data.data.map(comment => ({
+                id: comment.id,
+                userName: comment.userName,
+                content: comment.content,
+                time: comment.timeString,
+                likeCount: comment.likeCount,
+                isLiked: comment.isLiked
+              }));
+              // 更新评论数量
+              this.commentCount = res.data.count || this.comments.length;
+            }
+          },
+          fail: (err) => {
+            console.log('评论数据加载失败:', err);
+          }
+        });
+      },
+
+      // 显示评论面板
+      showComments() {
+        // 重置自动隐藏定时器
+        this.resetHideControlsTimer();
+        // 确保状态正确更新
+        this.showCommentsPanel = true;
+        this.showEpisodeList = false;
+        this.showSpeedMenu = false;
+
+        // 防止自动隐藏播放按钮
+        clearTimeout(this.hidePlayButtonTimer);
+        this.showPlayButton = false;
+      },
 		}
 	}
 </script>
