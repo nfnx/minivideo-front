@@ -398,6 +398,10 @@ var _default = {
       playbackRate: 1.0,
       playbackRates: [0.5, 0.75, 1.0, 1.25, 1.5, 2.0],
       hidePlayButtonTimer: null,
+      // 控制按钮显示/隐藏状态
+      showControls: true,
+      // 自动隐藏定时器
+      hideControlsTimer: null,
       // 视频进度相关属性
       currentTime: 0,
       duration: 0,
@@ -421,6 +425,17 @@ var _default = {
   onReady: function onReady() {
     // 获取视频上下文
     this.videoContext = uni.createVideoContext('videoPlayer');
+    // 启动自动隐藏定时器
+    this.resetHideControlsTimer();
+  },
+  onUnload: function onUnload() {
+    // 清除定时器
+    if (this.hideControlsTimer) {
+      clearTimeout(this.hideControlsTimer);
+    }
+    if (this.hidePlayButtonTimer) {
+      clearTimeout(this.hidePlayButtonTimer);
+    }
   },
   computed: {
     // 格式化当前时间
@@ -515,6 +530,11 @@ var _default = {
       if (episode) {
         // 保存当前剧集信息
         this.currentEpisode = episode;
+
+        // 显示控制按钮
+        this.showControls = true;
+        // 重置自动隐藏定时器
+        this.resetHideControlsTimer();
 
         // 重置视频播放状态
         this.isPlaying = false;
@@ -623,6 +643,8 @@ var _default = {
     },
     // 点击进度条跳转
     onProgressBarClick: function onProgressBarClick(e) {
+      // 重置自动隐藏定时器
+      this.resetHideControlsTimer();
       // 阻止事件冒泡和默认行为
       e.stopPropagation();
       e.preventDefault();
@@ -778,6 +800,8 @@ var _default = {
     },
     // 返回首页
     goBackHome: function goBackHome() {
+      // 重置自动隐藏定时器
+      this.resetHideControlsTimer();
       uni.switchTab({
         url: '/pages/index/index'
       });
@@ -808,15 +832,42 @@ var _default = {
       this.hidePlayButtonTimer = setTimeout(function () {
         _this5.showPlayButton = false;
       }, 1500);
+
+      // 重置控制按钮自动隐藏定时器
+      this.resetHideControlsTimer();
     },
     // 触摸开始事件
     onTouchStart: function onTouchStart(e) {
       this.touchStartY = e.touches[0].clientY;
     },
+    // 点击视频区域
+    onVideoClick: function onVideoClick(e) {
+      // 如果控制按钮隐藏，则显示它们
+      if (!this.showControls) {
+        this.showControls = true;
+        // 重置自动隐藏定时器
+        this.resetHideControlsTimer();
+      } else {
+        // 如果控制按钮显示，则执行播放/暂停操作
+        this.togglePlayPause();
+      }
+    },
     // 触摸结束事件
     onTouchEnd: function onTouchEnd(e) {
       this.touchEndY = e.changedTouches[0].clientY;
       this.handleSwipeGesture();
+    },
+    // 重置自动隐藏定时器
+    resetHideControlsTimer: function resetHideControlsTimer() {
+      var _this6 = this;
+      // 清除之前的定时器
+      if (this.hideControlsTimer) {
+        clearTimeout(this.hideControlsTimer);
+      }
+      // 设置新的定时器，2秒后隐藏控制按钮
+      this.hideControlsTimer = setTimeout(function () {
+        _this6.showControls = false;
+      }, 2000);
     },
     // 处理滑动手势
     handleSwipeGesture: function handleSwipeGesture() {
@@ -848,6 +899,8 @@ var _default = {
     // 新添加的方法
     // 切换点赞状态
     toggleLike: function toggleLike() {
+      // 重置自动隐藏定时器
+      this.resetHideControlsTimer();
       this.isLiked = !this.isLiked;
       this.likeCount += this.isLiked ? 1 : -1;
       uni.showToast({
@@ -857,7 +910,7 @@ var _default = {
     },
     // 加载评论数据
     loadComments: function loadComments() {
-      var _this6 = this;
+      var _this7 = this;
       // 从后端加载评论数据
       console.log('加载评论数据');
       uni.request({
@@ -867,7 +920,7 @@ var _default = {
           console.log('评论数据加载成功:', res);
           if (res.data && res.data.success && res.data.data) {
             // 更新评论数据
-            _this6.comments = res.data.data.map(function (comment) {
+            _this7.comments = res.data.data.map(function (comment) {
               return {
                 id: comment.id,
                 userName: comment.userName,
@@ -878,7 +931,7 @@ var _default = {
               };
             });
             // 更新评论数量
-            _this6.commentCount = res.data.count || _this6.comments.length;
+            _this7.commentCount = res.data.count || _this7.comments.length;
           }
         },
         fail: function fail(err) {
@@ -888,6 +941,8 @@ var _default = {
     },
     // 显示评论面板
     showComments: function showComments() {
+      // 重置自动隐藏定时器
+      this.resetHideControlsTimer();
       // 确保状态正确更新
       this.showCommentsPanel = true;
       this.showEpisodeList = false;
@@ -899,6 +954,8 @@ var _default = {
     },
     // 隐藏评论面板
     hideComments: function hideComments() {
+      // 重置自动隐藏定时器
+      this.resetHideControlsTimer();
       // 确保状态正确更新
       this.showCommentsPanel = false;
       // 确保其他面板不会被意外影响
@@ -906,6 +963,8 @@ var _default = {
     },
     // 切换剧集列表
     toggleEpisodeList: function toggleEpisodeList() {
+      // 重置自动隐藏定时器
+      this.resetHideControlsTimer();
       // 使用$set确保状态正确更新
       this.$set(this, 'showEpisodeList', !this.showEpisodeList);
       this.$set(this, 'showCommentsPanel', false);
@@ -917,6 +976,8 @@ var _default = {
     },
     // 分享功能
     onShare: function onShare() {
+      // 重置自动隐藏定时器
+      this.resetHideControlsTimer();
       uni.share({
         provider: 'weixin',
         scene: 'WXSceneSession',
@@ -941,12 +1002,16 @@ var _default = {
     },
     // 切换倍速菜单
     toggleSpeedMenu: function toggleSpeedMenu() {
+      // 重置自动隐藏定时器
+      this.resetHideControlsTimer();
       this.showSpeedMenu = !this.showSpeedMenu;
       this.showEpisodeList = false;
       this.showCommentsPanel = false;
     },
     // 设置播放速度
     setPlaybackRate: function setPlaybackRate(rate) {
+      // 重置自动隐藏定时器
+      this.resetHideControlsTimer();
       this.playbackRate = rate;
       this.videoContext.playbackRate(rate);
       this.showSpeedMenu = false;
@@ -957,6 +1022,8 @@ var _default = {
     },
     // 点赞评论
     likeComment: function likeComment(commentId) {
+      // 重置自动隐藏定时器
+      this.resetHideControlsTimer();
       var comment = this.comments.find(function (c) {
         return c.id === commentId;
       });
@@ -1001,7 +1068,9 @@ var _default = {
     },
     // 发送评论
     sendComment: function sendComment() {
-      var _this7 = this;
+      var _this8 = this;
+      // 重置自动隐藏定时器
+      this.resetHideControlsTimer();
       // 去除首尾空格
       var commentContent = this.newComment.trim();
 
@@ -1038,9 +1107,9 @@ var _default = {
           console.log('评论发送成功:', res);
           if (res.data && res.data.success) {
             // 清空输入框
-            _this7.newComment = "";
+            _this8.newComment = "";
             // 重新加载评论数据
-            _this7.loadComments();
+            _this8.loadComments();
             // 显示成功提示
             uni.showToast({
               title: '评论成功',

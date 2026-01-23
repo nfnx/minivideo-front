@@ -941,6 +941,74 @@
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 /* 全局样式重置 */
 /* 主容器 */
 .player-container {
@@ -966,15 +1034,36 @@
 }
 /* 视频覆盖层 */
 .video-overlay {
-	position: absolute;
-	top: 0;
-	left: 0;
-	width: 100%;
-	height: 100%;
-	display: flex;
-	flex-direction: column;
-	justify-content: space-between;
-	pointer-events: none;
+			position: absolute;
+			top: 0;
+			left: 0;
+			width: 100%;
+			height: 100%;
+			display: flex;
+			flex-direction: column;
+			justify-content: space-between;
+			pointer-events: none;
+			transition: all 0.3s ease;
+}
+/* 控制按钮隐藏状态 */
+.video-overlay.controls-hidden {
+			opacity: 0;
+}
+/* 顶部导航栏 */
+.top-bar {
+			transition: all 0.3s ease;
+}
+/* 右侧功能按钮栏 */
+.right-controls {
+			transition: all 0.3s ease;
+}
+/* 底部控制栏 */
+.bottom-bar {
+			transition: all 0.3s ease;
+}
+/* 中央播放/暂停按钮 */
+.play-pause-center {
+			transition: all 0.3s ease;
 }
 /* 顶部导航栏 */
 .top-bar {
