@@ -1,31 +1,32 @@
 <template>
 	<view class="player-container">
 		<!-- 视频播放器 -->
-			<view class="video-player" @touchstart="onTouchStart" @touchend="onTouchEnd" @click="onVideoClick">
-			<video
-						id="videoPlayer"
-						:src="currentEpisode.videoUrl"
-						class="video"
-						@error="onVideoError"
-						@loadedmetadata="onVideoLoaded"
-						@play="onVideoPlay"
-						@pause="onVideoPause"
-						@ended="onVideoEnded"
-						@timeupdate="onVideoTimeUpdate"
-						object-fit="cover"
-						controls="false"
-						preload="metadata"
-						show-progress="false"
-						hide-progress="true"
-						show-center-play-btn="false"
-						show-play-btn="false"
-						show-fullscreen-btn="false"
-						show-volume-btn="false"
-						autoplay="true"
-						hide-fullscreen-btn="true"
-						hide-play-btn="true"
-						hide-volume-btn="true"
-					></video>
+    <view class="video-player" @touchstart="onTouchStart" @touchend="onTouchEnd" @click="onVideoClick">
+      <!-- 视频组件 -->
+      <video
+          id="videoPlayer"
+          :src="currentEpisode.videoUrl"
+          class="video"
+          @error="onVideoError"
+          @loadedmetadata="onVideoLoaded"
+          @play="onVideoPlay"
+          @pause="onVideoPause"
+          @ended="onVideoEnded"
+          @timeupdate="onVideoTimeUpdate"
+          object-fit="cover"
+          controls="false"
+          preload="metadata"
+          show-progress="false"
+          hide-progress="true"
+          show-center-play-btn="false"
+          show-play-btn="false"
+          show-fullscreen-btn="false"
+          show-volume-btn="false"
+          autoplay="true"
+          hide-fullscreen-btn="true"
+          hide-play-btn="true"
+          hide-volume-btn="true"
+        ></video>
 		
 			<!-- 视频覆盖层 -->
 			<view class="video-overlay" :class="{ 'controls-hidden': !showControls }">
@@ -231,16 +232,16 @@
 					// 自动隐藏定时器
 					hideControlsTimer: null,
 				
-				// 视频进度相关属性
-			currentTime: 0,
-			duration: 0,
-			progress: 0,
-			// 缓存进度
-			bufferedProgress: 0,
-				
-				// 评论数据
-			comments: [],
-			newComment: ""
+            // 视频进度相关属性
+          currentTime: 0,
+          duration: 0,
+          progress: 0,
+          // 缓存进度
+          bufferedProgress: 0,
+
+            // 评论数据
+          comments: [],
+          newComment: ""
 			}
 		},
 		onLoad(options) {
@@ -253,20 +254,20 @@
 				this.loadComments();
 			},
 		onReady() {
-										// 获取视频上下文
-										this.videoContext = uni.createVideoContext('videoPlayer');
-										// 启动自动隐藏定时器
-										this.resetHideControlsTimer();
-									},
-									onUnload() {
-										// 清除定时器
-										if (this.hideControlsTimer) {
-											clearTimeout(this.hideControlsTimer);
-										}
-										if (this.hidePlayButtonTimer) {
-											clearTimeout(this.hidePlayButtonTimer);
-										}
-									},
+      // 获取视频上下文
+      this.videoContext = uni.createVideoContext('videoPlayer');
+      // 启动自动隐藏定时器
+      this.resetHideControlsTimer();
+    },
+		onUnload() {
+      // 清除定时器
+      if (this.hideControlsTimer) {
+        clearTimeout(this.hideControlsTimer);
+      }
+      if (this.hidePlayButtonTimer) {
+        clearTimeout(this.hidePlayButtonTimer);
+      }
+    },
 		computed: {
 			// 格式化当前时间
 			currentTimeFormatted() {
@@ -352,54 +353,57 @@
 				});
 			},
 			updateCurrentEpisode() {
-										const episode = this.episodes.find(e => e.episodeNumber === this.currentEpisodeNumber);
-										if (episode) {
-											// 保存当前剧集信息
-											this.currentEpisode = episode;
-											
-											// 显示控制按钮
-											this.showControls = true;
-											// 重置自动隐藏定时器
-											this.resetHideControlsTimer();
-											
-											// 重置视频播放状态
-										this.isPlaying = false;
-										this.playbackRate = 1.0;
-										this.showSpeedMenu = false;
-										this.showEpisodeList = false;
-										this.showCommentsPanel = false;
-										// 重置进度条和缓存条状态
-										this.progress = 0;
-										this.bufferedProgress = 0;
-										this.currentTime = 0;
-										this.duration = 0;
-					
-					// 重新加载视频并从头播放 - 优化播放控制顺序
-					setTimeout(() => {
-						try {
-							// 先暂停当前播放（如果正在播放）
-							this.videoContext.pause();
-						} catch (e) {
-							// 忽略暂停错误
-						}
-						
-						// 延迟一小段时间确保暂停完成
-						setTimeout(() => {
-							try {
-								// 设置播放位置为0（从头开始）
-								this.videoContext.seek(0);
-								// 重新设置播放速率
-								this.videoContext.playbackRate(this.playbackRate);
-								// 开始播放新视频
-								this.videoContext.play();
-								this.isPlaying = true;
-							} catch (e) {
-								console.log('视频播放控制错误:', e);
+								const episode = this.episodes.find(e => e.episodeNumber === this.currentEpisodeNumber);
+								if (episode) {
+									// 保存当前剧集信息
+									this.currentEpisode = episode;
+									
+									// 显示控制按钮
+									this.showControls = true;
+									// 重置自动隐藏定时器
+									this.resetHideControlsTimer();
+									
+									// 重置视频播放状态
+								this.isPlaying = false;
+								this.playbackRate = 1.0;
+								this.showSpeedMenu = false;
+								this.showEpisodeList = false;
+								this.showCommentsPanel = false;
+								// 重置进度条和缓存条状态
+								this.progress = 0;
+								this.bufferedProgress = 0;
+								this.currentTime = 0;
+								this.duration = 0;
+								
+								// 重新加载评论数据
+								this.loadComments();
+								
+								// 重新加载视频并从头播放 - 优化播放控制顺序
+								setTimeout(() => {
+									try {
+										// 先暂停当前播放（如果正在播放）
+										this.videoContext.pause();
+									} catch (e) {
+										// 忽略暂停错误
+									}
+									
+									// 延迟一小段时间确保暂停完成
+									setTimeout(() => {
+										try {
+											// 设置播放位置为0（从头开始）
+											this.videoContext.seek(0);
+											// 重新设置播放速率
+											this.videoContext.playbackRate(this.playbackRate);
+											// 开始播放新视频
+											this.videoContext.play();
+											this.isPlaying = true;
+										} catch (e) {
+											console.log('视频播放控制错误:', e);
+										}
+									}, 100);
+								}, 200);
 							}
-						}, 100);
-					}, 200);
-				}
-			},
+						},
 			playPreviousEpisode() {
 				if (this.currentEpisodeNumber > 1) {
 					this.currentEpisodeNumber--;
@@ -472,7 +476,7 @@
 			},
 			
 			// 点击进度条跳转
-									onProgressBarClick(e) {
+      onProgressBarClick(e) {
 										// 重置自动隐藏定时器
 										this.resetHideControlsTimer();
 										// 阻止事件冒泡和默认行为
@@ -635,74 +639,74 @@
 				return titles[episodeNumber - 1] || `剧情发展${episodeNumber}`;
 			},
 			// 返回首页
-								goBackHome() {
-									// 重置自动隐藏定时器
-									this.resetHideControlsTimer();
-									uni.switchTab({
-										url: '/pages/index/index'
-									});
-								},
-			// 切换播放/暂停
-									togglePlayPause() {
-										// 如果评论面板或剧集列表显示，则关闭它们
-										if (this.showCommentsPanel || this.showEpisodeList) {
-											this.showCommentsPanel = false;
-											this.showEpisodeList = false;
-											this.showSpeedMenu = false;
-											return;
-										}
-										
-										// 否则执行正常的播放/暂停逻辑
-										if (this.isPlaying) {
-											this.videoContext.pause();
-										} else {
-											this.videoContext.play();
-										}
-										this.showPlayButton = true;
-										
-										// 清除之前的定时器
-										clearTimeout(this.hidePlayButtonTimer);
-										
-										// 1.5秒后自动隐藏播放按钮
-										this.hidePlayButtonTimer = setTimeout(() => {
-											this.showPlayButton = false;
-										}, 1500);
-										
-										// 重置控制按钮自动隐藏定时器
-										this.resetHideControlsTimer();
-									},
-			// 触摸开始事件
-									onTouchStart(e) {
-										this.touchStartY = e.touches[0].clientY;
-									},
-									// 点击视频区域
-									onVideoClick(e) {
-										// 如果控制按钮隐藏，则显示它们
-										if (!this.showControls) {
-											this.showControls = true;
-											// 重置自动隐藏定时器
-											this.resetHideControlsTimer();
-										} else {
-											// 如果控制按钮显示，则执行播放/暂停操作
-											this.togglePlayPause();
-										}
-									},
-			// 触摸结束事件
-									onTouchEnd(e) {
-										this.touchEndY = e.changedTouches[0].clientY;
-										this.handleSwipeGesture();
-									},
-									// 重置自动隐藏定时器
-									resetHideControlsTimer() {
-										// 清除之前的定时器
-										if (this.hideControlsTimer) {
-											clearTimeout(this.hideControlsTimer);
-										}
-										// 设置新的定时器，2秒后隐藏控制按钮
-										this.hideControlsTimer = setTimeout(() => {
-											this.showControls = false;
-										}, 2000);
-									},
+      goBackHome() {
+      // 重置自动隐藏定时器
+      this.resetHideControlsTimer();
+      uni.switchTab({
+        url: '/pages/index/index'
+      });
+    },
+// 切换播放/暂停
+      togglePlayPause() {
+        // 如果评论面板或剧集列表显示，则关闭它们
+        if (this.showCommentsPanel || this.showEpisodeList) {
+          this.showCommentsPanel = false;
+          this.showEpisodeList = false;
+          this.showSpeedMenu = false;
+          return;
+        }
+
+        // 否则执行正常的播放/暂停逻辑
+        if (this.isPlaying) {
+          this.videoContext.pause();
+        } else {
+          this.videoContext.play();
+        }
+        this.showPlayButton = true;
+
+        // 清除之前的定时器
+        clearTimeout(this.hidePlayButtonTimer);
+
+        // 1.5秒后自动隐藏播放按钮
+        this.hidePlayButtonTimer = setTimeout(() => {
+          this.showPlayButton = false;
+        }, 1500);
+
+        // 重置控制按钮自动隐藏定时器
+        this.resetHideControlsTimer();
+      },
+// 触摸开始事件
+      onTouchStart(e) {
+        this.touchStartY = e.touches[0].clientY;
+      },
+      // 点击视频区域
+      onVideoClick(e) {
+        // 如果控制按钮隐藏，则显示它们
+        if (!this.showControls) {
+          this.showControls = true;
+          // 重置自动隐藏定时器
+          this.resetHideControlsTimer();
+        } else {
+          // 如果控制按钮显示，则执行播放/暂停操作
+          this.togglePlayPause();
+        }
+      },
+// 触摸结束事件
+      onTouchEnd(e) {
+        this.touchEndY = e.changedTouches[0].clientY;
+        this.handleSwipeGesture();
+      },
+      // 重置自动隐藏定时器
+      resetHideControlsTimer() {
+        // 清除之前的定时器
+        if (this.hideControlsTimer) {
+          clearTimeout(this.hideControlsTimer);
+        }
+        // 设置新的定时器，2秒后隐藏控制按钮
+        this.hideControlsTimer = setTimeout(() => {
+          this.showControls = false;
+        }, 2000);
+      },
 			// 处理滑动手势
 			handleSwipeGesture() {
 				const deltaY = this.touchEndY - this.touchStartY;
@@ -734,7 +738,7 @@
 			
 			// 新添加的方法
 			// 切换点赞状态
-									toggleLike() {
+      toggleLike() {
 										// 重置自动隐藏定时器
 										this.resetHideControlsTimer();
 										this.isLiked = !this.isLiked;
@@ -775,212 +779,212 @@
 			},
 			
 			// 显示评论面板
-									showComments() {
-										// 重置自动隐藏定时器
-										this.resetHideControlsTimer();
-										// 确保状态正确更新
-										this.showCommentsPanel = true;
-										this.showEpisodeList = false;
-										this.showSpeedMenu = false;
-										
-										// 防止自动隐藏播放按钮
-										clearTimeout(this.hidePlayButtonTimer);
-										this.showPlayButton = false;
-									},
-			
-			// 隐藏评论面板
-									hideComments() {
-										// 重置自动隐藏定时器
-										this.resetHideControlsTimer();
-										// 确保状态正确更新
-										this.showCommentsPanel = false;
-										// 确保其他面板不会被意外影响
-										this.showSpeedMenu = false;
-									},
-			
-			// 切换剧集列表
-									toggleEpisodeList() {
-										// 重置自动隐藏定时器
-										this.resetHideControlsTimer();
-										// 使用$set确保状态正确更新
-										this.$set(this, 'showEpisodeList', !this.showEpisodeList);
-										this.$set(this, 'showCommentsPanel', false);
-										this.$set(this, 'showSpeedMenu', false);
-										
-										// 防止自动隐藏播放按钮
-										clearTimeout(this.hidePlayButtonTimer);
-										this.showPlayButton = false;
-									},
-			
-			// 分享功能
-									onShare() {
-										// 重置自动隐藏定时器
-										this.resetHideControlsTimer();
-										uni.share({
-											provider: 'weixin',
-											scene: 'WXSceneSession',
-											type: 0,
-											title: `我正在看第${this.currentEpisode.episodeNumber}集：${this.currentEpisode.title}`,
-											desc: '精彩短剧，快来一起看！',
-											path: `/pages/player/player?id=${this.dramaId}&episodeNumber=${this.currentEpisode.episodeNumber}`,
-											imageUrl: '',
-											success: () => {
-												uni.showToast({
-													title: '分享成功',
-													icon: 'success'
-												});
-											},
-											fail: () => {
-												uni.showToast({
-													title: '分享失败',
-													icon: 'none'
-												});
-											}
-										});
-									},
-			
-			// 切换倍速菜单
-									toggleSpeedMenu() {
-										// 重置自动隐藏定时器
-										this.resetHideControlsTimer();
-										this.showSpeedMenu = !this.showSpeedMenu;
-										this.showEpisodeList = false;
-										this.showCommentsPanel = false;
-									},
-			
-			// 设置播放速度
-									setPlaybackRate(rate) {
-										// 重置自动隐藏定时器
-										this.resetHideControlsTimer();
-										this.playbackRate = rate;
-										this.videoContext.playbackRate(rate);
-										this.showSpeedMenu = false;
-										uni.showToast({
-											title: `${rate}x`,
-											icon: 'none'
-										});
-									},
-			
-			// 点赞评论
-									likeComment(commentId) {
-										// 重置自动隐藏定时器
-										this.resetHideControlsTimer();
-										const comment = this.comments.find(c => c.id === commentId);
-										if (comment) {
-											// 计算新的点赞数
-											const newLikeCount = comment.isLiked ? comment.likeCount - 1 : comment.likeCount + 1;
-											// 先更新本地状态
-											comment.isLiked = !comment.isLiked;
-											comment.likeCount = newLikeCount;
-											
-											// 调用后端API更新点赞状态
-											uni.request({
-												url: `${API_BASE_URL}/comment/like/${commentId}`,
-												method: 'POST',
-												data: {
-													likeCount: newLikeCount
-												},
-												success: (res) => {
-													console.log('点赞状态更新成功:', res);
-													if (!res.data || !res.data.success) {
-														// 如果后端更新失败，恢复本地状态
-														comment.isLiked = !comment.isLiked;
-														comment.likeCount = comment.isLiked ? newLikeCount + 1 : newLikeCount - 1;
-														uni.showToast({
-															title: '点赞失败',
-															icon: 'none'
-														});
-													}
-												},
-												fail: (err) => {
-													console.log('点赞状态更新失败:', err);
-													// 如果网络错误，恢复本地状态
-													comment.isLiked = !comment.isLiked;
-													comment.likeCount = comment.isLiked ? newLikeCount + 1 : newLikeCount - 1;
-													uni.showToast({
-														title: '网络错误，点赞失败',
-														icon: 'none'
-													});
-												}
-											});
-										}
-									},
-			
-			// 发送评论
-									sendComment() {
-										// 重置自动隐藏定时器
-										this.resetHideControlsTimer();
-										// 去除首尾空格
-										const commentContent = this.newComment.trim();
-										
-										// 验证评论内容
-										if (!commentContent) {
-											uni.showToast({
-												title: '评论内容不能为空',
-												icon: 'none'
-											});
-											return;
-										}
-										
-										// 限制评论长度
-										if (commentContent.length > 200) {
-											uni.showToast({
-												title: '评论内容不能超过200字',
-												icon: 'none'
-											});
-											return;
-										}
-										
-										// 调用后端API发送评论
-										uni.request({
-											url: `${API_BASE_URL}/comment/add`,
-											method: 'POST',
-											data: {
-												dramaId: this.dramaId,
-												episodeId: this.currentEpisode.id,
-												userName: "当前用户", // 实际项目中应该从登录状态获取
-												content: commentContent
-											},
-											success: (res) => {
-												console.log('评论发送成功:', res);
-												if (res.data && res.data.success) {
-													// 清空输入框
-													this.newComment = "";
-													// 重新加载评论数据
-													this.loadComments();
-													// 显示成功提示
-													uni.showToast({
-														title: '评论成功',
-														icon: 'success',
-														duration: 1500
-													});
-													
-													// 自动滚动到顶部查看新评论
-													setTimeout(() => {
-														// 使用页面滚动到指定位置
-														uni.pageScrollTo({
-															scrollTop: 0,
-															duration: 300
-														});
-													}, 100);
-												} else {
-													// 显示失败提示
-													uni.showToast({
-														title: res.data.message || '评论失败',
-														icon: 'none'
-													});
-												}
-											},
-											fail: (err) => {
-												console.log('评论发送失败:', err);
-												// 显示失败提示
-												uni.showToast({
-													title: '网络错误，评论失败',
-													icon: 'none'
-												});
-											}
-										});
-									},
+      showComments() {
+        // 重置自动隐藏定时器
+        this.resetHideControlsTimer();
+        // 确保状态正确更新
+        this.showCommentsPanel = true;
+        this.showEpisodeList = false;
+        this.showSpeedMenu = false;
+
+        // 防止自动隐藏播放按钮
+        clearTimeout(this.hidePlayButtonTimer);
+        this.showPlayButton = false;
+      },
+
+// 隐藏评论面板
+      hideComments() {
+        // 重置自动隐藏定时器
+        this.resetHideControlsTimer();
+        // 确保状态正确更新
+        this.showCommentsPanel = false;
+        // 确保其他面板不会被意外影响
+        this.showSpeedMenu = false;
+      },
+
+// 切换剧集列表
+      toggleEpisodeList() {
+        // 重置自动隐藏定时器
+        this.resetHideControlsTimer();
+        // 使用$set确保状态正确更新
+        this.$set(this, 'showEpisodeList', !this.showEpisodeList);
+        this.$set(this, 'showCommentsPanel', false);
+        this.$set(this, 'showSpeedMenu', false);
+
+        // 防止自动隐藏播放按钮
+        clearTimeout(this.hidePlayButtonTimer);
+        this.showPlayButton = false;
+      },
+
+// 分享功能
+      onShare() {
+        // 重置自动隐藏定时器
+        this.resetHideControlsTimer();
+        uni.share({
+          provider: 'weixin',
+          scene: 'WXSceneSession',
+          type: 0,
+          title: `我正在看第${this.currentEpisode.episodeNumber}集：${this.currentEpisode.title}`,
+          desc: '精彩短剧，快来一起看！',
+          path: `/pages/player/player?id=${this.dramaId}&episodeNumber=${this.currentEpisode.episodeNumber}`,
+          imageUrl: '',
+          success: () => {
+            uni.showToast({
+              title: '分享成功',
+              icon: 'success'
+            });
+          },
+          fail: () => {
+            uni.showToast({
+              title: '分享失败',
+              icon: 'none'
+            });
+          }
+        });
+      },
+
+// 切换倍速菜单
+      toggleSpeedMenu() {
+        // 重置自动隐藏定时器
+        this.resetHideControlsTimer();
+        this.showSpeedMenu = !this.showSpeedMenu;
+        this.showEpisodeList = false;
+        this.showCommentsPanel = false;
+      },
+
+// 设置播放速度
+      setPlaybackRate(rate) {
+        // 重置自动隐藏定时器
+        this.resetHideControlsTimer();
+        this.playbackRate = rate;
+        this.videoContext.playbackRate(rate);
+        this.showSpeedMenu = false;
+        uni.showToast({
+          title: `${rate}x`,
+          icon: 'none'
+        });
+      },
+
+// 点赞评论
+      likeComment(commentId) {
+        // 重置自动隐藏定时器
+        this.resetHideControlsTimer();
+        const comment = this.comments.find(c => c.id === commentId);
+        if (comment) {
+          // 计算新的点赞数
+          const newLikeCount = comment.isLiked ? comment.likeCount - 1 : comment.likeCount + 1;
+          // 先更新本地状态
+          comment.isLiked = !comment.isLiked;
+          comment.likeCount = newLikeCount;
+
+          // 调用后端API更新点赞状态
+          uni.request({
+            url: `${API_BASE_URL}/comment/like/${commentId}`,
+            method: 'POST',
+            data: {
+              likeCount: newLikeCount
+            },
+            success: (res) => {
+              console.log('点赞状态更新成功:', res);
+              if (!res.data || !res.data.success) {
+                // 如果后端更新失败，恢复本地状态
+                comment.isLiked = !comment.isLiked;
+                comment.likeCount = comment.isLiked ? newLikeCount + 1 : newLikeCount - 1;
+                uni.showToast({
+                  title: '点赞失败',
+                  icon: 'none'
+                });
+              }
+            },
+            fail: (err) => {
+              console.log('点赞状态更新失败:', err);
+              // 如果网络错误，恢复本地状态
+              comment.isLiked = !comment.isLiked;
+              comment.likeCount = comment.isLiked ? newLikeCount + 1 : newLikeCount - 1;
+              uni.showToast({
+                title: '网络错误，点赞失败',
+                icon: 'none'
+              });
+            }
+          });
+        }
+      },
+
+// 发送评论
+      sendComment() {
+        // 重置自动隐藏定时器
+        this.resetHideControlsTimer();
+        // 去除首尾空格
+        const commentContent = this.newComment.trim();
+
+        // 验证评论内容
+        if (!commentContent) {
+          uni.showToast({
+            title: '评论内容不能为空',
+            icon: 'none'
+          });
+          return;
+        }
+
+        // 限制评论长度
+        if (commentContent.length > 200) {
+          uni.showToast({
+            title: '评论内容不能超过200字',
+            icon: 'none'
+          });
+          return;
+        }
+
+        // 调用后端API发送评论
+        uni.request({
+          url: `${API_BASE_URL}/comment/add`,
+          method: 'POST',
+          data: {
+            dramaId: this.dramaId,
+            episodeId: this.currentEpisode.id,
+            userName: "当前用户", // 实际项目中应该从登录状态获取
+            content: commentContent
+          },
+          success: (res) => {
+            console.log('评论发送成功:', res);
+            if (res.data && res.data.success) {
+              // 清空输入框
+              this.newComment = "";
+              // 重新加载评论数据
+              this.loadComments();
+              // 显示成功提示
+              uni.showToast({
+                title: '评论成功',
+                icon: 'success',
+                duration: 1500
+              });
+
+              // 自动滚动到顶部查看新评论
+              setTimeout(() => {
+                // 使用页面滚动到指定位置
+                uni.pageScrollTo({
+                  scrollTop: 0,
+                  duration: 300
+                });
+              }, 100);
+            } else {
+              // 显示失败提示
+              uni.showToast({
+                title: res.data.message || '评论失败',
+                icon: 'none'
+              });
+            }
+          },
+          fail: (err) => {
+            console.log('评论发送失败:', err);
+            // 显示失败提示
+            uni.showToast({
+              title: '网络错误，评论失败',
+              icon: 'none'
+            });
+          }
+        });
+      },
 			
 			// 视频播放结束事件
 			onVideoEnded() {
