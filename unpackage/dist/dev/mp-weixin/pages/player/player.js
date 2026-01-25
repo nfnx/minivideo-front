@@ -368,6 +368,20 @@ var _index = __webpack_require__(/*! ../../api/index.js */ 40);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 var _default = {
   data: function data() {
     return {
@@ -388,6 +402,8 @@ var _default = {
       videoContext: null,
       touchStartY: 0,
       touchEndY: 0,
+      // 轮播图相关状态
+      currentSwiperIndex: 0,
       // 新添加的状态
       isPlaying: true,
       isLiked: false,
@@ -436,7 +452,12 @@ var _default = {
    */
   onReady: function onReady() {
     // 获取视频上下文
-    this.videoContext = uni.createVideoContext('videoPlayer');
+    if (this.currentEpisode) {
+      this.videoContext = uni.createVideoContext('videoPlayer-' + this.currentEpisode.id);
+      // 开始播放视频
+      this.videoContext.play();
+      this.isPlaying = true;
+    }
     // 启动自动隐藏定时器
     this.resetHideControlsTimer();
   },
@@ -557,6 +578,13 @@ var _default = {
       if (episode) {
         // 保存当前剧集信息
         this.currentEpisode = episode;
+        // 查找对应集数的索引并更新轮播图位置
+        var index = this.episodes.findIndex(function (e) {
+          return e.episodeNumber === _this2.currentEpisodeNumber;
+        });
+        if (index !== -1) {
+          this.currentSwiperIndex = index;
+        }
 
         // 显示控制按钮
         this.showControls = true;
@@ -590,6 +618,8 @@ var _default = {
           // 延迟一小段时间确保暂停完成
           setTimeout(function () {
             try {
+              // 获取新的视频上下文
+              _this2.videoContext = uni.createVideoContext('videoPlayer-' + episode.id);
               // 设置播放位置为0（从头开始）
               _this2.videoContext.seek(0);
               // 重新设置播放速率
@@ -630,6 +660,13 @@ var _default = {
      */
     playSpecificEpisode: function playSpecificEpisode(episodeNumber) {
       this.currentEpisodeNumber = episodeNumber;
+      // 查找对应集数的索引并更新轮播图位置
+      var index = this.episodes.findIndex(function (e) {
+        return e.episodeNumber === episodeNumber;
+      });
+      if (index !== -1) {
+        this.currentSwiperIndex = index;
+      }
       this.updateCurrentEpisode();
       this.showEpisodeList = false;
     },
@@ -904,10 +941,6 @@ var _default = {
       // 重置控制按钮自动隐藏定时器
       this.resetHideControlsTimer();
     },
-    // 触摸开始事件
-    onTouchStart: function onTouchStart(e) {
-      this.touchStartY = e.touches[0].clientY;
-    },
     // 点击视频区域
     onVideoClick: function onVideoClick(e) {
       // 如果控制按钮隐藏，则显示它们
@@ -920,10 +953,31 @@ var _default = {
         this.togglePlayPause();
       }
     },
-    // 触摸结束事件
-    onTouchEnd: function onTouchEnd(e) {
-      this.touchEndY = e.changedTouches[0].clientY;
-      this.handleSwipeGesture();
+    // 轮播图切换事件
+    onSwiperTransition: function onSwiperTransition(e) {
+      // 滑动过程中，确保只有当前集在播放
+      // 这里可以添加滑动过程中的逻辑，例如控制视频暂停
+    },
+    onSwiperChange: function onSwiperChange(e) {
+      var newIndex = e.detail.current;
+      var episode = this.episodes[newIndex];
+      if (episode && episode.episodeNumber !== this.currentEpisodeNumber) {
+        // 先暂停当前视频
+        try {
+          this.videoContext.pause();
+        } catch (e) {
+          // 忽略暂停错误
+        }
+
+        // 更新剧集信息
+        this.currentEpisodeNumber = episode.episodeNumber;
+        this.updateCurrentEpisode();
+        uni.showToast({
+          title: "\u7B2C".concat(this.currentEpisodeNumber, "\u96C6"),
+          icon: 'none'
+        });
+      }
+      this.currentSwiperIndex = newIndex;
     },
     // 重置自动隐藏定时器
     resetHideControlsTimer: function resetHideControlsTimer() {
@@ -939,9 +993,12 @@ var _default = {
     },
     // 处理滑动手势
     handleSwipeGesture: function handleSwipeGesture() {
+      var _this7 = this;
       var deltaY = this.touchEndY - this.touchStartY;
       var swipeThreshold = 100; // 滑动阈值
 
+      // 启用过渡动画
+      this.carouselTransition = 'transform 0.3s ease-out';
       if (Math.abs(deltaY) > swipeThreshold) {
         // 关闭所有弹窗
         this.showEpisodeList = false;
@@ -949,19 +1006,36 @@ var _default = {
         this.showSpeedMenu = false;
         if (deltaY < 0) {
           // 向上滑动，下一集
-          this.playNextEpisode();
-          uni.showToast({
-            title: "\u7B2C".concat(this.currentEpisodeNumber, "\u96C6"),
-            icon: 'none'
-          });
+          if (this.currentEpisodeNumber < this.totalEpisodes) {
+            // 动画切换到下一集
+            this.carouselOffset = -window.innerHeight;
+            setTimeout(function () {
+              _this7.playNextEpisode();
+              _this7.carouselOffset = 0;
+              uni.showToast({
+                title: "\u7B2C".concat(_this7.currentEpisodeNumber, "\u96C6"),
+                icon: 'none'
+              });
+            }, 300);
+          }
         } else {
           // 向下滑动，上一集
-          this.playPreviousEpisode();
-          uni.showToast({
-            title: "\u7B2C".concat(this.currentEpisodeNumber, "\u96C6"),
-            icon: 'none'
-          });
+          if (this.currentEpisodeNumber > 1) {
+            // 动画切换到上一集
+            this.carouselOffset = window.innerHeight;
+            setTimeout(function () {
+              _this7.playPreviousEpisode();
+              _this7.carouselOffset = 0;
+              uni.showToast({
+                title: "\u7B2C".concat(_this7.currentEpisodeNumber, "\u96C6"),
+                icon: 'none'
+              });
+            }, 300);
+          }
         }
+      } else {
+        // 滑动距离不足，恢复原位
+        this.carouselOffset = 0;
       }
     },
     // 切换点赞状态
@@ -1113,7 +1187,7 @@ var _default = {
     },
     // 发送评论
     sendComment: function sendComment() {
-      var _this7 = this;
+      var _this8 = this;
       // 重置自动隐藏定时器
       this.resetHideControlsTimer();
       // 去除首尾空格
@@ -1152,9 +1226,9 @@ var _default = {
           console.log('评论发送成功:', res);
           if (res.data && res.data.success) {
             // 清空输入框
-            _this7.newComment = "";
+            _this8.newComment = "";
             // 重新加载评论数据
-            _this7.loadComments();
+            _this8.loadComments();
             // 显示成功提示
             uni.showToast({
               title: '评论成功',
@@ -1190,7 +1264,7 @@ var _default = {
     },
     // 加载评论数据
     loadComments: function loadComments() {
-      var _this8 = this;
+      var _this9 = this;
       // 从后端加载评论数据
       console.log('加载评论数据，dramaId:', this.dramaId, 'episodeId:', this.currentEpisode.id);
       uni.request({
@@ -1200,7 +1274,7 @@ var _default = {
           console.log('评论数据加载成功:', res);
           if (res.data && res.data.success && res.data.data) {
             // 更新评论数据
-            _this8.comments = res.data.data.map(function (comment) {
+            _this9.comments = res.data.data.map(function (comment) {
               return {
                 id: comment.id,
                 userName: comment.userName,
@@ -1211,7 +1285,7 @@ var _default = {
               };
             });
             // 更新评论数量
-            _this8.commentCount = res.data.count || _this8.comments.length;
+            _this9.commentCount = res.data.count || _this9.comments.length;
           }
         },
         fail: function fail(err) {

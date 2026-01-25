@@ -310,9 +310,9 @@ var _default = {
 
         // 使用api/favorite.js中的isFavorited方法检查收藏状态
         (0, _favorite.isFavorited)(_this4.dramaId).then(function (data) {
-          console.log('收藏状态检查成功:', data);
+          console.log('收藏状态检查成功this.isFavorited = data;:', data);
           _this4.isFavorited = data;
-          console.log('this.isFavorited', _this4.isFavorited);
+          console.log('this.isFavoritedthis.isFavorited = data;', _this4.isFavorited);
           resolve();
         }).catch(function (err) {
           console.log('收藏状态检查失败:', err);

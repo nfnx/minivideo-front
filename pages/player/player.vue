@@ -1,128 +1,142 @@
 <template>
 	<view class="player-container">
-		<!-- 视频播放器 -->
-    <view class="video-player" @touchstart="onTouchStart" @touchend="onTouchEnd" @click="onVideoClick">
-      <!-- 视频组件 -->
-      <video
-          id="videoPlayer"
-          :src="currentEpisode.videoUrl"
-          class="video"
-          @error="onVideoError"
-          @loadedmetadata="onVideoLoaded"
-          @play="onVideoPlay"
-          @pause="onVideoPause"
-          @ended="onVideoEnded"
-          @timeupdate="onVideoTimeUpdate"
-          object-fit="cover"
-          controls="false"
-          preload="metadata"
-          show-progress="false"
-          hide-progress="true"
-          show-center-play-btn="false"
-          show-play-btn="false"
-          show-fullscreen-btn="false"
-          show-volume-btn="false"
-          autoplay="true"
-          hide-fullscreen-btn="true"
-          hide-play-btn="true"
-          hide-volume-btn="true"
-        ></video>
-		
-			<!-- 视频覆盖层 -->
-			<view class="video-overlay" :class="{ 'controls-hidden': !showControls }">
-				<!-- 顶部导航栏 -->
-				<view class="top-bar" v-if="showControls">
-					<!-- 返回首页按钮 -->
-					<view class="back-home-button" @click="goBackHome">
-						<text class="back-icon">←</text>
-						<text class="back-text">首页</text>
-					</view>
-					<!-- 剧集标题 -->
-					<view class="episode-title">
-						<text>第{{ currentEpisode.episodeNumber }}集</text>
-					</view>
-					<!-- 占位 -->
-					<view class="placeholder"></view>
-				</view>
-				
-				<!-- 中央播放/暂停按钮 -->
-				<view class="play-pause-center" :class="{ 'show': showPlayButton }" @click.stop="togglePlayPause" v-if="showControls">
-					<text class="play-icon">{{ isPlaying ? '❚❚' : '▶' }}</text>
-				</view>
-				
-				<!-- 右侧功能按钮栏 -->
-				<view class="right-controls" v-if="showControls">
-					<!-- 点赞按钮 -->
-					<view class="control-item" @click.stop="toggleLike">
-						<text class="control-icon">{{ isLiked ? '❤️' : '🤍' }}</text>
-						<text class="control-text">{{ likeCount }}</text>
-					</view>
-					<!-- 评论按钮 -->
-					<view class="control-item" @click.stop="showComments">
-						<text class="control-icon">💬</text>
-						<text class="control-text">{{ commentCount }}</text>
-					</view>
-					<!-- 转发按钮 -->
-					<view class="control-item" @click.stop="onShare">
-						<text class="control-icon">🔄</text>
-						<text class="control-text">分享</text>
-					</view>
-					<!-- 选集按钮 -->
-					<view class="control-item" @click.stop="toggleEpisodeList">
-						<text class="control-icon">📺</text>
-						<text class="control-text">选集</text>
-					</view>
-				</view>
-				
-				<!-- 底部控制栏 -->
-				<view class="bottom-bar" v-if="showControls">
-					<!-- 剧集信息 -->
-					<view class="episode-info">
-						<text class="episode-name">{{ currentEpisode.title }}</text>
-						<text class="episode-desc">精彩内容，不容错过</text>
-					</view>
+		<!-- 视频轮播组件 -->
+		<swiper 
+			class="video-swiper" 
+			:vertical="true" 
+			:current="currentSwiperIndex" 
+			@change="onSwiperChange"
+			@transition="onSwiperTransition"
+			:duration="300"
+			:circular="false"
+			:indicator-dots="false"
+		>
+			<!-- 视频播放器列表 -->
+			<swiper-item v-for="(episode, index) in episodes" :key="episode.id">
+				<view class="video-player" @click="onVideoClick">
+					<!-- 视频组件 -->
+					<video
+								:id="'videoPlayer-' + episode.id"
+								:src="episode.videoUrl"
+								class="video"
+								@error="onVideoError"
+								@loadedmetadata="onVideoLoaded"
+								@play="onVideoPlay"
+								@pause="onVideoPause"
+								@ended="onVideoEnded"
+								@timeupdate="onVideoTimeUpdate"
+								object-fit="cover"
+								controls="false"
+								preload="metadata"
+								show-progress="false"
+								hide-progress="true"
+								show-center-play-btn="false"
+								show-play-btn="false"
+								show-fullscreen-btn="false"
+								show-volume-btn="false"
+								autoplay="false"
+								hide-fullscreen-btn="true"
+								hide-play-btn="true"
+								hide-volume-btn="true"
+							></video>
 					
-					<!-- 进度条 -->
-					<view class="progress-container" @click.stop>
-						<!-- 当前时间 -->
-						<text class="time-text">{{ currentTimeFormatted }}</text>
-						
-						<!-- 自定义进度条 -->
-					<view class="progress-bar">
-						<!-- 背景轨道 -->
-						<view class="progress-track" @click.stop="onProgressBarClick">
-							<!-- 缓存部分 -->
-							<view class="progress-buffered" :style="{ width: bufferedProgress + '%' }"></view>
-							<!-- 已播放部分 -->
-							<view class="progress-played" :style="{ width: progress + '%' }"></view>
-							<!-- 滑块 -->
-							<view class="progress-handle" :style="{ left: progress + '%' }" @touchstart.stop="onHandleTouchStart" @touchmove.stop="onHandleTouchMove" @touchend.stop="onHandleTouchEnd"></view>
+					<!-- 视频覆盖层 -->
+					<view class="video-overlay" :class="{ 'controls-hidden': !showControls }">
+						<!-- 顶部导航栏 -->
+						<view class="top-bar" v-if="showControls">
+							<!-- 返回首页按钮 -->
+							<view class="back-home-button" @click="goBackHome">
+								<text class="back-icon">←</text>
+								<text class="back-text">首页</text>
+							</view>
+							<!-- 剧集标题 -->
+							<view class="episode-title">
+								<text>第{{ currentEpisode.episodeNumber }}集</text>
+							</view>
+							<!-- 占位 -->
+							<view class="placeholder"></view>
 						</view>
-					</view>
+						
+						<!-- 中央播放/暂停按钮 -->
+						<view class="play-pause-center" :class="{ 'show': showPlayButton }" @click.stop="togglePlayPause" v-if="showControls">
+							<text class="play-icon">{{ isPlaying ? '❚❚' : '▶' }}</text>
+						</view>
+						
+						<!-- 右侧功能按钮栏 -->
+						<view class="right-controls" v-if="showControls">
+							<!-- 点赞按钮 -->
+							<view class="control-item" @click.stop="toggleLike">
+								<text class="control-icon">{{ isLiked ? '❤️' : '🤍' }}</text>
+								<text class="control-text">{{ likeCount }}</text>
+							</view>
+							<!-- 评论按钮 -->
+							<view class="control-item" @click.stop="showComments">
+								<text class="control-icon">💬</text>
+								<text class="control-text">{{ commentCount }}</text>
+							</view>
+							<!-- 转发按钮 -->
+							<view class="control-item" @click.stop="onShare">
+								<text class="control-icon">🔄</text>
+								<text class="control-text">分享</text>
+							</view>
+							<!-- 选集按钮 -->
+							<view class="control-item" @click.stop="toggleEpisodeList">
+								<text class="control-icon">📺</text>
+								<text class="control-text">选集</text>
+							</view>
+						</view>
+						
+						<!-- 底部控制栏 -->
+						<view class="bottom-bar" v-if="showControls">
+							<!-- 剧集信息 -->
+							<view class="episode-info">
+								<text class="episode-name">{{ currentEpisode.title }}</text>
+								<text class="episode-desc">精彩内容，不容错过</text>
+							</view>
 							
-						<!-- 总时长 -->
-						<text class="time-text">{{ durationFormatted }}</text>
-					</view>
-					
-					<!-- 倍速选择按钮 -->
-					<view class="speed-control" @click.stop="toggleSpeedMenu">
-						<text class="speed-text">{{ playbackRate }}x</text>
-						<!-- 倍速选择菜单 -->
-						<view class="speed-menu" v-if="showSpeedMenu">
-							<view 
-								v-for="rate in playbackRates" 
-								:key="rate"
-								class="speed-item"
-								:class="{ 'active': playbackRate === rate }"
-								@click.stop="setPlaybackRate(rate)"
-							>
-								<text>{{ rate }}x</text>
+							<!-- 进度条 -->
+							<view class="progress-container" @click.stop>
+								<!-- 当前时间 -->
+								<text class="time-text">{{ currentTimeFormatted }}</text>
+								
+								<!-- 自定义进度条 -->
+							<view class="progress-bar">
+								<!-- 背景轨道 -->
+								<view class="progress-track" @click.stop="onProgressBarClick">
+									<!-- 缓存部分 -->
+									<view class="progress-buffered" :style="{ width: bufferedProgress + '%' }"></view>
+									<!-- 已播放部分 -->
+									<view class="progress-played" :style="{ width: progress + '%' }"></view>
+									<!-- 滑块 -->
+									<view class="progress-handle" :style="{ left: progress + '%' }" @touchstart.stop="onHandleTouchStart" @touchmove.stop="onHandleTouchMove" @touchend.stop="onHandleTouchEnd"></view>
+								</view>
+							</view>
+												
+								<!-- 总时长 -->
+								<text class="time-text">{{ durationFormatted }}</text>
+							</view>
+							
+							<!-- 倍速选择按钮 -->
+							<view class="speed-control" @click.stop="toggleSpeedMenu">
+								<text class="speed-text">{{ playbackRate }}x</text>
+								<!-- 倍速选择菜单 -->
+								<view class="speed-menu" v-if="showSpeedMenu">
+										<view 
+											v-for="rate in playbackRates" 
+											:key="rate"
+											class="speed-item"
+											:class="{ 'active': playbackRate === rate }"
+											@click.stop="setPlaybackRate(rate)"
+										>
+											<text>{{ rate }}x</text>
+										</view>
+									</view>
 							</view>
 						</view>
 					</view>
 				</view>
-			</view>
-		</view>
+			</swiper-item>
+		</swiper>
 		
 		<!-- 剧集选择列表 -->
 		<view class="episode-list-container" :class="{ 'show': showEpisodeList }">
@@ -215,6 +229,9 @@
 					videoContext: null,
 					touchStartY: 0,
 					touchEndY: 0,
+				
+				// 轮播图相关状态
+				currentSwiperIndex: 0,
 					
 					// 新添加的状态
 					isPlaying: true,
@@ -232,18 +249,18 @@
 					// 自动隐藏定时器
 					hideControlsTimer: null,
 				
-            // 视频进度相关属性
-          currentTime: 0,
-          duration: 0,
-          progress: 0,
-          // 缓存进度
-          bufferedProgress: 0,
+				    // 视频进度相关属性
+				  currentTime: 0,
+				  duration: 0,
+				  progress: 0,
+				  // 缓存进度
+				  bufferedProgress: 0,
 
-            // 评论数据
-          comments: [],
-          newComment: ""
-			}
-		},
+				    // 评论数据
+				  comments: [],
+				  newComment: ""
+				}
+			},
 		/**
 		 * 页面加载时调用
 		 * @param {Object} options - 页面参数
@@ -266,7 +283,12 @@
 		 */
 		onReady() {
       // 获取视频上下文
-      this.videoContext = uni.createVideoContext('videoPlayer');
+      if (this.currentEpisode) {
+        this.videoContext = uni.createVideoContext('videoPlayer-' + this.currentEpisode.id);
+        // 开始播放视频
+        this.videoContext.play();
+        this.isPlaying = true;
+      }
       // 启动自动隐藏定时器
       this.resetHideControlsTimer();
     },
@@ -383,12 +405,17 @@
         if (episode) {
           // 保存当前剧集信息
           this.currentEpisode = episode;
-									
+          // 查找对应集数的索引并更新轮播图位置
+          const index = this.episodes.findIndex(e => e.episodeNumber === this.currentEpisodeNumber);
+          if (index !== -1) {
+            this.currentSwiperIndex = index;
+          }
+										
           // 显示控制按钮
           this.showControls = true;
           // 重置自动隐藏定时器
           this.resetHideControlsTimer();
-									
+										
           // 重置视频播放状态
           this.isPlaying = false;
           this.playbackRate = 1.0;
@@ -400,10 +427,10 @@
           this.bufferedProgress = 0;
           this.currentTime = 0;
           this.duration = 0;
-								
+									
           // 重新加载评论数据
           this.loadComments();
-								
+									
           // 重新加载视频并从头播放 - 优化播放控制顺序
           setTimeout(() => {
             try {
@@ -412,10 +439,12 @@
             } catch (e) {
               // 忽略暂停错误
             }
-									
+										
             // 延迟一小段时间确保暂停完成
             setTimeout(() => {
               try {
+                // 获取新的视频上下文
+                this.videoContext = uni.createVideoContext('videoPlayer-' + episode.id);
                 // 设置播放位置为0（从头开始）
                 this.videoContext.seek(0);
                 // 重新设置播放速率
@@ -456,6 +485,11 @@
 			 */
 			playSpecificEpisode(episodeNumber) {
 				this.currentEpisodeNumber = episodeNumber;
+				// 查找对应集数的索引并更新轮播图位置
+				const index = this.episodes.findIndex(e => e.episodeNumber === episodeNumber);
+				if (index !== -1) {
+					this.currentSwiperIndex = index;
+				}
 				this.updateCurrentEpisode();
 				this.showEpisodeList = false;
 			},
@@ -739,10 +773,6 @@
         // 重置控制按钮自动隐藏定时器
         this.resetHideControlsTimer();
       },
-      // 触摸开始事件
-      onTouchStart(e) {
-        this.touchStartY = e.touches[0].clientY;
-      },
       // 点击视频区域
       onVideoClick(e) {
         // 如果控制按钮隐藏，则显示它们
@@ -755,10 +785,31 @@
           this.togglePlayPause();
         }
       },
-      // 触摸结束事件
-      onTouchEnd(e) {
-        this.touchEndY = e.changedTouches[0].clientY;
-        this.handleSwipeGesture();
+      // 轮播图切换事件
+      onSwiperTransition(e) {
+        // 滑动过程中，确保只有当前集在播放
+        // 这里可以添加滑动过程中的逻辑，例如控制视频暂停
+      },
+      onSwiperChange(e) {
+        const newIndex = e.detail.current;
+        const episode = this.episodes[newIndex];
+        if (episode && episode.episodeNumber !== this.currentEpisodeNumber) {
+          // 先暂停当前视频
+          try {
+            this.videoContext.pause();
+          } catch (e) {
+            // 忽略暂停错误
+          }
+          
+          // 更新剧集信息
+          this.currentEpisodeNumber = episode.episodeNumber;
+          this.updateCurrentEpisode();
+          uni.showToast({
+            title: `第${this.currentEpisodeNumber}集`,
+            icon: 'none'
+          });
+        }
+        this.currentSwiperIndex = newIndex;
       },
       // 重置自动隐藏定时器
       resetHideControlsTimer() {
@@ -776,6 +827,9 @@
 				const deltaY = this.touchEndY - this.touchStartY;
 				const swipeThreshold = 100; // 滑动阈值
 				
+				// 启用过渡动画
+				this.carouselTransition = 'transform 0.3s ease-out';
+				
 				if (Math.abs(deltaY) > swipeThreshold) {
 					// 关闭所有弹窗
 					this.showEpisodeList = false;
@@ -784,19 +838,36 @@
 					
 					if (deltaY < 0) {
 						// 向上滑动，下一集
-						this.playNextEpisode();
-						uni.showToast({
-							title: `第${this.currentEpisodeNumber}集`,
-							icon: 'none'
-						});
+						if (this.currentEpisodeNumber < this.totalEpisodes) {
+							// 动画切换到下一集
+							this.carouselOffset = -window.innerHeight;
+							setTimeout(() => {
+								this.playNextEpisode();
+								this.carouselOffset = 0;
+								uni.showToast({
+									title: `第${this.currentEpisodeNumber}集`,
+									icon: 'none'
+								});
+							}, 300);
+						}
 					} else {
 						// 向下滑动，上一集
-						this.playPreviousEpisode();
-						uni.showToast({
-							title: `第${this.currentEpisodeNumber}集`,
-							icon: 'none'
-						});
+						if (this.currentEpisodeNumber > 1) {
+							// 动画切换到上一集
+							this.carouselOffset = window.innerHeight;
+							setTimeout(() => {
+								this.playPreviousEpisode();
+								this.carouselOffset = 0;
+								uni.showToast({
+									title: `第${this.currentEpisodeNumber}集`,
+									icon: 'none'
+								});
+							}, 300);
+						}
 					}
+				} else {
+					// 滑动距离不足，恢复原位
+					this.carouselOffset = 0;
 				}
 			},
 
@@ -1093,6 +1164,13 @@
 		position: relative;
 	}
 	
+	/* 视频轮播容器 */
+	.video-swiper {
+		width: 100%;
+		height: 100vh;
+		touch-action: pan-y;
+	}
+	
 	/* 视频播放器 - 占满全屏 */
 	.video-player {
 		width: 100%;
@@ -1100,6 +1178,25 @@
 		position: relative;
 		background-color: #000;
 		touch-action: pan-y;
+	}
+	
+	/* 确保页面根元素也是黑色背景 */
+	page {
+		background-color: #000;
+	}
+	
+	/* 确保所有可能的滚动区域都是黑色背景 */
+	::-webkit-scrollbar {
+		background-color: #000;
+	}
+	
+	::-webkit-scrollbar-thumb {
+		background-color: rgba(255, 255, 255, 0.2);
+		border-radius: 10rpx;
+	}
+	
+	::-webkit-scrollbar-track {
+		background-color: #000;
 	}
 	
 	.video {
