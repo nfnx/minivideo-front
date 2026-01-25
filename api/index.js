@@ -50,7 +50,6 @@ const getApiResult = async (apiCall, fallbackData = null) => {
     const result = await apiCall;
     // 处理不同的API返回格式
     if (result && typeof result === 'object') {
-      // 如果API返回的是包含success字段的标准格式
       if (result.success !== undefined) {
         return result.data;
       }

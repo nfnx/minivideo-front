@@ -162,9 +162,9 @@
 					// 使用api/favorite.js中的isFavorited方法检查收藏状态
 					isFavorited(this.dramaId)
 						.then((data) => {
-							console.log('收藏状态检查成功:', data);
+							console.log('收藏状态检查成功this.isFavorited = data;:', data);
 							this.isFavorited = data;
-              console.log('this.isFavorited',this.isFavorited)
+              console.log('this.isFavoritedthis.isFavorited = data;',this.isFavorited)
 							resolve();
 						})
 						.catch((err) => {
