@@ -409,7 +409,7 @@ var _default = {
       // 当前轮播索引
 
       // ========== 播放控制 ==========
-      isPlaying: true,
+      isPlaying: false,
       // 是否正在播放
       isLiked: false,
       // 是否点赞
@@ -569,6 +569,12 @@ var _default = {
         if (episode && episode.id) {
           var videoId = 'videoPlayer-' + episode.id;
           _this4.videoContexts[videoId] = uni.createVideoContext(videoId);
+          // 立即暂停视频，防止自动播放
+          try {
+            _this4.videoContexts[videoId].pause();
+          } catch (e) {
+            console.log('暂停视频失败:', e);
+          }
         }
       });
     },
@@ -1006,12 +1012,8 @@ var _default = {
     onVideoLoaded: function onVideoLoaded(e) {
       console.log('视频加载成功:', e);
       this.playStatus = '加载成功';
-      this.isPlaying = true;
       this.duration = e.detail.duration; // 获取总时长
-      uni.showToast({
-        title: '视频加载成功',
-        icon: 'success'
-      });
+      // 移除自动设置isPlaying为true的逻辑，由播放控制逻辑管理
     },
     /**
      * 视频播放时间更新
