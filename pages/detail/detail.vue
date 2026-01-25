@@ -163,7 +163,7 @@
 					isFavorited(this.dramaId)
 						.then((data) => {
 							console.log('收藏状态检查成功:', data);
-							this.isFavorited = data.data;
+							this.isFavorited = data;
               console.log('this.isFavorited',this.isFavorited)
 							resolve();
 						})

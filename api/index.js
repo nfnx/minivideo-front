@@ -2,7 +2,7 @@
 
 // 基础配置
 // 注意：在真机调试时，请将 localhost 改为开发机的实际 IP 地址
-const API_BASE_URL = 'http://192.168.3.238:8081/api/v1';
+const API_BASE_URL = 'http://192.168.3.242:8081/api/v1';
 // const API_BASE_URL = 'http://localhost:8081/api/v1';
 
 // 请求封装
@@ -50,8 +50,8 @@ const getApiResult = async (apiCall, fallbackData = null) => {
     const result = await apiCall;
     // 处理不同的API返回格式
     if (result && typeof result === 'object') {
-      // 如果API返回的是包含success和data字段的标准格式
-      if (result.success && result.data) {
+      // 如果API返回的是包含success字段的标准格式
+      if (result.success !== undefined) {
         return result.data;
       }
       // 如果API返回的是包含categories字段的分类格式

@@ -11921,7 +11921,7 @@ var _typeof2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/hel
 
 // 基础配置
 // 注意：在真机调试时，请将 localhost 改为开发机的实际 IP 地址
-var API_BASE_URL = 'http://192.168.3.238:8081/api/v1';
+var API_BASE_URL = 'http://192.168.3.242:8081/api/v1';
 // const API_BASE_URL = 'http://localhost:8081/api/v1';
 
 // 请求封装
@@ -11987,7 +11987,7 @@ var getApiResult = /*#__PURE__*/function () {
               _context.next = 12;
               break;
             }
-            if (!(result.success && result.data)) {
+            if (!(result.success !== undefined)) {
               _context.next = 8;
               break;
             }
