@@ -438,17 +438,25 @@ export default {
         setTimeout(() => {
           try {
             const videoId = 'videoPlayer-' + episode.id;
+            // 确保视频上下文存在
+            if (!this.videoContexts[videoId]) {
+              this.videoContexts[videoId] = uni.createVideoContext(videoId);
+            }
             this.videoContext = this.videoContexts[videoId];
             if (this.videoContext) {
+              console.log('尝试播放视频:', videoId);
               this.videoContext.seek(0); // 回到开头
               this.videoContext.playbackRate(this.playbackRate); // 设置倍速
               this.videoContext.play(); // 开始播放
               this.isPlaying = true;
+              console.log('视频播放命令已发送');
+            } else {
+              console.log('视频上下文不存在:', videoId);
             }
           } catch (e) {
             console.log('视频播放控制错误:', e);
           }
-        }, 200);
+        }, 500); // 调整延迟时间，确保视频元素完全渲染
       }
     },
 
@@ -458,6 +466,11 @@ export default {
     playPreviousEpisode() {
       if (this.currentEpisodeNumber > 1) {
         this.currentEpisodeNumber--;
+        // 更新轮播图索引
+        const index = this.episodes.findIndex(e => e.episodeNumber === this.currentEpisodeNumber);
+        if (index !== -1) {
+          this.currentSwiperIndex = index;
+        }
         this.updateCurrentEpisode();
       }
     },
@@ -468,6 +481,11 @@ export default {
     playNextEpisode() {
       if (this.currentEpisodeNumber < this.totalEpisodes) {
         this.currentEpisodeNumber++;
+        // 更新轮播图索引
+        const index = this.episodes.findIndex(e => e.episodeNumber === this.currentEpisodeNumber);
+        if (index !== -1) {
+          this.currentSwiperIndex = index;
+        }
         this.updateCurrentEpisode();
       }
     },
@@ -837,7 +855,14 @@ export default {
     onVideoEnded() {
       console.log('视频播放结束');
       this.isPlaying = false;
-      uni.showToast({ title: '当前集播放完毕', icon: 'none' });
+      uni.showToast({ title: '当前集播放完毕', icon: 'none', duration: 500 });
+      
+      // 自动播放下一集
+      if (this.currentEpisodeNumber < this.totalEpisodes) {
+        setTimeout(() => {
+          this.playNextEpisode();
+        }, 500); // 延迟500ms切换，让用户看到播放完毕的提示
+      }
     },
 
     // ======================================

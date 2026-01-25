@@ -639,25 +639,41 @@ var _default = {
         setTimeout(function () {
           try {
             var videoId = 'videoPlayer-' + episode.id;
+            // 确保视频上下文存在
+            if (!_this5.videoContexts[videoId]) {
+              _this5.videoContexts[videoId] = uni.createVideoContext(videoId);
+            }
             _this5.videoContext = _this5.videoContexts[videoId];
             if (_this5.videoContext) {
+              console.log('尝试播放视频:', videoId);
               _this5.videoContext.seek(0); // 回到开头
               _this5.videoContext.playbackRate(_this5.playbackRate); // 设置倍速
               _this5.videoContext.play(); // 开始播放
               _this5.isPlaying = true;
+              console.log('视频播放命令已发送');
+            } else {
+              console.log('视频上下文不存在:', videoId);
             }
           } catch (e) {
             console.log('视频播放控制错误:', e);
           }
-        }, 200);
+        }, 500); // 调整延迟时间，确保视频元素完全渲染
       }
     },
     /**
      * 播放上一集
      */
     playPreviousEpisode: function playPreviousEpisode() {
+      var _this6 = this;
       if (this.currentEpisodeNumber > 1) {
         this.currentEpisodeNumber--;
+        // 更新轮播图索引
+        var index = this.episodes.findIndex(function (e) {
+          return e.episodeNumber === _this6.currentEpisodeNumber;
+        });
+        if (index !== -1) {
+          this.currentSwiperIndex = index;
+        }
         this.updateCurrentEpisode();
       }
     },
@@ -665,8 +681,16 @@ var _default = {
      * 播放下一集
      */
     playNextEpisode: function playNextEpisode() {
+      var _this7 = this;
       if (this.currentEpisodeNumber < this.totalEpisodes) {
         this.currentEpisodeNumber++;
+        // 更新轮播图索引
+        var index = this.episodes.findIndex(function (e) {
+          return e.episodeNumber === _this7.currentEpisodeNumber;
+        });
+        if (index !== -1) {
+          this.currentSwiperIndex = index;
+        }
         this.updateCurrentEpisode();
       }
     },
@@ -729,7 +753,7 @@ var _default = {
      * 切换播放/暂停状态
      */
     togglePlayPause: function togglePlayPause() {
-      var _this6 = this;
+      var _this8 = this;
       // 关闭弹窗
       if (this.showCommentsPanel || this.showEpisodeList) {
         this.showCommentsPanel = false;
@@ -749,7 +773,7 @@ var _default = {
       // 自动隐藏播放按钮
       clearTimeout(this.hidePlayButtonTimer);
       this.hidePlayButtonTimer = setTimeout(function () {
-        _this6.showPlayButton = false;
+        _this8.showPlayButton = false;
       }, 1500);
 
       // 重置控制栏隐藏定时器
@@ -773,10 +797,10 @@ var _default = {
      * 重置控制栏自动隐藏定时器
      */
     resetHideControlsTimer: function resetHideControlsTimer() {
-      var _this7 = this;
+      var _this9 = this;
       clearTimeout(this.hideControlsTimer);
       this.hideControlsTimer = setTimeout(function () {
-        _this7.showControls = false;
+        _this9.showControls = false;
       }, 2000);
     },
     /**
@@ -907,7 +931,7 @@ var _default = {
      * @param {Object} e - 触摸事件对象
      */
     onHandleTouchMove: function onHandleTouchMove(e) {
-      var _this8 = this;
+      var _this10 = this;
       var touchX = e.touches[0].clientX;
       var deltaX = touchX - this.touchStartX;
 
@@ -916,11 +940,11 @@ var _default = {
       progressBar.boundingClientRect(function (rect) {
         if (rect) {
           var percentChange = deltaX / rect.width * 100;
-          var newValue = _this8.touchStartProgress + percentChange;
+          var newValue = _this10.touchStartProgress + percentChange;
           newValue = Math.max(0, Math.min(100, newValue));
-          _this8.progress = newValue;
-          if (_this8.duration > 0) {
-            _this8.currentTime = newValue * _this8.duration / 100;
+          _this10.progress = newValue;
+          if (_this10.duration > 0) {
+            _this10.currentTime = newValue * _this10.duration / 100;
           }
         }
       }).exec();
@@ -947,7 +971,7 @@ var _default = {
      * @param {Object} e - 错误事件对象
      */
     onVideoError: function onVideoError(e) {
-      var _this9 = this;
+      var _this11 = this;
       console.log('视频播放错误 - 错误对象:', e);
       console.log('视频播放错误 - 错误类型:', e.detail ? e.detail.errMsg : '未知错误');
       console.log('当前视频URL:', this.currentEpisode.videoUrl);
@@ -963,8 +987,8 @@ var _default = {
 
         // 重新初始化视频上下文
         setTimeout(function () {
-          var videoId = 'videoPlayer-' + _this9.currentEpisode.id;
-          _this9.videoContext = _this9.videoContexts[videoId] || uni.createVideoContext(videoId);
+          var videoId = 'videoPlayer-' + _this11.currentEpisode.id;
+          _this11.videoContext = _this11.videoContexts[videoId] || uni.createVideoContext(videoId);
         }, 100);
       } else {
         this.playStatus = '播放错误';
@@ -1028,12 +1052,21 @@ var _default = {
      * 视频播放结束
      */
     onVideoEnded: function onVideoEnded() {
+      var _this12 = this;
       console.log('视频播放结束');
       this.isPlaying = false;
       uni.showToast({
         title: '当前集播放完毕',
-        icon: 'none'
+        icon: 'none',
+        duration: 500
       });
+
+      // 自动播放下一集
+      if (this.currentEpisodeNumber < this.totalEpisodes) {
+        setTimeout(function () {
+          _this12.playNextEpisode();
+        }, 500); // 延迟500ms切换，让用户看到播放完毕的提示
+      }
     },
     // ======================================
     // ========== 选集列表相关方法 ==========
@@ -1075,7 +1108,7 @@ var _default = {
      * 加载评论数据
      */
     loadComments: function loadComments() {
-      var _this10 = this;
+      var _this13 = this;
       console.log('加载评论数据，dramaId:', this.dramaId, 'episodeId:', this.currentEpisode.id);
       uni.request({
         url: "".concat(_index.API_BASE_URL, "/comment/drama/").concat(this.dramaId, "/episode/").concat(this.currentEpisode.id),
@@ -1083,7 +1116,7 @@ var _default = {
         success: function success(res) {
           console.log('评论数据加载成功:', res);
           if (res.data && res.data.success && res.data.data) {
-            _this10.comments = res.data.data.map(function (comment) {
+            _this13.comments = res.data.data.map(function (comment) {
               return {
                 id: comment.id,
                 userName: comment.userName,
@@ -1093,7 +1126,7 @@ var _default = {
                 isLiked: comment.isLiked
               };
             });
-            _this10.commentCount = res.data.count || _this10.comments.length;
+            _this13.commentCount = res.data.count || _this13.comments.length;
           }
         },
         fail: function fail(err) {
@@ -1152,7 +1185,7 @@ var _default = {
      * 发送评论
      */
     sendComment: function sendComment() {
-      var _this11 = this;
+      var _this14 = this;
       this.resetHideControlsTimer();
       var commentContent = this.newComment.trim();
 
@@ -1185,8 +1218,8 @@ var _default = {
         success: function success(res) {
           console.log('评论发送成功:', res);
           if (res.data && res.data.success) {
-            _this11.newComment = ""; // 清空输入
-            _this11.loadComments(); // 重新加载评论
+            _this14.newComment = ""; // 清空输入
+            _this14.loadComments(); // 重新加载评论
             uni.showToast({
               title: '评论成功',
               icon: 'success',
