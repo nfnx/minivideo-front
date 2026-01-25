@@ -179,11 +179,11 @@ export default {
 		},
 		
 		// 跳转到详情页
-			goToDetail(dramaId, cover) {
-				uni.navigateTo({
-					url: `/pages/detail/detail?id=${dramaId}&cover=${encodeURIComponent(cover)}`
-				});
-			},
+    goToDetail(dramaId, cover) {
+      uni.navigateTo({
+        url: `/pages/detail/detail?id=${dramaId}&cover=${encodeURIComponent(cover)}`
+      });
+    },
 		
 		// 加载搜索历史
 		loadSearchHistory() {
