@@ -31,6 +31,7 @@
             <text class="swiper-item-info">index: {{ index }}</text>
             <text class="swiper-item-info">SwiperIndex: {{ getSwiperIndex() }}</text>
             <text class="swiper-item-info">OriginIndex: {{ getOriginIndex(index) }}</text>
+            <text class="swiper-item-info">Current: {{ current }}</text>
           </view>
         </swiper-item>
       </swiper>
@@ -70,71 +71,27 @@
               <text class="swiper-item-info">index: {{ index }}</text>
               <text class="swiper-item-info">videoSwiperIndex: {{ videoSwiperIndex }}</text>
               <text class="swiper-item-info">VideoOriginIndex: {{ getVideoOriginIndex(index) }}</text>
+              <text class="swiper-item-info">Current: {{ videoCurrent }}</text>
             </view>
           </swiper-item>
         </swiper>
       </view>
       
-      <!-- Swiper属性信息 -->
-      <view class="swiper-info">
-        <text class="info-title">Swiper属性变化</text>
-        <view class="info-item">
-          <span>当前索引:</span>
-          <span>{{ current }}</span>
+      <!-- Swiper控制区域 -->
+      <view class="control-section">
+        <text class="section-title">Swiper控制</text>
+        <view class="control-group">
+          <text class="control-label">普通Swiper Current:</text>
+          <input type="number" v-model="inputCurrent" placeholder="输入0-2" class="control-input" />
+          <button @click="setCurrent" class="control-button">确定</button>
         </view>
-        <view class="info-item">
-          <span>是否自动播放:</span>
-          <span>{{ autoplay }}</span>
-        </view>
-        <view class="info-item">
-          <span>自动播放间隔:</span>
-          <span>{{ interval }}ms</span>
-        </view>
-        <view class="info-item">
-          <span>切换时长:</span>
-          <span>{{ duration }}ms</span>
-        </view>
-        <view class="info-item">
-          <span>是否循环:</span>
-          <span>{{ circular }}</span>
-        </view>
-        <view class="info-item">
-          <span>是否垂直:</span>
-          <span>{{ vertical }}</span>
-        </view>
-        <view class="info-item">
-          <span>是否显示指示器:</span>
-          <span>{{ indicatorDots }}</span>
-        </view>
-        <view class="info-item">
-          <span>指示器颜色:</span>
-          <span>{{ indicatorColor }}</span>
-        </view>
-        <view class="info-item">
-          <span>激活指示器颜色:</span>
-          <span>{{ indicatorActiveColor }}</span>
-        </view>
-        <view class="info-item">
-          <span>前边距:</span>
-          <span>{{ previousMargin }}</span>
-        </view>
-        <view class="info-item">
-          <span>后边距:</span>
-          <span>{{ nextMargin }}</span>
-        </view>
-        <view class="info-item">
-          <span>同时显示个数:</span>
-          <span>{{ displayMultipleItems }}</span>
-        </view>
-        <view class="info-item">
-          <span>跳过隐藏布局:</span>
-          <span>{{ skipHiddenItemLayout }}</span>
-        </view>
-        <view class="info-item">
-          <span>缓动函数:</span>
-          <span>{{ easingFunction }}</span>
+        <view class="control-group">
+          <text class="control-label">视频Swiper Current:</text>
+          <input type="number" v-model="inputVideoCurrent" placeholder="输入0-2" class="control-input" />
+          <button @click="setVideoCurrent" class="control-button">确定</button>
         </view>
       </view>
+      
     </view>
   </view>
 </template>
@@ -194,7 +151,11 @@ export default {
       videoOriginIndex: 0,
       
       // 当前在videoSwiperItems中的索引（0/1/2）
-      videoSwiperIndex: 0
+      videoSwiperIndex: 0,
+      
+      // 控制输入框
+      inputCurrent: '',
+      inputVideoCurrent: ''
     }
   },
   onLoad() {
@@ -205,22 +166,6 @@ export default {
     this.logSwiperProps('初始化');
   },
   methods: {
-
-    loadOriginVideoDatas() {
-      uni.request({
-        url: `${API_BASE_URL}/episode/list/${this.dramaId}`,
-        method: 'GET',
-        success: (res) => {
-          console.log('剧集列表请求成功:', res);
-          this.originVideoDatas = res.data.data;
-          this.initVideoSwiperItems();
-          console.log('剧集列表:', this.originVideoDatas);
-        },
-        fail: (err) => {
-          console.log('剧集列表请求失败:', err);
-        }
-      });
-    },
 
     // 初始化swiperItems（显示3个item：当前、上一、下一）
     initSwiperItems() {
@@ -334,25 +279,23 @@ export default {
       console.log('[Swiper AnimationFinish] 动画结束事件:', e.detail);
       this.logSwiperProps('动画结束');
     },
-    
-    // 视频Swiper相关方法
-    // 初始化视频Swiper数据
-    initVideoSwiperData() {
-      if (this.originVideoDatas.length === 0) {
-        // 模拟生成视频数据
-        this.originVideoDatas = [];
-        for (let i = 0; i < 20; i++) {
-          this.originVideoDatas.push({
-            id: i + 1,
-            title: `视频 ${i + 1}`,
-            videoUrl: `https://example.com/video${i + 1}.mp4`
-          });
+
+    loadOriginVideoDatas() {
+      uni.request({
+        url: `${API_BASE_URL}/episode/list/${this.dramaId}`,
+        method: 'GET',
+        success: (res) => {
+          console.log('剧集列表请求成功:', res);
+          this.originVideoDatas = res.data.data;
+          this.initVideoSwiperItems();
+          console.log('剧集列表:', this.originVideoDatas);
+        },
+        fail: (err) => {
+          console.log('剧集列表请求失败:', err);
         }
-        console.log('生成的originVideoDatas:', this.originVideoDatas);
-      }
-      this.initVideoSwiperItems();
+      });
     },
-    
+
     // 初始化视频swiperItems（显示3个item：当前、上一、下一）
     initVideoSwiperItems() {
       const videoList = [];
@@ -431,6 +374,34 @@ export default {
         videoOriginIndex: this.videoOriginIndex,
         videoSwiperIndex: this.videoSwiperIndex
       });
+    },
+    
+    // 设置普通Swiper的Current值
+    setCurrent() {
+      const value = parseInt(this.inputCurrent);
+      if (value >= 0 && value <= 2) {
+        this.current = value;
+        console.log('设置普通Swiper Current:', value);
+      } else {
+        uni.showToast({
+          title: '请输入0-2之间的数字',
+          icon: 'none'
+        });
+      }
+    },
+    
+    // 设置视频Swiper的Current值
+    setVideoCurrent() {
+      const value = parseInt(this.inputVideoCurrent);
+      if (value >= 0 && value <= 2) {
+        this.videoCurrent = value;
+        console.log('设置视频Swiper Current:', value);
+      } else {
+        uni.showToast({
+          title: '请输入0-2之间的数字',
+          icon: 'none'
+        });
+      }
     }
   }
 }
@@ -481,7 +452,7 @@ export default {
 /* Swiper样式 */
 .swiper {
   width: 100%;
-  height: 300rpx;
+  height: 45vh;
   margin-bottom: 20rpx;
   background-color: #fff;
   border-radius: 10rpx;
@@ -490,7 +461,7 @@ export default {
 
 /* 视频Swiper样式 */
 .video-swiper {
-  height: 400rpx;
+  height: 45vh;
 }
 
 .video-swiper-item {
@@ -511,6 +482,55 @@ export default {
   color: #333;
   margin: 15rpx 0;
   text-align: center;
+}
+
+/* 控制区域样式 */
+.control-section {
+  margin-bottom: 30rpx;
+  padding: 20rpx;
+  background-color: #fff;
+  border-radius: 10rpx;
+  box-shadow: 0 2rpx 10rpx rgba(0, 0, 0, 0.05);
+}
+
+.control-group {
+  display: flex;
+  align-items: center;
+  margin-bottom: 20rpx;
+  flex-wrap: wrap;
+}
+
+.control-label {
+  font-size: 26rpx;
+  color: #333;
+  margin-right: 15rpx;
+  min-width: 200rpx;
+}
+
+.control-input {
+  flex: 1;
+  height: 60rpx;
+  border: 2rpx solid #e0e0e0;
+  border-radius: 8rpx;
+  padding: 0 15rpx;
+  font-size: 26rpx;
+  margin-right: 15rpx;
+  margin-bottom: 10rpx;
+}
+
+.control-button {
+  height: 60rpx;
+  padding: 0 30rpx;
+  background-color: #007aff;
+  color: white;
+  border: none;
+  border-radius: 8rpx;
+  font-size: 26rpx;
+  margin-bottom: 10rpx;
+}
+
+.control-button:hover {
+  background-color: #0066cc;
 }
 
 .swiper-item {
