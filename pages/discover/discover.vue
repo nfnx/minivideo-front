@@ -40,7 +40,7 @@
               <!-- 功能按钮 -->
               <view class="video-actions">
                 <view class="action-button" @click="handleLike">
-                  <text class="action-icon">❤️</text>
+                  <text class="action-icon">{{ episodeLikes[videoOriginIndex] ? '❤️' : '🤍' }}</text>
                   <text class="action-text">{{ episodeLikeCount || 0 }}</text>
                 </view>
                 <view class="action-button" @click="handleComment">
@@ -48,8 +48,8 @@
                   <text class="action-text">{{ comments.length || 0 }}</text>
                 </view>
                 <view class="action-button" @click="handleFavorite">
-                  <text class="action-icon">{{ episodeIsCollect ? '⭐' : '☆' }}</text>
-                  <text class="action-text">收藏</text>
+                  <text class="action-icon">{{ episodeCollects[videoOriginIndex] ? '⭐' : '☆' }}</text>
+                  <text class="action-text">{{ episodeIsCollectCount || 0 }}</text>
                 </view>
                 <view class="action-button" @click="handleShare">
                   <text class="action-icon">🔗</text>
@@ -116,11 +116,12 @@
 
 <script>
 import {API_BASE_URL} from "../../api";
+import {addFavorite, removeFavorite} from "../../api/favorite";
 
 export default {
   data() {
     return {
-      dramaId: 1,
+      dramaId: 19,
 
       // 视频Swiper属性
       videoCurrent: 0,
@@ -128,7 +129,7 @@ export default {
       videoInterval: 3000,
       videoDuration: 500,
       videoCircular: true,
-      videoVertical: false,
+      videoVertical: true,
       videoIndicatorDots: true,
 
       originVideoDatas: [],
@@ -153,13 +154,19 @@ export default {
       episodeLikeCount: 0,
 
       // 当前集是否收藏
-      episodeIsCollect: false,
+      episodeIsCollectCount: 0,
       
       // 评论弹窗显示状态
       showCommentModal: false,
       
       // 新评论内容
       newComment: '',
+
+      // 点赞详情
+      episodeLikes: [],
+
+      // 收藏详情
+      episodeCollects: []
     }
   },
   onLoad() {
@@ -173,6 +180,14 @@ export default {
         success: (res) => {
           console.log('剧集列表请求成功:', res);
           this.originVideoDatas = res.data.data;
+          if (this.episodeLikes.length === 0) {
+            this.originVideoDatas.forEach(() => { this.episodeLikes.push(false) })
+            console.log('剧集点赞详情:', this.episodeLikes);
+          }
+          if (this.episodeCollects.length === 0) {
+            this.originVideoDatas.forEach(() => { this.episodeCollects.push(false) })
+            console.log('剧集收藏详情:', this.episodeCollects);
+          }
           this.initVideoSwiperItems();
           console.log('剧集列表:', this.originVideoDatas);
         },
@@ -203,7 +218,7 @@ export default {
       this.episodeLikeCount = this.originVideoDatas[this.videoOriginIndex].likeCount;
 
       // 获取本集收藏状态
-      this.episodeIsCollect = this.originVideoDatas[this.videoOriginIndex].collect;
+      this.episodeIsCollectCount = this.originVideoDatas[this.videoOriginIndex].collect;
     },
 
     // 视频Swiper切换事件
@@ -404,7 +419,17 @@ export default {
     // 处理点赞
     handleLike() {
       const episodeNumber = this.videoOriginIndex + 1;
-      const newLikeCount = this.episodeLikeCount + 1;
+      let newLikeCount = 0;
+      if (this.episodeLikes[this.videoOriginIndex]) {
+        // 取消点赞
+        newLikeCount = this.episodeLikeCount - 1;
+      } else {
+        // 点赞
+        newLikeCount = this.episodeLikeCount + 1;
+      }
+
+      // 图标变色
+      this.episodeLikes[this.videoOriginIndex] = !this.episodeLikes[this.videoOriginIndex];
 
       uni.request({
         url: `${API_BASE_URL}/episode/update-like-count/${this.dramaId}/${episodeNumber}`,
@@ -416,12 +441,13 @@ export default {
           if (res.data && res.data.success) {
             // 更新本地数据
             this.episodeLikeCount = newLikeCount;
+
             //延迟一会再load
             setTimeout(() => {
               this.loadOriginVideoDatas();
             }, 200);
             uni.showToast({
-              title: '点赞成功',
+              title: this.episodeLikes[this.videoOriginIndex] ? '点赞成功' : '取消点赞',
               icon: 'success'
             });
           } else {
@@ -444,23 +470,32 @@ export default {
     // 处理收藏
     handleFavorite() {
       const episodeNumber = this.videoOriginIndex + 1;
-      const newCollectStatus = !this.episodeIsCollect;
+      let newCollect = 0;
+      if (this.episodeCollects[this.videoOriginIndex]) {
+        newCollect = this.episodeIsCollectCount - 1;
+        removeFavorite(this.dramaId)
+      } else {
+        newCollect = this.episodeIsCollectCount + 1;
+        addFavorite(this.dramaId);
+      }
+
+      this.episodeCollects[this.videoOriginIndex] = !this.episodeCollects[this.videoOriginIndex];
       
       uni.request({
         url: `${API_BASE_URL}/episode/update-collect/${this.dramaId}/${episodeNumber}`,
         method: 'GET',
         data: {
-          collect: newCollectStatus
+          collect: newCollect
         },
         success: (res) => {
           if (res.data && res.data.success) {
             // 更新本地数据
-            this.episodeIsCollect = newCollectStatus;
+            this.episodeIsCollectCount = newCollect;
             setTimeout(() => {
               this.loadOriginVideoDatas();
             }, 200);
             uni.showToast({
-              title: newCollectStatus ? '收藏成功' : '取消收藏',
+              title: this.episodeCollects[this.videoOriginIndex] ? '收藏成功' : '取消收藏',
               icon: 'success'
             });
           } else {
@@ -528,7 +563,7 @@ export default {
 /* Swiper样式 */
 .swiper {
   width: 100%;
-  height: 45vh;
+  height: 80vh;
   margin-bottom: 20rpx;
   background-color: #fff;
   border-radius: 10rpx;
@@ -537,7 +572,7 @@ export default {
 
 /* 视频Swiper样式 */
 .video-swiper {
-  height: 45vh;
+  height: 80vh;
 }
 
 .video-swiper-item {
