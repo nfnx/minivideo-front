@@ -1,12 +1,8 @@
 <template>
   <view class="discover-container">
-    <view class="discover-header">
-      <text class="discover-title">发现</text>
-    </view>
     <view class="discover-content">
       <!-- 视频Swiper -->
       <view class="section">
-        <text class="section-title">视频Swiper</text>
         <swiper
           class="swiper video-swiper"
           :current="videoCurrent"
@@ -41,20 +37,22 @@
               <!-- 功能按钮 -->
               <view class="video-actions">
                 <view class="action-button" @click="handleLike">
-                  <text class="action-icon">{{ episodeLikes[videoOriginIndex] ? '❤️' : '🤍' }}</text>
+                  <image :src="episodeLikes[videoOriginIndex] ? '/static/icons/爱心 -已爱.png' : '/static/icons/爱心.png'" class="action-icon" mode="aspectFit" />
                   <text class="action-text">{{ episodeLikeCount || 0 }}</text>
                 </view>
                 <view class="action-button" @click="handleComment">
-                  <text class="action-icon">💬</text>
+                  <image src="/static/icons/评论.png" class="action-icon" mode="aspectFit" />
                   <text class="action-text">{{ comments.length || 0 }}</text>
                 </view>
                 <view class="action-button" @click="handleFavorite">
-                  <text class="action-icon">{{ episodeCollects[videoOriginIndex] ? '⭐' : '☆' }}</text>
+                  <image :src="episodeCollects[videoOriginIndex] ? '/static/icons/收藏 -已收藏-copy.png' : '/static/icons/收藏.png'" class="action-icon" mode="aspectFit" />
                   <text class="action-text">{{ episodeIsCollectCount || 0 }}</text>
                 </view>
                 <view class="action-button" @click="handleShare">
-                  <text class="action-icon">🔗</text>
-                  <text class="action-text">转发</text>
+                  <image src="/static/icons/转发.png" class="action-icon" mode="aspectFit" />
+                </view>
+                <view class="action-button" @click="showEpisodeList">
+                  <image src="/static/icons/选集 (3).png" class="action-icon" mode="aspectFit" />
                 </view>
               </view>
               <!-- 索引信息 -->
@@ -94,22 +92,43 @@
         </view>
       </view>
       
-      <!-- Swiper控制区域 -->
-      <view class="control-section">
-        <text class="section-title">Swiper控制</text>
-
-        <view class="control-group">
-          <text class="control-label">视频Swiper Current:</text>
-          <input type="number" v-model="inputVideoCurrent" placeholder="输入0-2" class="control-input" />
-          <button @click="setVideoCurrent" class="control-button">确定</button>
-        </view>
-        
-        <view class="control-group">
-          <text class="control-label">直接跳转到集数:</text>
-          <input type="number" v-model="inputEpisode" placeholder="输入集数" class="control-input" />
-          <button @click="jumpToEpisode" class="control-button">跳转</button>
+      <!-- 选集弹窗 -->
+      <view v-if="showEpisodeModal" class="episode-modal">
+        <view class="episode-modal-content">
+          <view class="episode-header">
+            <text class="episode-title">选集列表</text>
+            <text class="episode-close" @click="closeEpisodeModal">×</text>
+          </view>
+          <view class="episode-list">
+            <view 
+              v-for="episode in originVideoDatas" 
+              :key="episode.id" 
+              class="episode-item"
+              :class="{ 'episode-item-active': episode.episodeNumber === videoOriginIndex + 1 }"
+              @click="selectEpisode(episode.episodeNumber)"
+            >
+              <text class="episode-number">第{{ episode.episodeNumber }}集</text>
+            </view>
+          </view>
         </view>
       </view>
+      
+      <!-- Swiper控制区域 -->
+<!--      <view class="control-section">-->
+<!--        <text class="section-title">Swiper控制</text>-->
+
+<!--        <view class="control-group">-->
+<!--          <text class="control-label">视频Swiper Current:</text>-->
+<!--          <input type="number" v-model="inputVideoCurrent" placeholder="输入0-2" class="control-input" />-->
+<!--          <button @click="setVideoCurrent" class="control-button">确定</button>-->
+<!--        </view>-->
+<!--        -->
+<!--        <view class="control-group">-->
+<!--          <text class="control-label">直接跳转到集数:</text>-->
+<!--          <input type="number" v-model="inputEpisode" placeholder="输入集数" class="control-input" />-->
+<!--          <button @click="jumpToEpisode" class="control-button">跳转</button>-->
+<!--        </view>-->
+<!--      </view>-->
       
     </view>
   </view>
@@ -131,7 +150,7 @@ export default {
       videoDuration: 500,
       videoCircular: true,
       videoVertical: true,
-      videoIndicatorDots: true,
+      videoIndicatorDots: false,
 
       originVideoDatas: [],
 
@@ -171,6 +190,9 @@ export default {
 
       // 总集数
       episodeCount: 0,
+
+      // 选集弹窗显示状态
+      showEpisodeModal: false,
     }
   },
   onLoad() {
@@ -184,7 +206,7 @@ export default {
         success: (res) => {
           console.log('剧集列表请求成功:', res);
           this.originVideoDatas = res.data.data;
-          this.episodeCount = this.originVideoDatas;
+          this.episodeCount = this.originVideoDatas.length;
           if (this.episodeLikes.length === 0) {
             this.originVideoDatas.forEach(() => { this.episodeLikes.push(false) })
             console.log('剧集点赞详情:', this.episodeLikes);
@@ -344,6 +366,23 @@ export default {
         title: `已跳转到第${episode}集`,
         icon: 'success'
       });
+    },
+
+    // 显示选集弹窗
+    showEpisodeList() {
+      this.showEpisodeModal = true;
+    },
+
+    // 关闭选集弹窗
+    closeEpisodeModal() {
+      this.showEpisodeModal = false;
+    },
+
+    // 选择集数
+    selectEpisode(episodeNumber) {
+      this.inputEpisode = episodeNumber;
+      this.jumpToEpisode();
+      this.closeEpisodeModal();
     },
 
     // 处理评论
@@ -651,7 +690,8 @@ export default {
 }
 
 .action-icon {
-  font-size: 32rpx;
+  width: 32rpx;
+  height: 32rpx;
   margin-bottom: 5rpx;
 }
 
@@ -766,6 +806,93 @@ export default {
 
 .comment-submit:hover {
   background-color: #0066cc;
+}
+
+/* 选集弹窗样式 */
+.episode-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+}
+
+.episode-modal-content {
+  width: 85%;
+  max-height: 70vh;
+  background-color: #fff;
+  border-radius: 16rpx;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.episode-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+  background-color: #f8f8f8;
+}
+
+.episode-title {
+  font-size: 30rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.episode-close {
+  font-size: 40rpx;
+  color: #999;
+  cursor: pointer;
+  padding: 5rpx;
+}
+
+.episode-close:hover {
+  color: #333;
+}
+
+.episode-list {
+  flex: 1;
+  padding: 20rpx;
+  overflow-y: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15rpx;
+}
+
+.episode-item {
+  width: calc(33.33% - 10rpx);
+  padding: 20rpx 10rpx;
+  background-color: #f5f5f5;
+  border-radius: 8rpx;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.episode-item:hover {
+  background-color: #e0e0e0;
+}
+
+.episode-item-active {
+  background-color: #007aff;
+  color: white;
+}
+
+.episode-item-active:hover {
+  background-color: #0066cc;
+}
+
+.episode-number {
+  font-size: 26rpx;
+  font-weight: 500;
 }
 
 /* 控制区域样式 */
