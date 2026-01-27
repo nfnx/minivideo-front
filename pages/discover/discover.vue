@@ -6,8 +6,7 @@
         <swiper
           class="swiper video-swiper"
           :current="videoCurrent"
-          interval="3000"
-          duration="500"
+          duration="150"
           circular
           vertical
           :indicator-dots="false"
@@ -30,7 +29,7 @@
                 @ended="handleVideoEnded"
               />
               <view v-else class="video-placeholder">
-                <image src="/static/OIP-C.png" mode="aspectFill" class="placeholder-image" />
+                <image src="/static/0.jpg" mode="aspectFill" class="placeholder-image" />
               </view>
               <view v-if="!isVideoPlaying" class="play-button-overlay" @click="toggleVideoPlay(videoCurrent)">
                 <image src="/static/icons/播放 线性 (1).png" class="play-button" mode="aspectFit" />
@@ -477,6 +476,10 @@ export default {
 </script>
 
 <style>
+page {
+  overflow: hidden;
+}
+
 .discover-container {
   width: 100%;
   height: 100vh;
