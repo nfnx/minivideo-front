@@ -19,19 +19,19 @@
                 <!-- 视频组件 -->
               <video
                 v-if="index === videoCurrent"
-                :id="'video-' + item.id"
+                :id="'video-' + videoCurrent"
                 :src="item.videoUrl"
                 autoplay="false"
                 :loop="false"
                 :muted="false"
                 object-fit="fill"
                 style="width: 100%; height: 200rpx;"
-                @click="toggleVideoPlay(index)"
+                @click="toggleVideoPlay(videoCurrent)"
               />
               <view v-else class="video-placeholder">
                 <image src="/static/OIP-C.png" mode="aspectFill" class="placeholder-image" />
               </view>
-              <view v-if="!isVideoPlaying" class="play-button-overlay" @click="toggleVideoPlay(index)">
+              <view v-if="!isVideoPlaying" class="play-button-overlay" @click="toggleVideoPlay(videoCurrent)">
                 <image src="/static/icons/播放 线性 (1).png" class="play-button" mode="aspectFit" />
               </view>
               <!-- 视频信息 -->
@@ -53,15 +53,10 @@
                 <view class="action-button" @click="handleShare">
                   <image src="/static/icons/转发.png" class="action-icon" mode="aspectFit" />
                 </view>
-                <view class="action-button" @click="showEpisodeList">
+                <view class="action-button" @click="showEpisodeModal = true">
                   <image src="/static/icons/选集 (3).png" class="action-icon" mode="aspectFit" />
                 </view>
               </view>
-              <!-- 索引信息 -->
-              <text class="swiper-item-info">index: {{ index }}</text>
-              <text class="swiper-item-info">videoSwiperIndex: {{ videoSwiperIndex }}</text>
-              <text class="swiper-item-info">VideoOriginIndex: {{ getVideoOriginIndex(index) }}</text>
-              <text class="swiper-item-info">Current: {{ videoCurrent }}</text>
             </view>
           </swiper-item>
         </swiper>
@@ -99,39 +94,21 @@
         <view class="episode-modal-content">
           <view class="episode-header">
             <text class="episode-title">选集列表</text>
-            <text class="episode-close" @click="closeEpisodeModal">×</text>
+            <text class="episode-close" @click="showEpisodeModal = false;">×</text>
           </view>
           <view class="episode-list">
             <view 
-              v-for="episode in originVideoDatas" 
-              :key="episode.id" 
+              v-for="n in episodeCount" 
+              :key="n" 
               class="episode-item"
-              :class="{ 'episode-item-active': episode.episodeNumber === videoOriginIndex + 1 }"
-              @click="selectEpisode(episode.episodeNumber)"
+              :class="{ 'episode-item-active': n === videoOriginIndex }"
+              @click="selectEpisode(n)"
             >
-              <text class="episode-number">第{{ episode.episodeNumber }}集</text>
+              <text class="episode-number">第{{ n + 1 }}集</text>
             </view>
           </view>
         </view>
       </view>
-      
-      <!-- Swiper控制区域 -->
-<!--      <view class="control-section">-->
-<!--        <text class="section-title">Swiper控制</text>-->
-
-<!--        <view class="control-group">-->
-<!--          <text class="control-label">视频Swiper Current:</text>-->
-<!--          <input type="number" v-model="inputVideoCurrent" placeholder="输入0-2" class="control-input" />-->
-<!--          <button @click="setVideoCurrent" class="control-button">确定</button>-->
-<!--        </view>-->
-<!--        -->
-<!--        <view class="control-group">-->
-<!--          <text class="control-label">直接跳转到集数:</text>-->
-<!--          <input type="number" v-model="inputEpisode" placeholder="输入集数" class="control-input" />-->
-<!--          <button @click="jumpToEpisode" class="control-button">跳转</button>-->
-<!--        </view>-->
-<!--      </view>-->
-      
     </view>
   </view>
 </template>
@@ -164,10 +141,6 @@ export default {
       
       // 当前在videoSwiperItems中的索引（0/1/2）
       videoSwiperIndex: 0,
-      
-      // 控制输入框
-      inputVideoCurrent: '',
-      inputEpisode: '',
 
       // 当前集的评论
       comments: [],
@@ -277,37 +250,6 @@ export default {
       this.videoCurrent = newIndex;
       // 重新初始化3个渲染用item
       this.initVideoSwiperItems();
-
-      console.log('[Video Swiper Change] 切换事件:', e.detail);
-      console.log('[Video Swiper Change] videoOriginIndex:', this.videoOriginIndex, 'videoSwiperIndex:', this.videoSwiperIndex);
-      console.log('[Video Swiper Change] 当前originVideoDatas数据:', this.originVideoDatas[this.videoOriginIndex]);
-      this.logVideoSwiperProps('切换');
-    },
-
-    // 获取视频swiper item对应的originIndex
-    getVideoOriginIndex(swiperIndex) {
-      if (swiperIndex === this.videoSwiperIndex) {
-        return this.videoOriginIndex;
-      } else if (swiperIndex === (this.videoSwiperIndex + 1) % 3) {
-        return (this.videoOriginIndex + 1) % this.originVideoDatas.length;
-      } else {
-        return (this.videoOriginIndex - 1 + this.originVideoDatas.length) % this.originVideoDatas.length;
-      }
-    },
-    
-    // 打印视频Swiper属性
-    logVideoSwiperProps(event) {
-      console.log(`[Video Swiper ${event}] 属性变化:`, {
-        videoCurrent: this.videoCurrent,
-        videoAutoplay: this.videoAutoplay,
-        videoInterval: this.videoInterval,
-        videoDuration: this.videoDuration,
-        videoCircular: this.videoCircular,
-        videoVertical: this.videoVertical,
-        videoIndicatorDots: this.videoIndicatorDots,
-        videoOriginIndex: this.videoOriginIndex,
-        videoSwiperIndex: this.videoSwiperIndex
-      });
     },
 
     // 获取本集评论
@@ -325,79 +267,32 @@ export default {
         }
       });
     },
-    
-    // 设置视频Swiper的Current值
-    setVideoCurrent() {
-      const value = parseInt(this.inputVideoCurrent);
-      if (value >= 0 && value <= 2) {
-        this.videoCurrent = value;
-        console.log('设置视频Swiper Current:', value);
-      } else {
-        uni.showToast({
-          title: '请输入0-2之间的数字',
-          icon: 'none'
-        });
-      }
-    },
-    
-    // 直接跳转到指定集数
-    jumpToEpisode() {
-      const episode = parseInt(this.inputEpisode);
-      if (isNaN(episode)) {
-        uni.showToast({
-          title: '请输入有效的集数',
-          icon: 'none'
-        });
-        return;
-      }
-      
-      if (episode < 1 || episode > this.originVideoDatas.length) {
-        uni.showToast({
-          title: `请输入1-${this.originVideoDatas.length}之间的集数`,
-          icon: 'none'
-        });
-        return;
-      }
-      
-      // 更新源数据索引（集数从1开始，索引从0开始）
-      this.videoOriginIndex = episode - 1;
-      
-      // 重置swiper索引到中间位置
-      this.videoSwiperIndex = 1;
-      this.videoCurrent = 1;
-      
-      // 重新初始化swiper items
-      this.initVideoSwiperItems();
-
-      console.log('跳转到集数:', episode, 'videoOriginIndex:', this.videoOriginIndex);
-      uni.showToast({
-        title: `已跳转到第${episode}集`,
-        icon: 'success'
-      });
-    },
-
-    // 显示选集弹窗
-    showEpisodeList() {
-      this.showEpisodeModal = true;
-    },
-
-    // 关闭选集弹窗
-    closeEpisodeModal() {
-      this.showEpisodeModal = false;
-    },
 
     // 选择集数
     selectEpisode(episodeNumber) {
-      this.inputEpisode = episodeNumber;
-      this.jumpToEpisode();
-      this.closeEpisodeModal();
+      this.jumpToEpisode(episodeNumber);
+      this.showEpisodeModal = false;
+    },
+
+    // 直接跳转到指定集数
+    jumpToEpisode(episodeNumber) {
+
+      // 更新源数据索引（集数从1开始，索引从0开始）
+      this.videoOriginIndex = episodeNumber;
+
+      // 重置swiper索引到中间位置
+      this.videoSwiperIndex = 1;
+      this.videoCurrent = 1;
+
+      // 重新初始化swiper items
+      this.initVideoSwiperItems();
     },
 
     // 切换视频播放/暂停
     toggleVideoPlay(index) {
       if (index !== this.videoCurrent) return;
 
-      const videoId = 'video-' + this.videoSwiperItems[index].id;
+      const videoId = 'video-' + index;
       const videoContext = uni.createVideoContext(videoId);
 
       if (this.isVideoPlaying) {
@@ -407,6 +302,7 @@ export default {
         videoContext.play();
         this.isVideoPlaying = true;
       }
+      console.log('切换视频播放/暂停:', index);
     },
 
     // 处理评论
@@ -508,9 +404,10 @@ export default {
             this.episodeLikeCount = newLikeCount;
 
             //延迟一会再load
-            setTimeout(() => {
-              this.loadOriginVideoDatas();
-            }, 200);
+            this.loadOriginVideoDatas();
+            // setTimeout(() => {
+            //
+            // }, 200);
             uni.showToast({
               title: this.episodeLikes[this.videoOriginIndex] ? '点赞成功' : '取消点赞',
               icon: 'success'
@@ -556,9 +453,10 @@ export default {
           if (res.data && res.data.success) {
             // 更新本地数据
             this.episodeIsCollectCount = newCollect;
-            setTimeout(() => {
-              this.loadOriginVideoDatas();
-            }, 200);
+            this.loadOriginVideoDatas();
+            // setTimeout(() => {
+            //
+            // }, 200);
             uni.showToast({
               title: this.episodeCollects[this.videoOriginIndex] ? '收藏成功' : '取消收藏',
               icon: 'success'
