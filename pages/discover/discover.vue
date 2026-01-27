@@ -56,6 +56,7 @@
             <view class="video-swiper-item">
               <!-- 视频组件 -->
               <video
+                v-if="index === videoCurrent"
                 :id="'video-' + item.id"
                 :src="item.videoUrl"
                 controls
@@ -65,6 +66,9 @@
                 object-fit="fill"
                 style="width: 100%; height: 200rpx;"
               />
+              <view v-else class="video-placeholder">
+                <text>视频 {{ item.id }}</text>
+              </view>
               <!-- 视频信息 -->
               <text class="video-item-title">{{ item.title }}</text>
               <!-- 索引信息 -->
