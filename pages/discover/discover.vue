@@ -27,6 +27,7 @@
                 :controls="false"
                 style="width: 100%; height: 200rpx;"
                 @click="toggleVideoPlay(videoCurrent)"
+                @ended="handleVideoEnded"
               />
               <view v-else class="video-placeholder">
                 <image src="/static/OIP-C.png" mode="aspectFill" class="placeholder-image" />
@@ -274,6 +275,8 @@ export default {
 
       // 重新初始化swiper items
       this.initVideoSwiperItems();
+
+      console.log("跳集成功")
     },
 
     // 切换视频播放/暂停
@@ -291,6 +294,16 @@ export default {
         this.isVideoPlaying = true;
       }
       console.log('切换视频播放/暂停:', index);
+    },
+
+    // 视频播放结束，自动播放下一集
+    handleVideoEnded() {
+      const nextIndex = this.videoOriginIndex + 1;
+      if (nextIndex >= this.originVideoDatas.length) {
+        this.jumpToEpisode(0);
+      } else {
+        this.jumpToEpisode(nextIndex);
+      }
     },
 
     // 提交新评论
