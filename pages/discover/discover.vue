@@ -477,15 +477,6 @@ export default {
   margin-bottom: 30rpx;
 }
 
-.section-title {
-  font-size: 28rpx;
-  font-weight: bold;
-  color: #333;
-  margin-bottom: 15rpx;
-  padding-left: 10rpx;
-  border-left: 4rpx solid #007aff;
-}
-
 /* Swiper样式 */
 .swiper {
   width: 100%;
@@ -806,24 +797,5 @@ export default {
 .info-item span:last-child {
   color: #007aff;
   font-weight: bold;
-}
-
-/* 滚动条样式 */
-.swiper-info::-webkit-scrollbar {
-  width: 6rpx;
-}
-
-.swiper-info::-webkit-scrollbar-track {
-  background: #f1f1f1;
-  border-radius: 3rpx;
-}
-
-.swiper-info::-webkit-scrollbar-thumb {
-  background: #c1c1c1;
-  border-radius: 3rpx;
-}
-
-.swiper-info::-webkit-scrollbar-thumb:hover {
-  background: #a8a8a8;
 }
 </style>
