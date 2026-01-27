@@ -523,13 +523,19 @@ var _default = {
       videoList[prevVideoIndex] = this.originData[prevOriginIndex];
       var nextOriginIndex = originIndex + 1 === originDataLength ? 0 : originIndex + 1;
       var nextVideoIndex = this.videoIndex + 1 === 3 ? 0 : this.videoIndex + 1;
-      videoList[nextVideoIndex] = this.originData[nextOriginIndex];
+      videoList[nextVideoIndex] = this.originData[nextVideoIndex];
       this.videoData = videoList;
       this.circular = originIndex === 0 ? false : true;
 
-      // 新增：强制更新视图，确保 src 条件判断生效
+      // 强制更新视图，确保 src 条件判断生效
       this.$nextTick(function () {
         _this.initVideoContexts();
+        // 确保当前视频上下文正确
+        var currentEpisode = _this.originData[originIndex];
+        if (currentEpisode && currentEpisode.id) {
+          var videoId = 'videoPlayer-' + currentEpisode.id;
+          _this.videoContext = _this.videoContexts[videoId];
+        }
       });
     },
     // ======================================
@@ -614,11 +620,17 @@ var _default = {
         if (episode && episode.id) {
           var videoId = 'videoPlayer-' + episode.id;
           _this4.videoContexts[videoId] = uni.createVideoContext(videoId);
-          // 新增：非当前集的视频直接暂停并清空进度
+          // 非当前集的视频直接暂停并清空进度
           if (index !== _this4.videoIndex) {
             try {
               _this4.videoContexts[videoId].pause();
               _this4.videoContexts[videoId].seek(0);
+            } catch (e) {}
+          } else {
+            // 当前集的视频设置正确的播放状态
+            try {
+              // 确保当前视频上下文正确
+              _this4.videoContext = _this4.videoContexts[videoId];
             } catch (e) {}
           }
         }
@@ -658,7 +670,7 @@ var _default = {
         this.currentEpisode = episode;
         this.currentEpisodeNumber = episode.episodeNumber;
 
-        // 重置状态（原有代码不变）
+        // 重置状态
         this.showControls = true;
         this.resetHideControlsTimer();
         this.isPlaying = false;
@@ -672,14 +684,14 @@ var _default = {
         this.duration = 0;
         this.loadComments();
 
-        // 暂停所有视频（原有代码不变）
+        // 暂停所有视频
         Object.values(this.videoContexts).forEach(function (context) {
           try {
             context.pause();
           } catch (e) {}
         });
 
-        // 新增：$nextTick 确保 DOM 更新后再获取视频上下文并加载
+        // 确保 DOM 更新后再获取视频上下文并加载
         this.$nextTick(function () {
           setTimeout(function () {
             try {
@@ -781,8 +793,6 @@ var _default = {
       this.currentSwiperIndex = newIndex;
       // 重新初始化3个渲染用剧集
       this.initSwiperData(this.originIndex);
-      // 更新当前剧集并播放
-      this.updateCurrentEpisode();
       // 提示切换结果
       uni.showToast({
         title: "\u7B2C".concat(this.currentEpisodeNumber, "\u96C6"),
@@ -795,7 +805,12 @@ var _default = {
      */
     onSwiperTransition: function onSwiperTransition(e) {
       try {
-        this.videoContext.pause();
+        // 暂停所有视频，避免在滑动过程中多个视频同时播放
+        Object.values(this.videoContexts).forEach(function (context) {
+          try {
+            context.pause();
+          } catch (e) {}
+        });
       } catch (e) {}
     },
     // ======================================
@@ -814,11 +829,29 @@ var _default = {
         return;
       }
 
+      // 确保视频上下文正确
+      if (!this.videoContext) {
+        var videoId = 'videoPlayer-' + this.currentEpisode.id;
+        this.videoContext = this.videoContexts[videoId] || uni.createVideoContext(videoId);
+        if (!this.videoContext) {
+          console.log('无法获取视频上下文');
+          return;
+        }
+      }
+
       // 切换播放状态
       if (this.isPlaying) {
-        this.videoContext.pause();
+        try {
+          this.videoContext.pause();
+        } catch (e) {
+          console.log('暂停视频失败:', e);
+        }
       } else {
-        this.videoContext.play();
+        try {
+          this.videoContext.play();
+        } catch (e) {
+          console.log('播放视频失败:', e);
+        }
       }
       this.showPlayButton = true;
 
@@ -836,6 +869,11 @@ var _default = {
      * @param {Object} e - 事件对象
      */
     onVideoClick: function onVideoClick(e) {
+      // 确保视频上下文正确
+      if (!this.videoContext) {
+        var videoId = 'videoPlayer-' + this.currentEpisode.id;
+        this.videoContext = this.videoContexts[videoId] || uni.createVideoContext(videoId);
+      }
       if (!this.showControls) {
         // 显示控制栏
         this.showControls = true;

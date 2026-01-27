@@ -150,49 +150,49 @@
     </view>
   </view>
 
-  <!-- 评论弹窗 -->
-  <view class="comments-container" :class="{ 'show': showCommentsPanel }">
-    <view class="comments-header">
-      <text class="comments-title">评论 ({{ commentCount }})</text>
-      <text class="close-btn" @click="hideComments">✕</text>
-    </view>
-    <view class="comments-list">
-      <view v-if="comments.length === 0" class="no-comments">
-        <text>暂无评论，快来抢沙发吧！</text>
+    <!-- 评论弹窗 -->
+    <view class="comments-container" :class="{ 'show': showCommentsPanel }">
+      <view class="comments-header">
+        <text class="comments-title">评论 ({{ commentCount }})</text>
+        <text class="close-btn" @click="hideComments">✕</text>
       </view>
-      <view v-for="comment in comments" :key="comment.id" class="comment-item">
-        <view class="comment-avatar">
-          <text class="avatar-text">{{ comment.userName.charAt(0) }}</text>
+      <view class="comments-list">
+        <view v-if="comments.length === 0" class="no-comments">
+          <text>暂无评论，快来抢沙发吧！</text>
         </view>
-        <view class="comment-content">
-          <view class="comment-header">
-            <text class="comment-username">{{ comment.userName }}</text>
-            <text class="comment-time">{{ comment.time }}</text>
+        <view v-for="comment in comments" :key="comment.id" class="comment-item">
+          <view class="comment-avatar">
+            <text class="avatar-text">{{ comment.userName.charAt(0) }}</text>
           </view>
-          <text class="comment-text">{{ comment.content }}</text>
-          <view class="comment-actions">
-            <text class="like-btn" @click="likeComment(comment.id)">
-              {{ comment.isLiked ? '❤️' : '🤍' }} {{ comment.likeCount }}
-            </text>
+          <view class="comment-content">
+            <view class="comment-header">
+              <text class="comment-username">{{ comment.userName }}</text>
+              <text class="comment-time">{{ comment.time }}</text>
+            </view>
+            <text class="comment-text">{{ comment.content }}</text>
+            <view class="comment-actions">
+              <text class="like-btn" @click="likeComment(comment.id)">
+                {{ comment.isLiked ? '❤️' : '🤍' }} {{ comment.likeCount }}
+              </text>
+            </view>
           </view>
         </view>
       </view>
+      <view class="comment-input-area">
+        <input
+            type="text"
+            placeholder="写下你的评论..."
+            class="comment-input"
+            v-model="newComment"
+            @confirm="sendComment"
+            :style="{ zIndex: 9999 }"
+            autocomplete="off"
+            spellcheck="false"
+        />
+        <button class="send-btn" @click="sendComment" :disabled="!newComment.trim()" :style="{ zIndex: 9999 }">发送</button>
+      </view>
     </view>
-    <view class="comment-input-area">
-      <input
-          type="text"
-          placeholder="写下你的评论..."
-          class="comment-input"
-          v-model="newComment"
-          @confirm="sendComment"
-          :style="{ zIndex: 9999 }"
-          autocomplete="off"
-          spellcheck="false"
-      />
-      <button class="send-btn" @click="sendComment" :disabled="!newComment.trim()" :style="{ zIndex: 9999 }">发送</button>
     </view>
-  </view>
-  </view>
 </template>
 
 <script>
@@ -320,14 +320,20 @@ export default {
       videoList[prevVideoIndex] = this.originData[prevOriginIndex];
       const nextOriginIndex = originIndex + 1 === originDataLength ? 0 : originIndex + 1;
       const nextVideoIndex = this.videoIndex + 1 === 3 ? 0 : this.videoIndex + 1;
-      videoList[nextVideoIndex] = this.originData[nextOriginIndex];
+      videoList[nextVideoIndex] = this.originData[nextVideoIndex];
 
       this.videoData = videoList;
       this.circular = originIndex === 0 ? false : true;
 
-      // 新增：强制更新视图，确保 src 条件判断生效
+      // 强制更新视图，确保 src 条件判断生效
       this.$nextTick(() => {
         this.initVideoContexts();
+        // 确保当前视频上下文正确
+        const currentEpisode = this.originData[originIndex];
+        if (currentEpisode && currentEpisode.id) {
+          const videoId = 'videoPlayer-' + currentEpisode.id;
+          this.videoContext = this.videoContexts[videoId];
+        }
       });
     },
 
@@ -408,11 +414,17 @@ export default {
         if (episode && episode.id) {
           const videoId = 'videoPlayer-' + episode.id;
           this.videoContexts[videoId] = uni.createVideoContext(videoId);
-          // 新增：非当前集的视频直接暂停并清空进度
+          // 非当前集的视频直接暂停并清空进度
           if (index !== this.videoIndex) {
             try {
               this.videoContexts[videoId].pause();
               this.videoContexts[videoId].seek(0);
+            } catch (e) {}
+          } else {
+            // 当前集的视频设置正确的播放状态
+            try {
+              // 确保当前视频上下文正确
+              this.videoContext = this.videoContexts[videoId];
             } catch (e) {}
           }
         }
@@ -454,7 +466,7 @@ export default {
         this.currentEpisode = episode;
         this.currentEpisodeNumber = episode.episodeNumber;
 
-        // 重置状态（原有代码不变）
+        // 重置状态
         this.showControls = true;
         this.resetHideControlsTimer();
         this.isPlaying = false;
@@ -468,12 +480,12 @@ export default {
         this.duration = 0;
         this.loadComments();
 
-        // 暂停所有视频（原有代码不变）
+        // 暂停所有视频
         Object.values(this.videoContexts).forEach(context => {
           try { context.pause(); } catch (e) {}
         });
 
-        // 新增：$nextTick 确保 DOM 更新后再获取视频上下文并加载
+        // 确保 DOM 更新后再获取视频上下文并加载
         this.$nextTick(() => {
           setTimeout(() => {
             try {
@@ -578,8 +590,6 @@ export default {
       this.currentSwiperIndex = newIndex;
       // 重新初始化3个渲染用剧集
       this.initSwiperData(this.originIndex);
-      // 更新当前剧集并播放
-      this.updateCurrentEpisode();
       // 提示切换结果
       uni.showToast({
         title: `第${this.currentEpisodeNumber}集`,
@@ -593,7 +603,10 @@ export default {
      */
     onSwiperTransition(e) {
       try {
-        this.videoContext.pause();
+        // 暂停所有视频，避免在滑动过程中多个视频同时播放
+        Object.values(this.videoContexts).forEach(context => {
+          try { context.pause(); } catch (e) {}
+        });
       } catch (e) {}
     },
 
@@ -613,11 +626,29 @@ export default {
         return;
       }
 
+      // 确保视频上下文正确
+      if (!this.videoContext) {
+        const videoId = 'videoPlayer-' + this.currentEpisode.id;
+        this.videoContext = this.videoContexts[videoId] || uni.createVideoContext(videoId);
+        if (!this.videoContext) {
+          console.log('无法获取视频上下文');
+          return;
+        }
+      }
+
       // 切换播放状态
       if (this.isPlaying) {
-        this.videoContext.pause();
+        try {
+          this.videoContext.pause();
+        } catch (e) {
+          console.log('暂停视频失败:', e);
+        }
       } else {
-        this.videoContext.play();
+        try {
+          this.videoContext.play();
+        } catch (e) {
+          console.log('播放视频失败:', e);
+        }
       }
       this.showPlayButton = true;
 
@@ -636,6 +667,12 @@ export default {
      * @param {Object} e - 事件对象
      */
     onVideoClick(e) {
+      // 确保视频上下文正确
+      if (!this.videoContext) {
+        const videoId = 'videoPlayer-' + this.currentEpisode.id;
+        this.videoContext = this.videoContexts[videoId] || uni.createVideoContext(videoId);
+      }
+
       if (!this.showControls) {
         // 显示控制栏
         this.showControls = true;
