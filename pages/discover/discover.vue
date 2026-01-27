@@ -52,7 +52,7 @@
                   <text class="action-text">收藏</text>
                 </view>
                 <view class="action-button" @click="handleShare">
-                  <text class="action-icon">📤</text>
+                  <text class="action-icon">🔗</text>
                   <text class="action-text">转发</text>
                 </view>
               </view>
@@ -586,9 +586,6 @@ export default {
   justify-content: flex-end;
   margin: 20rpx 0;
   padding: 15rpx;
-  background-color: rgba(255, 255, 255, 0.8);
-  border-radius: 10rpx;
-  backdrop-filter: blur(5rpx);
   position: absolute;
   right: 20rpx;
   bottom: 20rpx;
@@ -603,7 +600,7 @@ export default {
   margin-bottom: 10rpx;
   cursor: pointer;
   transition: all 0.3s ease;
-  background-color: rgba(255, 255, 255, 0.9);
+  background-color: transparent;
   border-radius: 20rpx;
 }
 
@@ -613,7 +610,7 @@ export default {
 
 .action-button:hover {
   transform: scale(1.05);
-  background-color: rgba(255, 255, 255, 1);
+  background-color: transparent;
 }
 
 .action-icon {
