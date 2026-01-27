@@ -39,21 +39,21 @@
               <text class="video-item-title">{{ item.title }}</text>
               <!-- 功能按钮 -->
               <view class="video-actions">
-                <view class="action-button" @click="handleLike(item.id)">
-                  <text class="action-icon">👍</text>
+                <view class="action-button" @click="handleLike">
+                  <text class="action-icon">❤️</text>
                   <text class="action-text">{{ episodeLikeCount || 0 }}</text>
                 </view>
-                <view class="action-button" @click="handleComment(item.id)">
+                <view class="action-button" @click="handleComment">
                   <text class="action-icon">💬</text>
                   <text class="action-text">{{ comments.length || 0 }}</text>
                 </view>
-                <view class="action-button" @click="handleShare(item.id)">
-                  <text class="action-icon">🔄</text>
-                  <text class="action-text">转发</text>
-                </view>
-                <view class="action-button" @click="handleFavorite(item.id)">
-                  <text class="action-icon">{{ episodeIsCollect ? '❤️' : '🤍' }}</text>
+                <view class="action-button" @click="handleFavorite">
+                  <text class="action-icon">{{ episodeIsCollect ? '⭐' : '☆' }}</text>
                   <text class="action-text">收藏</text>
+                </view>
+                <view class="action-button" @click="handleShare">
+                  <text class="action-icon">📤</text>
+                  <text class="action-text">转发</text>
                 </view>
               </view>
               <!-- 索引信息 -->
@@ -80,6 +80,15 @@
             <view v-if="comments.length === 0" class="no-comments">
               <text>暂无评论</text>
             </view>
+          </view>
+          <view class="comment-input-area">
+            <input 
+              type="text" 
+              v-model="newComment" 
+              placeholder="写下你的评论..." 
+              class="comment-input"
+            />
+            <button @click="submitComment" class="comment-submit">发送</button>
           </view>
         </view>
       </view>
@@ -148,6 +157,9 @@ export default {
       
       // 评论弹窗显示状态
       showCommentModal: false,
+      
+      // 新评论内容
+      newComment: '',
     }
   },
   onLoad() {
@@ -214,8 +226,11 @@ export default {
       // 更新轮播索引
       this.videoCurrent = newIndex;
       // 重新初始化3个渲染用item
-      this.initVideoSwiperItems();
-      
+      // 延迟一会再
+      setTimeout(() => {
+        this.initVideoSwiperItems();
+      }, 200)
+
       console.log('[Video Swiper Change] 切换事件:', e.detail);
       console.log('[Video Swiper Change] videoOriginIndex:', this.videoOriginIndex, 'videoSwiperIndex:', this.videoSwiperIndex);
       console.log('[Video Swiper Change] 当前originVideoDatas数据:', this.originVideoDatas[this.videoOriginIndex]);
@@ -313,16 +328,98 @@ export default {
         icon: 'success'
       });
     },
+
+    // 处理评论
+    handleComment() {
+      // 打开评论弹窗
+      this.showCommentModal = true;
+    },
+
+    // 关闭评论弹窗
+    closeCommentModal() {
+      this.showCommentModal = false;
+      // 清空新评论输入
+      this.newComment = '';
+    },
     
-    // 处理点赞
-    handleLike(episodeId) {
+    // 提交新评论
+    submitComment() {
+      if (!this.newComment.trim()) {
+        uni.showToast({
+          title: '请输入评论内容',
+          icon: 'none'
+        });
+        return;
+      }
+
+      // 发送评论
       uni.request({
-        url: `${API_BASE_URL}/episode/like/${episodeId}`,
+        url: `${API_BASE_URL}/comment/add`,
         method: 'POST',
+        data: {
+          dramaId: this.dramaId,
+          episodeId: this.videoOriginIndex + 1,
+          userName: "当前用户",
+          content: this.newComment
+        },
         success: (res) => {
-          if (res.data.success) {
+          if (res.data && res.data.success) {
+            // 发送成功则重新加载评论
+            this.loadComments();
+
+            // 清空输入框
+            this.newComment = '';
+
+            // 显示提交成功提示
+            uni.showToast({
+              title: '评论成功',
+              icon: 'success'
+            });
+          } else {
+            uni.showToast({ title: res.data.message || '评论失败', icon: 'none' });
+          }
+        },
+        fail: (err) => {
+          console.log('评论发送失败:', err);
+          uni.showToast({ title: '网络错误，评论失败', icon: 'none' });
+        }
+      });
+    },
+    
+    // 处理转发
+    handleShare() {
+      const episodeNumber = this.videoOriginIndex + 1;
+      uni.share({
+        title: '分享视频',
+        path: `/pages/discover/discover?dramaId=${this.dramaId}&episode=${episodeNumber}`,
+        success: (res) => {
+          console.log('分享成功:', res);
+        },
+        fail: (err) => {
+          console.log('分享失败:', err);
+        }
+      });
+    },
+
+    // 处理点赞
+    handleLike() {
+      const episodeNumber = this.videoOriginIndex + 1;
+      const newLikeCount = this.episodeLikeCount + 1;
+
+      uni.request({
+        url: `${API_BASE_URL}/episode/update-like-count/${this.dramaId}/${episodeNumber}`,
+        method: 'GET',
+        data: {
+          likeCount: newLikeCount
+        },
+        success: (res) => {
+          if (res.data && res.data.success) {
             // 更新本地数据
-            this.updateEpisodeData(episodeId, 'likeCount', res.data.data.likeCount);
+            this.episodeLikeCount = newLikeCount;
+            //延迟一会再load
+            setTimeout(() => {
+              this.loadOriginVideoDatas();
+            }, 200);
             uni.showToast({
               title: '点赞成功',
               icon: 'success'
@@ -344,42 +441,26 @@ export default {
       });
     },
     
-    // 处理评论
-    handleComment() {
-      // 打开评论弹窗
-      this.showCommentModal = true;
-    },
-
-    // 关闭评论弹窗
-    closeCommentModal() {
-      this.showCommentModal = false;
-    },
-    
-    // 处理转发
-    handleShare(episodeId) {
-      uni.share({
-        title: '分享视频',
-        path: `/pages/discover/discover?episodeId=${episodeId}`,
-        success: (res) => {
-          console.log('分享成功:', res);
-        },
-        fail: (err) => {
-          console.log('分享失败:', err);
-        }
-      });
-    },
-    
     // 处理收藏
-    handleFavorite(episodeId) {
+    handleFavorite() {
+      const episodeNumber = this.videoOriginIndex + 1;
+      const newCollectStatus = !this.episodeIsCollect;
+      
       uni.request({
-        url: `${API_BASE_URL}/episode/favorite/${episodeId}`,
-        method: 'POST',
+        url: `${API_BASE_URL}/episode/update-collect/${this.dramaId}/${episodeNumber}`,
+        method: 'GET',
+        data: {
+          collect: newCollectStatus
+        },
         success: (res) => {
-          if (res.data.success) {
+          if (res.data && res.data.success) {
             // 更新本地数据
-            this.updateEpisodeData(episodeId, 'isFavorite', res.data.data.isFavorite);
+            this.episodeIsCollect = newCollectStatus;
+            setTimeout(() => {
+              this.loadOriginVideoDatas();
+            }, 200);
             uni.showToast({
-              title: res.data.data.isFavorite ? '收藏成功' : '取消收藏',
+              title: newCollectStatus ? '收藏成功' : '取消收藏',
               icon: 'success'
             });
           } else {
@@ -395,22 +476,6 @@ export default {
             title: '网络错误',
             icon: 'none'
           });
-        }
-      });
-    },
-    
-    // 更新剧集数据
-    updateEpisodeData(episodeId, key, value) {
-      // 更新originVideoDatas
-      const episodeIndex = this.originVideoDatas.findIndex(item => item.id === episodeId);
-      if (episodeIndex !== -1) {
-        this.originVideoDatas[episodeIndex][key] = value;
-      }
-      
-      // 更新videoSwiperItems
-      this.videoSwiperItems.forEach((item, index) => {
-        if (item && item.id === episodeId) {
-          this.videoSwiperItems[index][key] = value;
         }
       });
     }
@@ -531,7 +596,7 @@ export default {
 
 .action-button {
   display: flex;
-  flex-direction: row;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
   padding: 8rpx 15rpx;
@@ -553,7 +618,7 @@ export default {
 
 .action-icon {
   font-size: 32rpx;
-  margin-right: 8rpx;
+  margin-bottom: 5rpx;
 }
 
 .action-text {
@@ -633,6 +698,40 @@ export default {
   padding: 40rpx 0;
   color: #999;
   font-size: 24rpx;
+}
+
+.comment-input-area {
+  display: flex;
+  align-items: center;
+  padding: 15rpx;
+  border-top: 1rpx solid #f0f0f0;
+  background-color: #f8f8f8;
+}
+
+.comment-input {
+  flex: 1;
+  height: 60rpx;
+  border: 1rpx solid #e0e0e0;
+  border-radius: 30rpx;
+  padding: 0 20rpx;
+  font-size: 24rpx;
+  background-color: #fff;
+  margin-right: 10rpx;
+}
+
+.comment-submit {
+  height: 60rpx;
+  padding: 0 30rpx;
+  background-color: #007aff;
+  color: white;
+  border: none;
+  border-radius: 30rpx;
+  font-size: 24rpx;
+  font-weight: 500;
+}
+
+.comment-submit:hover {
+  background-color: #0066cc;
 }
 
 /* 控制区域样式 */
