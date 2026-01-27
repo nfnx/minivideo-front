@@ -17,8 +17,6 @@
           :vertical="videoVertical"
           :indicator-dots="videoIndicatorDots"
           @change="onVideoSwiperChange"
-          @transition="onVideoSwiperTransition"
-          @animationfinish="onVideoSwiperAnimationFinish"
         >
           <swiper-item v-for="(item, index) in videoSwiperItems" :key="index">
             <view class="video-swiper-item">
@@ -39,6 +37,25 @@
               </view>
               <!-- 视频信息 -->
               <text class="video-item-title">{{ item.title }}</text>
+              <!-- 功能按钮 -->
+              <view class="video-actions">
+                <view class="action-button" @click="handleLike(item.id)">
+                  <text class="action-icon">👍</text>
+                  <text class="action-text">{{ episodeLikeCount || 0 }}</text>
+                </view>
+                <view class="action-button" @click="handleComment(item.id)">
+                  <text class="action-icon">💬</text>
+                  <text class="action-text">{{ comments.length || 0 }}</text>
+                </view>
+                <view class="action-button" @click="handleShare(item.id)">
+                  <text class="action-icon">🔄</text>
+                  <text class="action-text">转发</text>
+                </view>
+                <view class="action-button" @click="handleFavorite(item.id)">
+                  <text class="action-icon">{{ episodeIsCollect ? '❤️' : '🤍' }}</text>
+                  <text class="action-text">收藏</text>
+                </view>
+              </view>
               <!-- 索引信息 -->
               <text class="swiper-item-info">index: {{ index }}</text>
               <text class="swiper-item-info">videoSwiperIndex: {{ videoSwiperIndex }}</text>
@@ -101,7 +118,16 @@ export default {
       
       // 控制输入框
       inputVideoCurrent: '',
-      inputEpisode: ''
+      inputEpisode: '',
+
+      // 当前集的评论
+      comments: [],
+
+      // 当前集的点赞数
+      episodeLikeCount: 0,
+
+      // 当前集是否收藏
+      episodeIsCollect: false,
     }
   },
   onLoad() {
@@ -137,8 +163,17 @@ export default {
       
       this.videoSwiperItems = videoList;
       console.log('初始化videoSwiperItems:', this.videoSwiperItems);
+
+      // 加载本集评论
+      this.loadComments();
+
+      // 获取本集点赞数
+      this.episodeLikeCount = this.originVideoDatas[this.videoOriginIndex].likeCount;
+
+      // 获取本集收藏状态
+      this.episodeIsCollect = this.originVideoDatas[this.videoOriginIndex].collect;
     },
-    
+
     // 视频Swiper切换事件
     onVideoSwiperChange(e) {
       const newIndex = e.detail.current;
@@ -166,18 +201,7 @@ export default {
       console.log('[Video Swiper Change] 当前originVideoDatas数据:', this.originVideoDatas[this.videoOriginIndex]);
       this.logVideoSwiperProps('切换');
     },
-    
-    // 视频Swiper过渡事件
-    onVideoSwiperTransition(e) {
-      // console.log('[Video Swiper Transition] 过渡事件:', e.detail);
-    },
-    
-    // 视频Swiper动画结束事件
-    onVideoSwiperAnimationFinish(e) {
-      console.log('[Video Swiper AnimationFinish] 动画结束事件:', e.detail);
-      this.logVideoSwiperProps('动画结束');
-    },
-    
+
     // 获取视频swiper item对应的originIndex
     getVideoOriginIndex(swiperIndex) {
       if (swiperIndex === this.videoSwiperIndex) {
@@ -201,6 +225,22 @@ export default {
         videoIndicatorDots: this.videoIndicatorDots,
         videoOriginIndex: this.videoOriginIndex,
         videoSwiperIndex: this.videoSwiperIndex
+      });
+    },
+
+    // 获取本集评论
+    loadComments() {
+      uni.request({
+        url: `${API_BASE_URL}/comment/drama/${this.dramaId}/episode/${this.videoOriginIndex + 1}`,
+        method: 'GET',
+        success: (res) => {
+          console.log('评论数据加载成功:', res);
+          this.comments = res.data.data;
+          console.log(`第${this.videoOriginIndex + 1}集的评论数据:`, this.comments)
+        },
+        fail: (err) => {
+          console.log('评论数据加载失败:', err);
+        }
       });
     },
     
@@ -246,17 +286,111 @@ export default {
       
       // 重新初始化swiper items
       this.initVideoSwiperItems();
-      
-      // 重新初始化视频上下文并播放当前视频
-      this.$nextTick(() => {
-        this.initVideoContexts();
-        this.playCurrentVideo();
-      });
-      
+
       console.log('跳转到集数:', episode, 'videoOriginIndex:', this.videoOriginIndex);
       uni.showToast({
         title: `已跳转到第${episode}集`,
         icon: 'success'
+      });
+    },
+    
+    // 处理点赞
+    handleLike(episodeId) {
+      uni.request({
+        url: `${API_BASE_URL}/episode/like/${episodeId}`,
+        method: 'POST',
+        success: (res) => {
+          if (res.data.success) {
+            // 更新本地数据
+            this.updateEpisodeData(episodeId, 'likeCount', res.data.data.likeCount);
+            uni.showToast({
+              title: '点赞成功',
+              icon: 'success'
+            });
+          } else {
+            uni.showToast({
+              title: '操作失败',
+              icon: 'none'
+            });
+          }
+        },
+        fail: (err) => {
+          console.log('点赞失败:', err);
+          uni.showToast({
+            title: '网络错误',
+            icon: 'none'
+          });
+        }
+      });
+    },
+    
+    // 处理评论
+    handleComment(episodeId) {
+      // 这里可以打开评论弹窗或页面
+      uni.showToast({
+        title: `打开第${episodeId}集的评论`,
+        icon: 'none'
+      });
+      // 后续可以实现评论功能
+    },
+    
+    // 处理转发
+    handleShare(episodeId) {
+      uni.share({
+        title: '分享视频',
+        path: `/pages/discover/discover?episodeId=${episodeId}`,
+        success: (res) => {
+          console.log('分享成功:', res);
+        },
+        fail: (err) => {
+          console.log('分享失败:', err);
+        }
+      });
+    },
+    
+    // 处理收藏
+    handleFavorite(episodeId) {
+      uni.request({
+        url: `${API_BASE_URL}/episode/favorite/${episodeId}`,
+        method: 'POST',
+        success: (res) => {
+          if (res.data.success) {
+            // 更新本地数据
+            this.updateEpisodeData(episodeId, 'isFavorite', res.data.data.isFavorite);
+            uni.showToast({
+              title: res.data.data.isFavorite ? '收藏成功' : '取消收藏',
+              icon: 'success'
+            });
+          } else {
+            uni.showToast({
+              title: '操作失败',
+              icon: 'none'
+            });
+          }
+        },
+        fail: (err) => {
+          console.log('收藏失败:', err);
+          uni.showToast({
+            title: '网络错误',
+            icon: 'none'
+          });
+        }
+      });
+    },
+    
+    // 更新剧集数据
+    updateEpisodeData(episodeId, key, value) {
+      // 更新originVideoDatas
+      const episodeIndex = this.originVideoDatas.findIndex(item => item.id === episodeId);
+      if (episodeIndex !== -1) {
+        this.originVideoDatas[episodeIndex][key] = value;
+      }
+      
+      // 更新videoSwiperItems
+      this.videoSwiperItems.forEach((item, index) => {
+        if (item && item.id === episodeId) {
+          this.videoSwiperItems[index][key] = value;
+        }
       });
     }
   }
@@ -356,6 +490,54 @@ export default {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+/* 功能按钮样式 */
+.video-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: flex-end;
+  margin: 20rpx 0;
+  padding: 15rpx;
+  background-color: rgba(255, 255, 255, 0.8);
+  border-radius: 10rpx;
+  backdrop-filter: blur(5rpx);
+  position: absolute;
+  right: 20rpx;
+  bottom: 20rpx;
+}
+
+.action-button {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  padding: 8rpx 15rpx;
+  margin-bottom: 10rpx;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  background-color: rgba(255, 255, 255, 0.9);
+  border-radius: 20rpx;
+}
+
+.action-button:last-child {
+  margin-bottom: 0;
+}
+
+.action-button:hover {
+  transform: scale(1.05);
+  background-color: rgba(255, 255, 255, 1);
+}
+
+.action-icon {
+  font-size: 32rpx;
+  margin-right: 8rpx;
+}
+
+.action-text {
+  font-size: 22rpx;
+  color: #333;
 }
 
 /* 控制区域样式 */
