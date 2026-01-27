@@ -58,6 +58,12 @@
           <input type="number" v-model="inputVideoCurrent" placeholder="输入0-2" class="control-input" />
           <button @click="setVideoCurrent" class="control-button">确定</button>
         </view>
+        
+        <view class="control-group">
+          <text class="control-label">直接跳转到集数:</text>
+          <input type="number" v-model="inputEpisode" placeholder="输入集数" class="control-input" />
+          <button @click="jumpToEpisode" class="control-button">跳转</button>
+        </view>
       </view>
       
     </view>
@@ -94,7 +100,8 @@ export default {
       videoSwiperIndex: 0,
       
       // 控制输入框
-      inputVideoCurrent: ''
+      inputVideoCurrent: '',
+      inputEpisode: ''
     }
   },
   onLoad() {
@@ -209,6 +216,48 @@ export default {
           icon: 'none'
         });
       }
+    },
+    
+    // 直接跳转到指定集数
+    jumpToEpisode() {
+      const episode = parseInt(this.inputEpisode);
+      if (isNaN(episode)) {
+        uni.showToast({
+          title: '请输入有效的集数',
+          icon: 'none'
+        });
+        return;
+      }
+      
+      if (episode < 1 || episode > this.originVideoDatas.length) {
+        uni.showToast({
+          title: `请输入1-${this.originVideoDatas.length}之间的集数`,
+          icon: 'none'
+        });
+        return;
+      }
+      
+      // 更新源数据索引（集数从1开始，索引从0开始）
+      this.videoOriginIndex = episode - 1;
+      
+      // 重置swiper索引到中间位置
+      this.videoSwiperIndex = 1;
+      this.videoCurrent = 1;
+      
+      // 重新初始化swiper items
+      this.initVideoSwiperItems();
+      
+      // 重新初始化视频上下文并播放当前视频
+      this.$nextTick(() => {
+        this.initVideoContexts();
+        this.playCurrentVideo();
+      });
+      
+      console.log('跳转到集数:', episode, 'videoOriginIndex:', this.videoOriginIndex);
+      uni.showToast({
+        title: `已跳转到第${episode}集`,
+        icon: 'success'
+      });
     }
   }
 }
