@@ -64,13 +64,21 @@
       </view>
       
       <!-- 评论弹窗 -->
-      <view v-if="showCommentModal" class="comment-modal">
-        <view class="comment-modal-content">
+      <view v-if="showCommentModal" class="comment-modal" @click="closeCommentModal">
+        <view 
+          class="comment-modal-content" 
+          :class="{ 'closing': isClosing }"
+          :style="{ transform: `translateY(${touchOffset}px)` }"
+          @click.stop 
+          @touchstart="handleTouchStart" 
+          @touchmove="handleTouchMove" 
+          @touchend="handleTouchEnd"
+        >
           <view class="comment-header">
             <text class="comment-title">评论列表</text>
-            <text class="comment-close" @click="showCommentModal = false; newComment = '';">×</text>
+            <text class="comment-close" @click="closeCommentModal">×</text>
           </view>
-          <view class="comment-list">
+          <view class="comment-list" @scroll="handleCommentScroll" scroll-y>
             <view v-for="(comment, index) in comments" :key="index" class="comment-item">
               <text class="comment-content">{{ comment.content }}</text>
             </view>
@@ -91,11 +99,19 @@
       </view>
       
       <!-- 选集弹窗 -->
-      <view v-if="showEpisodeModal" class="episode-modal">
-        <view class="episode-modal-content">
+      <view v-if="showEpisodeModal" class="episode-modal" @click="closeEpisodeModal">
+        <view 
+          class="episode-modal-content" 
+          :class="{ 'closing': isClosing }"
+          :style="{ transform: `translateY(${touchOffset}px)` }"
+          @click.stop 
+          @touchstart="handleTouchStart" 
+          @touchmove="handleTouchMove" 
+          @touchend="handleTouchEnd"
+        >
           <view class="episode-header">
             <text class="episode-title">选集列表</text>
-            <text class="episode-close" @click="showEpisodeModal = false;">×</text>
+            <text class="episode-close" @click="closeEpisodeModal">×</text>
           </view>
           <view class="episode-list">
             <view 
@@ -169,6 +185,24 @@ export default {
 
       // 视频播放状态
       isVideoPlaying: false,
+
+      // 触摸起始Y坐标
+      touchStartY: 0,
+
+      // 触摸移动Y坐标
+      touchMoveY: 0,
+
+      // 触摸偏移量
+      touchOffset: 0,
+
+      // 是否正在关闭
+      isClosing: false,
+
+      // 评论列表滚动位置
+      commentScrollTop: 0,
+
+      // 评论列表初始滚动位置
+      commentInitialScrollTop: 0,
     }
   },
   onLoad() {
@@ -474,6 +508,62 @@ export default {
           });
         }
       });
+    },
+
+    // 触摸开始
+    handleTouchStart(e) {
+      this.touchStartY = e.touches[0].clientY;
+      this.touchOffset = 0;
+      this.commentInitialScrollTop = this.commentScrollTop;
+    },
+
+    // 触摸移动
+    handleTouchMove(e) {
+      this.touchMoveY = e.touches[0].clientY;
+      const diff = this.touchMoveY - this.touchStartY;
+      
+      if (diff > 0 && this.commentInitialScrollTop <= 0) {
+        const damping = 0.4;
+        const maxOffset = 300;
+        this.touchOffset = Math.min(diff * damping, maxOffset);
+      }
+    },
+
+    // 评论列表滚动
+    handleCommentScroll(e) {
+      this.commentScrollTop = e.detail.scrollTop;
+    },
+
+    // 触摸结束
+    handleTouchEnd() {
+      const diff = this.touchMoveY - this.touchStartY;
+      if (diff > 100) {
+        this.closeCommentModal();
+        this.closeEpisodeModal();
+      } else {
+        this.touchOffset = 0;
+      }
+    },
+
+    // 关闭评论弹窗
+    closeCommentModal() {
+      this.isClosing = true;
+      setTimeout(() => {
+        this.showCommentModal = false;
+        this.newComment = '';
+        this.isClosing = false;
+        this.touchOffset = 0;
+      }, 300);
+    },
+
+    // 关闭选集弹窗
+    closeEpisodeModal() {
+      this.isClosing = true;
+      setTimeout(() => {
+        this.showEpisodeModal = false;
+        this.isClosing = false;
+        this.touchOffset = 0;
+      }, 300);
     }
   }
 }
@@ -632,40 +722,65 @@ page {
   background-color: rgba(0, 0, 0, 0.5);
   display: flex;
   justify-content: center;
-  align-items: center;
+  align-items: flex-end;
   z-index: 9999;
 }
 
 .comment-modal-content {
-  width: 85%;
-  max-height: 70vh;
+  width: 100%;
+  height: 50vh;
   background-color: #fff;
-  border-radius: 16rpx;
+  border-radius: 32rpx 32rpx 0 0;
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  animation: slideUp 0.3s ease-out;
+  transition: transform 0.3s ease-out;
+}
+
+.comment-modal-content.closing {
+  animation: slideDown 0.3s ease-out forwards;
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideDown {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(100%);
+  }
 }
 
 .comment-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 20rpx;
+  padding: 30rpx 40rpx;
   border-bottom: 1rpx solid #f0f0f0;
-  background-color: #f8f8f8;
+  background-color: #fff;
 }
 
 .comment-title {
-  font-size: 30rpx;
+  font-size: 32rpx;
   font-weight: bold;
   color: #333;
 }
 
 .comment-close {
-  font-size: 40rpx;
+  font-size: 48rpx;
   color: #999;
   cursor: pointer;
-  padding: 5rpx;
+  padding: 10rpx;
+  line-height: 1;
 }
 
 .comment-close:hover {
@@ -674,56 +789,80 @@ page {
 
 .comment-list {
   flex: 1;
-  padding: 20rpx;
+  padding: 20rpx 30rpx;
   overflow-y: auto;
+  background-color: #f8f8f8;
 }
 
 .comment-item {
-  padding: 15rpx 0;
-  border-bottom: 1rpx solid #f0f0f0;
+  display: flex;
+  padding: 24rpx 0;
+  background-color: #fff;
+  border-radius: 16rpx;
+  margin-bottom: 16rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.05);
 }
 
 .comment-content {
-  font-size: 26rpx;
+  font-size: 28rpx;
   color: #333;
-  line-height: 1.5;
+  line-height: 1.6;
+  flex: 1;
+  padding: 0 20rpx;
 }
 
 .no-comments {
   text-align: center;
-  padding: 40rpx 0;
+  padding: 80rpx 0;
   color: #999;
-  font-size: 24rpx;
+  font-size: 28rpx;
+  background-color: #fff;
+  border-radius: 16rpx;
+  margin: 20rpx;
 }
 
 .comment-input-area {
   display: flex;
   align-items: center;
-  padding: 15rpx;
+  padding: 20rpx 30rpx;
   border-top: 1rpx solid #f0f0f0;
-  background-color: #f8f8f8;
+  background-color: #fff;
+  padding-bottom: calc(20rpx + env(safe-area-inset-bottom));
 }
 
 .comment-input {
   flex: 1;
-  height: 60rpx;
-  border: 1rpx solid #e0e0e0;
-  border-radius: 30rpx;
-  padding: 0 20rpx;
-  font-size: 24rpx;
+  height: 72rpx;
+  border: 2rpx solid #e0e0e0;
+  border-radius: 36rpx;
+  padding: 0 30rpx;
+  font-size: 28rpx;
+  background-color: #f8f8f8;
+  margin-right: 20rpx;
+  transition: all 0.3s ease;
+}
+
+.comment-input:focus {
+  border-color: #007aff;
   background-color: #fff;
-  margin-right: 10rpx;
 }
 
 .comment-submit {
-  height: 60rpx;
-  padding: 0 30rpx;
-  background-color: #007aff;
+  height: 72rpx;
+  padding: 0 40rpx;
+  background: linear-gradient(135deg, #007aff 0%, #0056b3 100%);
   color: white;
   border: none;
-  border-radius: 30rpx;
-  font-size: 24rpx;
+  border-radius: 36rpx;
+  font-size: 28rpx;
   font-weight: 500;
+  box-shadow: 0 4rpx 12rpx rgba(0, 122, 255, 0.3);
+  transition: all 0.3s ease;
+}
+
+.comment-submit:active {
+  transform: scale(0.95);
+  box-shadow: 0 2rpx 6rpx rgba(0, 122, 255, 0.3);
 }
 
 .comment-submit:hover {
@@ -740,40 +879,47 @@ page {
   background-color: rgba(0, 0, 0, 0.5);
   display: flex;
   justify-content: center;
-  align-items: center;
+  align-items: flex-end;
   z-index: 9999;
 }
 
 .episode-modal-content {
-  width: 85%;
-  max-height: 70vh;
+  width: 100%;
+  height: 50vh;
   background-color: #fff;
-  border-radius: 16rpx;
+  border-radius: 32rpx 32rpx 0 0;
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  animation: slideUp 0.3s ease-out;
+  transition: transform 0.3s ease-out;
+}
+
+.episode-modal-content.closing {
+  animation: slideDown 0.3s ease-out forwards;
 }
 
 .episode-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 20rpx;
+  padding: 30rpx 40rpx;
   border-bottom: 1rpx solid #f0f0f0;
-  background-color: #f8f8f8;
+  background-color: #fff;
 }
 
 .episode-title {
-  font-size: 30rpx;
+  font-size: 32rpx;
   font-weight: bold;
   color: #333;
 }
 
 .episode-close {
-  font-size: 40rpx;
+  font-size: 48rpx;
   color: #999;
   cursor: pointer;
-  padding: 5rpx;
+  padding: 10rpx;
+  line-height: 1;
 }
 
 .episode-close:hover {
@@ -781,40 +927,47 @@ page {
 }
 
 .episode-list {
-  flex: 1;
-  padding: 20rpx;
-  overflow-y: auto;
   display: flex;
   flex-wrap: wrap;
-  gap: 15rpx;
+  gap: 16rpx;
+  padding: 30rpx;
+  background-color: #f8f8f8;
+  flex: 1;
+  overflow-y: auto;
+  justify-content: center;
+  align-content: flex-start;
 }
 
 .episode-item {
-  width: calc(33.33% - 10rpx);
-  padding: 20rpx 10rpx;
-  background-color: #f5f5f5;
-  border-radius: 8rpx;
+  width: calc(20% - 13rpx);
+  padding: 28rpx 10rpx;
+  background-color: #fff;
+  border-radius: 16rpx;
   text-align: center;
   cursor: pointer;
   transition: all 0.3s ease;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.05);
+  font-size: 30rpx;
+  color: #333;
+  font-weight: 500;
+  border: 2rpx solid transparent;
 }
 
-.episode-item:hover {
-  background-color: #e0e0e0;
+.episode-item:active {
+  transform: scale(0.95);
 }
 
 .episode-item-active {
-  background-color: #007aff;
+  background: linear-gradient(135deg, #007aff 0%, #0056b3 100%);
   color: white;
-}
-
-.episode-item-active:hover {
-  background-color: #0066cc;
+  box-shadow: 0 4rpx 16rpx rgba(0, 122, 255, 0.4);
+  border-color: #007aff;
 }
 
 .episode-number {
-  font-size: 26rpx;
-  font-weight: 500;
+  font-size: 30rpx;
+  font-weight: 600;
+  letter-spacing: 1rpx;
 }
 
 .info-item span:first-child {
