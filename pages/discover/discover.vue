@@ -359,6 +359,10 @@ export default {
     // 处理转发
     handleShare() {
       const episodeNumber = this.videoOriginIndex + 1;
+      // 显示分享成功
+      uni.showToast({
+        title: '分享功能开发中 敬情期待！',
+      })
       uni.share({
         title: '分享视频',
         path: `/pages/discover/discover?dramaId=${this.dramaId}&episode=${episodeNumber}`,
@@ -483,7 +487,7 @@ page {
 .discover-container {
   width: 100%;
   height: 100vh;
-  background-color: #f5f5f5;
+  background-color: #000;
   display: flex;
   flex-direction: column;
 }
@@ -492,7 +496,6 @@ page {
   flex: 1;
   display: flex;
   flex-direction: column;
-  padding: 20rpx;
 }
 
 /* 通用section样式 */
@@ -526,7 +529,7 @@ page {
 
 .video-item-title {
   position: absolute;
-  top: 40rpx;
+  top: 65rpx;
   left: 0;
   right: 0;
   font-size: 32rpx;
