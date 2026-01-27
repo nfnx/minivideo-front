@@ -17,6 +17,14 @@
 			}
 		},
 		{
+			"path": "pages/discover/discover",
+			"style": {
+				"navigationBarTitleText": "发现",
+				"enablePullDownRefresh": true,
+				"backgroundTextStyle": "dark"
+			}
+		},
+		{
 			"path": "pages/search/search",
 			"style": {
 				"navigationBarTitleText": "搜索",
@@ -67,6 +75,12 @@
 					"text": "分类",
 					"iconPath": "static/OIP-C (1).png",
 					"selectedIconPath": "static/OIP-C (1).png"
+				},
+				{
+					"pagePath": "pages/discover/discover",
+					"text": "发现",
+					"iconPath": "static/OIP-C (2).png",
+					"selectedIconPath": "static/OIP-C (2).png"
 				},
 				{
 					"pagePath": "pages/search/search",

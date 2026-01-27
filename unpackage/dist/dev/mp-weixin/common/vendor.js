@@ -11921,7 +11921,7 @@ var _typeof2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/hel
 
 // 基础配置
 // 注意：在真机调试时，请将 localhost 改为开发机的实际 IP 地址
-var API_BASE_URL = 'http://192.168.3.242:8081/api/v1';
+var API_BASE_URL = 'http://172.20.10.11:8081/api/v1';
 // const API_BASE_URL = 'http://localhost:8081/api/v1';
 
 // 请求封装
@@ -13108,7 +13108,15 @@ uni.addInterceptor({
 /* 76 */,
 /* 77 */,
 /* 78 */,
-/* 79 */
+/* 79 */,
+/* 80 */,
+/* 81 */,
+/* 82 */,
+/* 83 */,
+/* 84 */,
+/* 85 */,
+/* 86 */,
+/* 87 */
 /*!********************************************************!*\
   !*** D:/uniappProjects/miniVideo/front/api/episode.js ***!
   \********************************************************/

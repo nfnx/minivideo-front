@@ -2,6 +2,7 @@
   "pages": [
     "pages/index/index",
     "pages/category/category",
+    "pages/discover/discover",
     "pages/search/search",
     "pages/detail/detail",
     "pages/player/player",
@@ -31,6 +32,12 @@
         "text": "分类",
         "iconPath": "static/OIP-C (1).png",
         "selectedIconPath": "static/OIP-C (1).png"
+      },
+      {
+        "pagePath": "pages/discover/discover",
+        "text": "发现",
+        "iconPath": "static/OIP-C (2).png",
+        "selectedIconPath": "static/OIP-C (2).png"
       },
       {
         "pagePath": "pages/search/search",

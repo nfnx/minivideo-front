@@ -24,8 +24,8 @@
                 :loop="false"
                 :muted="false"
                 object-fit="fill"
-                :controls="false"
-                style="width: 100%; height: 200rpx;"
+                :controls="true"
+                style="width: 100%; height: 100%;"
                 @click="toggleVideoPlay(videoCurrent)"
                 @ended="handleVideoEnded"
               />
@@ -40,22 +40,23 @@
               <!-- 功能按钮 -->
               <view class="video-actions">
                 <view class="action-button" @click="handleLike">
-                  <image :src="episodeLikes[videoOriginIndex] ? '/static/icons/爱心 -已爱.png' : '/static/icons/爱心.png'" class="action-icon" mode="aspectFit" />
+                  <image :src="episodeLikes[videoOriginIndex] ? '/static/icons/爱心 (2).png' : '/static/icons/爱心 (3).png'" class="action-icon" mode="aspectFit" />
                   <text class="action-text">{{ episodeLikeCount || 0 }}</text>
                 </view>
                 <view class="action-button" @click="showCommentModal = true;">
-                  <image src="/static/icons/评论.png" class="action-icon" mode="aspectFit" />
+                  <image src="/static/icons/评论 (1).png" class="action-icon" mode="aspectFit" />
                   <text class="action-text">{{ comments.length || 0 }}</text>
                 </view>
                 <view class="action-button" @click="handleFavorite">
-                  <image :src="episodeCollects[videoOriginIndex] ? '/static/icons/收藏 -已收藏-copy.png' : '/static/icons/收藏.png'" class="action-icon" mode="aspectFit" />
+                  <image :src="episodeCollects[videoOriginIndex] ? '/static/icons/收藏 (2).png' : '/static/icons/收藏 (1).png'" class="action-icon" mode="aspectFit" />
                   <text class="action-text">{{ episodeIsCollectCount || 0 }}</text>
                 </view>
                 <view class="action-button" @click="handleShare">
-                  <image src="/static/icons/转发.png" class="action-icon" mode="aspectFit" />
+                  <image src="/static/icons/转发 (1).png" class="action-icon" mode="aspectFit" />
+                  <text class="action-text">{{ episodeShareCount || 0 }}</text>
                 </view>
                 <view class="action-button" @click="showEpisodeModal = true">
-                  <image src="/static/icons/选集 (3).png" class="action-icon" mode="aspectFit" />
+                  <image src="/static/icons/选集 icon.png" class="action-icon" mode="aspectFit" />
                 </view>
               </view>
             </view>
@@ -143,8 +144,11 @@ export default {
       // 当前集的点赞数
       episodeLikeCount: 0,
 
-      // 当前集是否收藏
+      // 当前集收藏数
       episodeIsCollectCount: 0,
+
+      // 当前分享数
+      episodeShareCount: 0,
       
       // 评论弹窗显示状态
       showCommentModal: false,
@@ -222,6 +226,9 @@ export default {
 
       // 获取本集收藏状态
       this.episodeIsCollectCount = this.originVideoDatas[this.videoOriginIndex].collect;
+
+      // 获取本集分享数
+      this.episodeShareCount = this.originVideoDatas[this.videoOriginIndex].shareCount;
     },
 
     // 视频Swiper切换事件
@@ -493,16 +500,14 @@ export default {
 /* Swiper样式 */
 .swiper {
   width: 100%;
-  height: 80vh;
-  margin-bottom: 20rpx;
-  background-color: #fff;
-  border-radius: 10rpx;
+  height: 100vh;
+  background-color: #000;
   overflow: hidden;
 }
 
 /* 视频Swiper样式 */
 .video-swiper {
-  height: 80vh;
+  height: 100vh;
 }
 
 .video-swiper-item {
@@ -512,28 +517,31 @@ export default {
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  padding: 20rpx;
-  box-sizing: border-box;
-  background-color: #f5f5f5;
+  position: relative;
+  background-color: #000;
 }
 
 .video-item-title {
-  font-size: 28rpx;
+  position: absolute;
+  top: 40rpx;
+  left: 0;
+  right: 0;
+  font-size: 32rpx;
   font-weight: bold;
-  color: #333;
-  margin: 15rpx 0;
+  color: #fff;
   text-align: center;
+  text-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.5);
+  z-index: 10;
 }
 
 /* 视频占位符样式 */
 .video-placeholder {
   width: 100%;
-  height: 200rpx;
+  height: 100%;
   display: flex;
   justify-content: center;
   align-items: center;
-  background-color: #f0f0f0;
-  border-radius: 8rpx;
+  background-color: #000;
   overflow: hidden;
 }
 
@@ -553,6 +561,7 @@ export default {
   display: flex;
   justify-content: center;
   align-items: center;
+  z-index: 5;
 }
 
 /* 播放按钮 */
@@ -565,13 +574,12 @@ export default {
 .video-actions {
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
-  justify-content: flex-end;
-  margin: 20rpx 0;
-  padding: 15rpx;
+  align-items: center;
+  justify-content: center;
   position: absolute;
-  right: 20rpx;
-  bottom: 20rpx;
+  right: 40rpx;
+  bottom: 80rpx;
+  z-index: 20;
 }
 
 .action-button {

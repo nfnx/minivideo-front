@@ -1,6 +1,6 @@
 (global["webpackJsonp"] = global["webpackJsonp"] || []).push([["pages/player/player"],{
 
-/***/ 82:
+/***/ 90:
 /*!************************************************************************************!*\
   !*** D:/uniappProjects/miniVideo/front/main.js?{"page":"pages%2Fplayer%2Fplayer"} ***!
   \************************************************************************************/
@@ -13,7 +13,7 @@
 var _interopRequireDefault = __webpack_require__(/*! @babel/runtime/helpers/interopRequireDefault */ 4);
 __webpack_require__(/*! uni-pages */ 26);
 var _vue = _interopRequireDefault(__webpack_require__(/*! vue */ 25));
-var _player = _interopRequireDefault(__webpack_require__(/*! ./pages/player/player.vue */ 83));
+var _player = _interopRequireDefault(__webpack_require__(/*! ./pages/player/player.vue */ 91));
 // @ts-ignore
 wx.__webpack_require_UNI_MP_PLUGIN__ = __webpack_require__;
 createPage(_player.default);
@@ -21,7 +21,7 @@ createPage(_player.default);
 
 /***/ }),
 
-/***/ 83:
+/***/ 91:
 /*!*****************************************************************!*\
   !*** D:/uniappProjects/miniVideo/front/pages/player/player.vue ***!
   \*****************************************************************/
@@ -30,10 +30,10 @@ createPage(_player.default);
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
-/* harmony import */ var _player_vue_vue_type_template_id_f78da2b4___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./player.vue?vue&type=template&id=f78da2b4& */ 84);
-/* harmony import */ var _player_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./player.vue?vue&type=script&lang=js& */ 86);
+/* harmony import */ var _player_vue_vue_type_template_id_f78da2b4___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./player.vue?vue&type=template&id=f78da2b4& */ 92);
+/* harmony import */ var _player_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./player.vue?vue&type=script&lang=js& */ 94);
 /* harmony reexport (unknown) */ for(var __WEBPACK_IMPORT_KEY__ in _player_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__) if(["default"].indexOf(__WEBPACK_IMPORT_KEY__) < 0) (function(key) { __webpack_require__.d(__webpack_exports__, key, function() { return _player_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__[key]; }) }(__WEBPACK_IMPORT_KEY__));
-/* harmony import */ var _player_vue_vue_type_style_index_0_lang_css___WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./player.vue?vue&type=style&index=0&lang=css& */ 88);
+/* harmony import */ var _player_vue_vue_type_style_index_0_lang_css___WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./player.vue?vue&type=style&index=0&lang=css& */ 96);
 /* harmony import */ var _HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../../../HBuilderX/plugins/uniapp-cli/node_modules/@dcloudio/vue-cli-plugin-uni/packages/vue-loader/lib/runtime/componentNormalizer.js */ 32);
 
 var renderjs
@@ -62,7 +62,7 @@ component.options.__file = "pages/player/player.vue"
 
 /***/ }),
 
-/***/ 84:
+/***/ 92:
 /*!************************************************************************************************!*\
   !*** D:/uniappProjects/miniVideo/front/pages/player/player.vue?vue&type=template&id=f78da2b4& ***!
   \************************************************************************************************/
@@ -71,7 +71,7 @@ component.options.__file = "pages/player/player.vue"
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
-/* harmony import */ var _HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_webpack_preprocess_loader_index_js_ref_17_0_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_webpack_uni_mp_loader_lib_template_js_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_webpack_uni_app_loader_page_meta_js_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_vue_loader_lib_index_js_vue_loader_options_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_webpack_uni_mp_loader_lib_style_js_player_vue_vue_type_template_id_f78da2b4___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../HBuilderX/plugins/uniapp-cli/node_modules/@dcloudio/vue-cli-plugin-uni/packages/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!../../../../../HBuilderX/plugins/uniapp-cli/node_modules/@dcloudio/vue-cli-plugin-uni/packages/webpack-preprocess-loader??ref--17-0!../../../../../HBuilderX/plugins/uniapp-cli/node_modules/@dcloudio/webpack-uni-mp-loader/lib/template.js!../../../../../HBuilderX/plugins/uniapp-cli/node_modules/@dcloudio/vue-cli-plugin-uni/packages/webpack-uni-app-loader/page-meta.js!../../../../../HBuilderX/plugins/uniapp-cli/node_modules/@dcloudio/vue-cli-plugin-uni/packages/vue-loader/lib??vue-loader-options!../../../../../HBuilderX/plugins/uniapp-cli/node_modules/@dcloudio/webpack-uni-mp-loader/lib/style.js!./player.vue?vue&type=template&id=f78da2b4& */ 85);
+/* harmony import */ var _HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_webpack_preprocess_loader_index_js_ref_17_0_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_webpack_uni_mp_loader_lib_template_js_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_webpack_uni_app_loader_page_meta_js_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_vue_loader_lib_index_js_vue_loader_options_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_webpack_uni_mp_loader_lib_style_js_player_vue_vue_type_template_id_f78da2b4___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../HBuilderX/plugins/uniapp-cli/node_modules/@dcloudio/vue-cli-plugin-uni/packages/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!../../../../../HBuilderX/plugins/uniapp-cli/node_modules/@dcloudio/vue-cli-plugin-uni/packages/webpack-preprocess-loader??ref--17-0!../../../../../HBuilderX/plugins/uniapp-cli/node_modules/@dcloudio/webpack-uni-mp-loader/lib/template.js!../../../../../HBuilderX/plugins/uniapp-cli/node_modules/@dcloudio/vue-cli-plugin-uni/packages/webpack-uni-app-loader/page-meta.js!../../../../../HBuilderX/plugins/uniapp-cli/node_modules/@dcloudio/vue-cli-plugin-uni/packages/vue-loader/lib??vue-loader-options!../../../../../HBuilderX/plugins/uniapp-cli/node_modules/@dcloudio/webpack-uni-mp-loader/lib/style.js!./player.vue?vue&type=template&id=f78da2b4& */ 93);
 /* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "render", function() { return _HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_webpack_preprocess_loader_index_js_ref_17_0_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_webpack_uni_mp_loader_lib_template_js_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_webpack_uni_app_loader_page_meta_js_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_vue_loader_lib_index_js_vue_loader_options_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_webpack_uni_mp_loader_lib_style_js_player_vue_vue_type_template_id_f78da2b4___WEBPACK_IMPORTED_MODULE_0__["render"]; });
 
 /* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return _HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_webpack_preprocess_loader_index_js_ref_17_0_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_webpack_uni_mp_loader_lib_template_js_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_webpack_uni_app_loader_page_meta_js_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_vue_loader_lib_index_js_vue_loader_options_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_webpack_uni_mp_loader_lib_style_js_player_vue_vue_type_template_id_f78da2b4___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"]; });
@@ -84,7 +84,7 @@ __webpack_require__.r(__webpack_exports__);
 
 /***/ }),
 
-/***/ 85:
+/***/ 93:
 /*!************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
   !*** ./node_modules/@dcloudio/vue-cli-plugin-uni/packages/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!./node_modules/@dcloudio/vue-cli-plugin-uni/packages/webpack-preprocess-loader??ref--17-0!./node_modules/@dcloudio/webpack-uni-mp-loader/lib/template.js!./node_modules/@dcloudio/vue-cli-plugin-uni/packages/webpack-uni-app-loader/page-meta.js!./node_modules/@dcloudio/vue-cli-plugin-uni/packages/vue-loader/lib??vue-loader-options!./node_modules/@dcloudio/webpack-uni-mp-loader/lib/style.js!D:/uniappProjects/miniVideo/front/pages/player/player.vue?vue&type=template&id=f78da2b4& ***!
   \************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************/
@@ -102,37 +102,6 @@ var render = function () {
   var _vm = this
   var _h = _vm.$createElement
   var _c = _vm._self._c || _h
-  var m1 = Number(_vm.currentEpisode.episodeNumber)
-  var l0 = _vm.__map(_vm.originData, function (episode, __i1__) {
-    var $orig = _vm.__get_orig(episode)
-    var m0 = Number(episode.episodeNumber)
-    return {
-      $orig: $orig,
-      m0: m0,
-    }
-  })
-  var g0 = _vm.comments.length
-  var l1 = _vm.__map(_vm.comments, function (comment, __i2__) {
-    var $orig = _vm.__get_orig(comment)
-    var g1 = comment.userName.charAt(0)
-    return {
-      $orig: $orig,
-      g1: g1,
-    }
-  })
-  var g2 = _vm.newComment.trim()
-  _vm.$mp.data = Object.assign(
-    {},
-    {
-      $root: {
-        m1: m1,
-        l0: l0,
-        g0: g0,
-        l1: l1,
-        g2: g2,
-      },
-    }
-  )
 }
 var recyclableRender = false
 var staticRenderFns = []
@@ -142,7 +111,7 @@ render._withStripped = true
 
 /***/ }),
 
-/***/ 86:
+/***/ 94:
 /*!******************************************************************************************!*\
   !*** D:/uniappProjects/miniVideo/front/pages/player/player.vue?vue&type=script&lang=js& ***!
   \******************************************************************************************/
@@ -151,14 +120,14 @@ render._withStripped = true
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
-/* harmony import */ var _HBuilderX_plugins_uniapp_cli_node_modules_babel_loader_lib_index_js_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_webpack_preprocess_loader_index_js_ref_13_1_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_webpack_uni_mp_loader_lib_script_js_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_vue_loader_lib_index_js_vue_loader_options_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_webpack_uni_mp_loader_lib_style_js_player_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../HBuilderX/plugins/uniapp-cli/node_modules/babel-loader/lib!../../../../../HBuilderX/plugins/uniapp-cli/node_modules/@dcloudio/vue-cli-plugin-uni/packages/webpack-preprocess-loader??ref--13-1!../../../../../HBuilderX/plugins/uniapp-cli/node_modules/@dcloudio/webpack-uni-mp-loader/lib/script.js!../../../../../HBuilderX/plugins/uniapp-cli/node_modules/@dcloudio/vue-cli-plugin-uni/packages/vue-loader/lib??vue-loader-options!../../../../../HBuilderX/plugins/uniapp-cli/node_modules/@dcloudio/webpack-uni-mp-loader/lib/style.js!./player.vue?vue&type=script&lang=js& */ 87);
+/* harmony import */ var _HBuilderX_plugins_uniapp_cli_node_modules_babel_loader_lib_index_js_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_webpack_preprocess_loader_index_js_ref_13_1_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_webpack_uni_mp_loader_lib_script_js_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_vue_loader_lib_index_js_vue_loader_options_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_webpack_uni_mp_loader_lib_style_js_player_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../HBuilderX/plugins/uniapp-cli/node_modules/babel-loader/lib!../../../../../HBuilderX/plugins/uniapp-cli/node_modules/@dcloudio/vue-cli-plugin-uni/packages/webpack-preprocess-loader??ref--13-1!../../../../../HBuilderX/plugins/uniapp-cli/node_modules/@dcloudio/webpack-uni-mp-loader/lib/script.js!../../../../../HBuilderX/plugins/uniapp-cli/node_modules/@dcloudio/vue-cli-plugin-uni/packages/vue-loader/lib??vue-loader-options!../../../../../HBuilderX/plugins/uniapp-cli/node_modules/@dcloudio/webpack-uni-mp-loader/lib/style.js!./player.vue?vue&type=script&lang=js& */ 95);
 /* harmony import */ var _HBuilderX_plugins_uniapp_cli_node_modules_babel_loader_lib_index_js_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_webpack_preprocess_loader_index_js_ref_13_1_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_webpack_uni_mp_loader_lib_script_js_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_vue_loader_lib_index_js_vue_loader_options_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_webpack_uni_mp_loader_lib_style_js_player_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_HBuilderX_plugins_uniapp_cli_node_modules_babel_loader_lib_index_js_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_webpack_preprocess_loader_index_js_ref_13_1_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_webpack_uni_mp_loader_lib_script_js_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_vue_loader_lib_index_js_vue_loader_options_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_webpack_uni_mp_loader_lib_style_js_player_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__);
 /* harmony reexport (unknown) */ for(var __WEBPACK_IMPORT_KEY__ in _HBuilderX_plugins_uniapp_cli_node_modules_babel_loader_lib_index_js_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_webpack_preprocess_loader_index_js_ref_13_1_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_webpack_uni_mp_loader_lib_script_js_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_vue_loader_lib_index_js_vue_loader_options_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_webpack_uni_mp_loader_lib_style_js_player_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__) if(["default"].indexOf(__WEBPACK_IMPORT_KEY__) < 0) (function(key) { __webpack_require__.d(__webpack_exports__, key, function() { return _HBuilderX_plugins_uniapp_cli_node_modules_babel_loader_lib_index_js_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_webpack_preprocess_loader_index_js_ref_13_1_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_webpack_uni_mp_loader_lib_script_js_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_vue_loader_lib_index_js_vue_loader_options_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_webpack_uni_mp_loader_lib_style_js_player_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__[key]; }) }(__WEBPACK_IMPORT_KEY__));
  /* harmony default export */ __webpack_exports__["default"] = (_HBuilderX_plugins_uniapp_cli_node_modules_babel_loader_lib_index_js_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_webpack_preprocess_loader_index_js_ref_13_1_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_webpack_uni_mp_loader_lib_script_js_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_vue_loader_lib_index_js_vue_loader_options_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_webpack_uni_mp_loader_lib_style_js_player_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0___default.a); 
 
 /***/ }),
 
-/***/ 87:
+/***/ 95:
 /*!*************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
   !*** ./node_modules/babel-loader/lib!./node_modules/@dcloudio/vue-cli-plugin-uni/packages/webpack-preprocess-loader??ref--13-1!./node_modules/@dcloudio/webpack-uni-mp-loader/lib/script.js!./node_modules/@dcloudio/vue-cli-plugin-uni/packages/vue-loader/lib??vue-loader-options!./node_modules/@dcloudio/webpack-uni-mp-loader/lib/style.js!D:/uniappProjects/miniVideo/front/pages/player/player.vue?vue&type=script&lang=js& ***!
   \*************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************/
@@ -173,6 +142,8 @@ Object.defineProperty(exports, "__esModule", {
 });
 exports.default = void 0;
 var _index = __webpack_require__(/*! ../../api/index.js */ 40);
+//
+//
 //
 //
 //
@@ -439,12 +410,9 @@ var _default = {
       // 当前播放倍速
       playbackRates: [0.5, 0.75, 1.0, 1.25, 1.5, 2.0],
       // 可选倍速
-      hidePlayButtonTimer: null,
-      // 隐藏播放按钮定时器
-      showControls: true,
-      // 是否显示控制栏
-      hideControlsTimer: null,
-      // 隐藏控制栏定时器
+      // hidePlayButtonTimer: null,    // 隐藏播放按钮定时器
+      // showControls: true,           // 是否显示控制栏
+      // hideControlsTimer: null,      // 隐藏控制栏定时器
 
       // ========== 进度条相关 ==========
       currentTime: 0,
@@ -474,7 +442,7 @@ var _default = {
 
     // 加载剧集数据和评论数据
     this.loadEpisodes();
-    this.loadComments();
+    //this.loadComments();
   },
   onReady: function onReady() {
     // 初始化3个视频上下文（videoData）
@@ -486,33 +454,135 @@ var _default = {
       this.videoContext = this.videoContexts[videoId];
     }
 
-    // 启动自动隐藏定时器
-    this.resetHideControlsTimer();
+    // // 启动自动隐藏定时器
+    // this.resetHideControlsTimer();
   },
-  onUnload: function onUnload() {
-    // 清除所有定时器，防止内存泄漏
-    if (this.hideControlsTimer) clearTimeout(this.hideControlsTimer);
-    if (this.hidePlayButtonTimer) clearTimeout(this.hidePlayButtonTimer);
-  },
+
+  // onUnload() {
+  //   // 清除所有定时器，防止内存泄漏
+  //   if (this.hideControlsTimer) clearTimeout(this.hideControlsTimer);
+  //   if (this.hidePlayButtonTimer) clearTimeout(this.hidePlayButtonTimer);
+  // },
+
   /**
    * 计算属性
    */
-  computed: {
-    // 格式化当前时间为 MM:SS 格式
-    currentTimeFormatted: function currentTimeFormatted() {
-      return this.formatTime(this.currentTime);
-    },
-    // 格式化总时长为 MM:SS 格式
-    durationFormatted: function durationFormatted() {
-      return this.formatTime(this.duration);
-    }
-  },
+  // computed: {
+  //   // 格式化当前时间为 MM:SS 格式
+  //   currentTimeFormatted() {
+  //     return this.formatTime(this.currentTime);
+  //   },
+  //
+  //   // 格式化总时长为 MM:SS 格式
+  //   durationFormatted() {
+  //     return this.formatTime(this.duration);
+  //   }
+  // },
+
   methods: {
+    // ======================================
+    // ========== 数据加载相关方法（适配新数据结构） ==========
+    // ======================================
+    /**
+     * 加载剧集数据
+     * 先获取短剧详情获取总集数，再获取剧集列表
+     * 后端数据获取失败时使用本地模拟数据
+     */
+    loadEpisodes: function loadEpisodes() {
+      var _this = this;
+      // 获取短剧详情（总集数）
+      uni.request({
+        url: "".concat(_index.API_BASE_URL, "/drama/detail/").concat(this.dramaId),
+        method: 'GET',
+        success: function success(detailRes) {
+          console.log('短剧详情请求成功:', detailRes);
+          if (detailRes.data && detailRes.data.data) {
+            _this.totalEpisodes = detailRes.data.data.totalEpisodes || 20;
+          }
+          _this.loadEpisodeList(); // 获取剧集列表
+        },
+
+        fail: function fail(err) {
+          console.log('短剧详情请求失败:', err);
+          _this.totalEpisodes = 20; // 使用默认值
+          _this.loadEpisodeList(); // 获取剧集列表
+        }
+      });
+    },
+    /**
+     * 加载剧集列表（内部方法）
+     */
+    loadEpisodeList: function loadEpisodeList() {
+      var _this2 = this;
+      uni.request({
+        url: "".concat(_index.API_BASE_URL, "/episode/list/").concat(this.dramaId),
+        method: 'GET',
+        success: function success(res) {
+          console.log('剧集列表请求成功:', res);
+          if (res.data && res.data.data && res.data.data.length > 0) {
+            _this2.originData = res.data.data; // 总数据存入originData
+          } else {
+            _this2.originData = _this2.getMockEpisodes(); // 使用模拟数据
+          }
+          // 找到当前集在总列表的索引
+          _this2.originIndex = _this2.originData.findIndex(function (e) {
+            return e.episodeNumber === _this2.currentEpisodeNumber;
+          });
+          _this2.originIndex = _this2.originIndex === -1 ? 0 : _this2.originIndex;
+          // 初始化3个渲染用的剧集
+          _this2.initSwiperData(_this2.originIndex);
+          // 更新当前剧集
+          _this2.updateCurrentEpisode();
+          console.log('originData:', _this2.originData);
+          console.log('videoData:', _this2.videoData);
+        },
+        fail: function fail(err) {
+          console.log('剧集列表请求失败:', err);
+          _this2.originData = _this2.getMockEpisodes(); // 使用模拟数据
+          // 找到当前集在总列表的索引
+          _this2.originIndex = _this2.originData.findIndex(function (e) {
+            return e.episodeNumber === _this2.currentEpisodeNumber;
+          });
+          _this2.originIndex = _this2.originIndex === -1 ? 0 : _this2.originIndex;
+          // 初始化3个渲染用的剧集
+          _this2.initSwiperData(_this2.originIndex);
+          // 更新当前剧集
+          _this2.updateCurrentEpisode();
+          console.log('originData:', _this2.originData);
+          console.log('videoData:', _this2.videoData);
+        }
+      });
+    },
+    /**
+     * 初始化所有视频上下文（适配videoData）
+     */
+    initVideoContexts: function initVideoContexts() {
+      var _this3 = this;
+      this.videoData.forEach(function (episode, index) {
+        if (episode && episode.id) {
+          var videoId = 'videoPlayer-' + episode.id;
+          _this3.videoContexts[videoId] = uni.createVideoContext(videoId);
+          // 非当前集的视频直接暂停并清空进度
+          if (index !== _this3.videoIndex) {
+            try {
+              _this3.videoContexts[videoId].pause();
+              _this3.videoContexts[videoId].seek(0);
+            } catch (e) {}
+          } else {
+            // 当前集的视频设置正确的播放状态
+            try {
+              // 确保当前视频上下文正确
+              _this3.videoContext = _this3.videoContexts[videoId];
+            } catch (e) {}
+          }
+        }
+      });
+    },
     // ======================================
     // ========== 新增核心方法：初始化3个swiper-item数据 ==========
     // ======================================
     initSwiperData: function initSwiperData() {
-      var _this = this;
+      var _this4 = this;
       var originIndex = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : this.originIndex;
       var originDataLength = this.originData.length;
       if (originDataLength === 0) return;
@@ -529,132 +599,44 @@ var _default = {
 
       // 强制更新视图，确保 src 条件判断生效
       this.$nextTick(function () {
-        _this.initVideoContexts();
+        _this4.initVideoContexts();
         // 确保当前视频上下文正确
-        var currentEpisode = _this.originData[originIndex];
+        var currentEpisode = _this4.originData[originIndex];
         if (currentEpisode && currentEpisode.id) {
           var videoId = 'videoPlayer-' + currentEpisode.id;
-          _this.videoContext = _this.videoContexts[videoId];
+          _this4.videoContext = _this4.videoContexts[videoId];
         }
       });
     },
-    // ======================================
-    // ========== 数据加载相关方法（适配新数据结构） ==========
-    // ======================================
     /**
-     * 加载剧集数据
-     * 先获取短剧详情获取总集数，再获取剧集列表
-     * 后端数据获取失败时使用本地模拟数据
+     * 轮播图切换事件处理（核心：判断滑动方向，更新索引）
+     * @param {Object} e - 事件对象
      */
-    loadEpisodes: function loadEpisodes() {
-      var _this2 = this;
-      // 获取短剧详情（总集数）
-      uni.request({
-        url: "".concat(_index.API_BASE_URL, "/drama/detail/").concat(this.dramaId),
-        method: 'GET',
-        success: function success(detailRes) {
-          console.log('短剧详情请求成功:', detailRes);
-          if (detailRes.data && detailRes.data.data) {
-            _this2.totalEpisodes = detailRes.data.data.totalEpisodes || 20;
-          }
-          _this2.loadEpisodeList(); // 获取剧集列表
-        },
+    onSwiperChange: function onSwiperChange(e) {
+      var newIndex = e.detail.current;
+      var originDataLength = this.originData.length;
+      if (originDataLength === 0) return;
 
-        fail: function fail(err) {
-          console.log('短剧详情请求失败:', err);
-          _this2.totalEpisodes = 20; // 使用默认值
-          _this2.loadEpisodeList(); // 获取剧集列表
-        }
-      });
-    },
-    /**
-     * 加载剧集列表（内部方法）
-     */
-    loadEpisodeList: function loadEpisodeList() {
-      var _this3 = this;
-      uni.request({
-        url: "".concat(_index.API_BASE_URL, "/episode/list/").concat(this.dramaId),
-        method: 'GET',
-        success: function success(res) {
-          console.log('剧集列表请求成功:', res);
-          if (res.data && res.data.data && res.data.data.length > 0) {
-            _this3.originData = res.data.data; // 总数据存入originData
-          } else {
-            _this3.originData = _this3.getMockEpisodes(); // 使用模拟数据
-          }
-          // 找到当前集在总列表的索引
-          _this3.originIndex = _this3.originData.findIndex(function (e) {
-            return e.episodeNumber === _this3.currentEpisodeNumber;
-          });
-          _this3.originIndex = _this3.originIndex === -1 ? 0 : _this3.originIndex;
-          // 初始化3个渲染用的剧集
-          _this3.initSwiperData(_this3.originIndex);
-          // 更新当前剧集
-          _this3.updateCurrentEpisode();
-          console.log('originData:', _this3.originData);
-          console.log('videoData:', _this3.videoData);
-        },
-        fail: function fail(err) {
-          console.log('剧集列表请求失败:', err);
-          _this3.originData = _this3.getMockEpisodes(); // 使用模拟数据
-          // 找到当前集在总列表的索引
-          _this3.originIndex = _this3.originData.findIndex(function (e) {
-            return e.episodeNumber === _this3.currentEpisodeNumber;
-          });
-          _this3.originIndex = _this3.originIndex === -1 ? 0 : _this3.originIndex;
-          // 初始化3个渲染用的剧集
-          _this3.initSwiperData(_this3.originIndex);
-          // 更新当前剧集
-          _this3.updateCurrentEpisode();
-          console.log('originData:', _this3.originData);
-          console.log('videoData:', _this3.videoData);
-        }
-      });
-    },
-    /**
-     * 初始化所有视频上下文（适配videoData）
-     */
-    initVideoContexts: function initVideoContexts() {
-      var _this4 = this;
-      this.videoData.forEach(function (episode, index) {
-        if (episode && episode.id) {
-          var videoId = 'videoPlayer-' + episode.id;
-          _this4.videoContexts[videoId] = uni.createVideoContext(videoId);
-          // 非当前集的视频直接暂停并清空进度
-          if (index !== _this4.videoIndex) {
-            try {
-              _this4.videoContexts[videoId].pause();
-              _this4.videoContexts[videoId].seek(0);
-            } catch (e) {}
-          } else {
-            // 当前集的视频设置正确的播放状态
-            try {
-              // 确保当前视频上下文正确
-              _this4.videoContext = _this4.videoContexts[videoId];
-            } catch (e) {}
-          }
-        }
-      });
-    },
-    /**
-     * 获取模拟剧集数据
-     * 后端数据获取失败时的备用方案
-     * @returns {Array} 模拟的剧集数据数组
-     */
-    getMockEpisodes: function getMockEpisodes() {
-      var episodes = [];
-      for (var i = 1; i <= this.totalEpisodes; i++) {
-        episodes.push({
-          id: i.toString(),
-          dramaId: this.dramaId,
-          episodeNumber: i,
-          title: "\u7B2C".concat(i, "\u96C6"),
-          videoUrl: "/static/mp4/".concat(i, ".mp4"),
-          duration: 600,
-          watched: i <= this.currentEpisodeNumber
-        });
+      // 判断滑动方向：向下滑（下一集）
+      if (this.videoIndex - newIndex === 2 || this.videoIndex - newIndex === -1) {
+        this.originIndex = this.originIndex + 1 === originDataLength ? 0 : this.originIndex + 1;
+        this.videoIndex = this.videoIndex + 1 === 3 ? 0 : this.videoIndex + 1;
       }
-      return episodes;
+      // 向上滑（上一集）
+      else if (this.videoIndex - newIndex === -2 || this.videoIndex - newIndex === 1) {
+        this.originIndex = this.originIndex - 1 === -1 ? originDataLength - 1 : this.originIndex - 1;
+        this.videoIndex = this.videoIndex - 1 === -1 ? 2 : this.videoIndex - 1;
+      }
+
+      // 更新轮播索引
+      this.currentSwiperIndex = newIndex;
+      // 重新初始化3个渲染用剧集
+      this.initSwiperData(this.originIndex);
+      // 提示切换结果
+      uni.showToast({
+        title: "\u7B2C".concat(this.currentEpisodeNumber, "\u96C6"),
+        icon: 'none'
+      });
     },
     // ======================================
     // ========== 剧集切换相关方法（重写核心逻辑） ==========
@@ -682,7 +664,7 @@ var _default = {
         this.bufferedProgress = 0;
         this.currentTime = 0;
         this.duration = 0;
-        this.loadComments();
+        // this.loadComments();
 
         // 暂停所有视频
         Object.values(this.videoContexts).forEach(function (context) {
@@ -714,6 +696,26 @@ var _default = {
         });
       }
     },
+    /**
+     * 获取模拟剧集数据
+     * 后端数据获取失败时的备用方案
+     * @returns {Array} 模拟的剧集数据数组
+     */
+    // getMockEpisodes() {
+    //   const episodes = [];
+    //   for (let i = 1; i <= this.totalEpisodes; i++) {
+    //     episodes.push({
+    //       id: i.toString(),
+    //       dramaId: this.dramaId,
+    //       episodeNumber: i,
+    //       title: `第${i}集`,
+    //       videoUrl: `/static/mp4/${i}.mp4`,
+    //       duration: 600,
+    //       watched: i <= this.currentEpisodeNumber
+    //     });
+    //   }
+    //   return episodes;
+    // },
     /**
      * 播放上一集
      */
@@ -770,36 +772,6 @@ var _default = {
     // ========== 轮播相关方法（重写核心逻辑） ==========
     // ======================================
     /**
-     * 轮播图切换事件处理（核心：判断滑动方向，更新索引）
-     * @param {Object} e - 事件对象
-     */
-    onSwiperChange: function onSwiperChange(e) {
-      var newIndex = e.detail.current;
-      var originDataLength = this.originData.length;
-      if (originDataLength === 0) return;
-
-      // 判断滑动方向：向下滑（下一集）
-      if (this.videoIndex - newIndex === 2 || this.videoIndex - newIndex === -1) {
-        this.originIndex = this.originIndex + 1 === originDataLength ? 0 : this.originIndex + 1;
-        this.videoIndex = this.videoIndex + 1 === 3 ? 0 : this.videoIndex + 1;
-      }
-      // 向上滑（上一集）
-      else if (this.videoIndex - newIndex === -2 || this.videoIndex - newIndex === 1) {
-        this.originIndex = this.originIndex - 1 === -1 ? originDataLength - 1 : this.originIndex - 1;
-        this.videoIndex = this.videoIndex - 1 === -1 ? 2 : this.videoIndex - 1;
-      }
-
-      // 更新轮播索引
-      this.currentSwiperIndex = newIndex;
-      // 重新初始化3个渲染用剧集
-      this.initSwiperData(this.originIndex);
-      // 提示切换结果
-      uni.showToast({
-        title: "\u7B2C".concat(this.currentEpisodeNumber, "\u96C6"),
-        icon: 'none'
-      });
-    },
-    /**
      * 轮播图过渡事件 - 滑动过程中暂停播放
      * @param {Object} e - 事件对象
      */
@@ -820,7 +792,6 @@ var _default = {
      * 切换播放/暂停状态
      */
     togglePlayPause: function togglePlayPause() {
-      var _this6 = this;
       // 关闭弹窗
       if (this.showCommentsPanel || this.showEpisodeList) {
         this.showCommentsPanel = false;
@@ -855,14 +826,14 @@ var _default = {
       }
       this.showPlayButton = true;
 
-      // 自动隐藏播放按钮
-      clearTimeout(this.hidePlayButtonTimer);
-      this.hidePlayButtonTimer = setTimeout(function () {
-        _this6.showPlayButton = false;
-      }, 1500);
-
-      // 重置控制栏隐藏定时器
-      this.resetHideControlsTimer();
+      // // 自动隐藏播放按钮
+      // clearTimeout(this.hidePlayButtonTimer);
+      // this.hidePlayButtonTimer = setTimeout(() => {
+      //   this.showPlayButton = false;
+      // }, 1500);
+      //
+      // // 重置控制栏隐藏定时器
+      // this.resetHideControlsTimer();
     },
     /**
      * 点击视频区域事件
@@ -874,25 +845,25 @@ var _default = {
         var videoId = 'videoPlayer-' + this.currentEpisode.id;
         this.videoContext = this.videoContexts[videoId] || uni.createVideoContext(videoId);
       }
-      if (!this.showControls) {
-        // 显示控制栏
-        this.showControls = true;
-        this.resetHideControlsTimer();
-      } else {
-        // 切换播放/暂停
-        this.togglePlayPause();
-      }
+
+      // if (!this.showControls) {
+      //   // 显示控制栏
+      //   this.showControls = true;
+      //   this.resetHideControlsTimer();
+      // } else {
+      // 切换播放/暂停
+      this.togglePlayPause();
+      // }
     },
-    /**
-     * 重置控制栏自动隐藏定时器
-     */
-    resetHideControlsTimer: function resetHideControlsTimer() {
-      var _this7 = this;
-      clearTimeout(this.hideControlsTimer);
-      this.hideControlsTimer = setTimeout(function () {
-        _this7.showControls = false;
-      }, 2000);
-    },
+    // /**
+    //  * 重置控制栏自动隐藏定时器
+    //  */
+    // resetHideControlsTimer() {
+    //   clearTimeout(this.hideControlsTimer);
+    //   this.hideControlsTimer = setTimeout(() => {
+    //     this.showControls = false;
+    //   }, 2000);
+    // },
     /**
      * 切换点赞状态
      */
@@ -1021,7 +992,7 @@ var _default = {
      * @param {Object} e - 触摸事件对象
      */
     onHandleTouchMove: function onHandleTouchMove(e) {
-      var _this8 = this;
+      var _this6 = this;
       var touchX = e.touches[0].clientX;
       var deltaX = touchX - this.touchStartX;
 
@@ -1030,11 +1001,11 @@ var _default = {
       progressBar.boundingClientRect(function (rect) {
         if (rect) {
           var percentChange = deltaX / rect.width * 100;
-          var newValue = _this8.touchStartProgress + percentChange;
+          var newValue = _this6.touchStartProgress + percentChange;
           newValue = Math.max(0, Math.min(100, newValue));
-          _this8.progress = newValue;
-          if (_this8.duration > 0) {
-            _this8.currentTime = newValue * _this8.duration / 100;
+          _this6.progress = newValue;
+          if (_this6.duration > 0) {
+            _this6.currentTime = newValue * _this6.duration / 100;
           }
         }
       }).exec();
@@ -1061,7 +1032,7 @@ var _default = {
      * @param {Object} e - 错误事件对象
      */
     onVideoError: function onVideoError(e) {
-      var _this9 = this;
+      var _this7 = this;
       console.log('视频播放错误 - 错误对象:', e);
       console.log('视频播放错误 - 错误类型:', e.detail ? e.detail.errMsg : '未知错误');
       console.log('当前视频URL:', this.currentEpisode.videoUrl);
@@ -1077,8 +1048,8 @@ var _default = {
 
         // 重新初始化视频上下文
         setTimeout(function () {
-          var videoId = 'videoPlayer-' + _this9.currentEpisode.id;
-          _this9.videoContext = _this9.videoContexts[videoId] || uni.createVideoContext(videoId);
+          var videoId = 'videoPlayer-' + _this7.currentEpisode.id;
+          _this7.videoContext = _this7.videoContexts[videoId] || uni.createVideoContext(videoId);
         }, 100);
       } else {
         this.playStatus = '播放错误';
@@ -1138,7 +1109,7 @@ var _default = {
      * 视频播放结束
      */
     onVideoEnded: function onVideoEnded() {
-      var _this10 = this;
+      var _this8 = this;
       console.log('视频播放结束');
       this.isPlaying = false;
       uni.showToast({
@@ -1150,7 +1121,7 @@ var _default = {
       // 自动播放下一集
       if (this.currentEpisodeNumber < this.totalEpisodes) {
         setTimeout(function () {
-          _this10.playNextEpisode();
+          _this8.playNextEpisode();
         }, 500); // 延迟500ms切换，让用户看到播放完毕的提示
       }
     },
@@ -1194,7 +1165,7 @@ var _default = {
      * 加载评论数据
      */
     loadComments: function loadComments() {
-      var _this11 = this;
+      var _this9 = this;
       console.log('加载评论数据，dramaId:', this.dramaId, 'episodeId:', this.currentEpisode.id);
       uni.request({
         url: "".concat(_index.API_BASE_URL, "/comment/drama/").concat(this.dramaId, "/episode/").concat(this.currentEpisode.id),
@@ -1202,7 +1173,7 @@ var _default = {
         success: function success(res) {
           console.log('评论数据加载成功:', res);
           if (res.data && res.data.success && res.data.data) {
-            _this11.comments = res.data.data.map(function (comment) {
+            _this9.comments = res.data.data.map(function (comment) {
               return {
                 id: comment.id,
                 userName: comment.userName,
@@ -1212,7 +1183,7 @@ var _default = {
                 isLiked: comment.isLiked
               };
             });
-            _this11.commentCount = res.data.count || _this11.comments.length;
+            _this9.commentCount = res.data.count || _this9.comments.length;
           }
         },
         fail: function fail(err) {
@@ -1271,7 +1242,7 @@ var _default = {
      * 发送评论
      */
     sendComment: function sendComment() {
-      var _this12 = this;
+      var _this10 = this;
       this.resetHideControlsTimer();
       var commentContent = this.newComment.trim();
 
@@ -1304,8 +1275,8 @@ var _default = {
         success: function success(res) {
           console.log('评论发送成功:', res);
           if (res.data && res.data.success) {
-            _this12.newComment = ""; // 清空输入
-            _this12.loadComments(); // 重新加载评论
+            _this10.newComment = ""; // 清空输入
+            // this.loadComments(); // 重新加载评论
             uni.showToast({
               title: '评论成功',
               icon: 'success',
@@ -1342,7 +1313,7 @@ exports.default = _default;
 
 /***/ }),
 
-/***/ 88:
+/***/ 96:
 /*!**************************************************************************************************!*\
   !*** D:/uniappProjects/miniVideo/front/pages/player/player.vue?vue&type=style&index=0&lang=css& ***!
   \**************************************************************************************************/
@@ -1351,14 +1322,14 @@ exports.default = _default;
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
-/* harmony import */ var _HBuilderX_plugins_uniapp_cli_node_modules_mini_css_extract_plugin_dist_loader_js_ref_6_oneOf_1_0_HBuilderX_plugins_uniapp_cli_node_modules_css_loader_dist_cjs_js_ref_6_oneOf_1_1_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_vue_loader_lib_loaders_stylePostLoader_js_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_webpack_preprocess_loader_index_js_ref_6_oneOf_1_2_HBuilderX_plugins_uniapp_cli_node_modules_postcss_loader_src_index_js_ref_6_oneOf_1_3_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_vue_loader_lib_index_js_vue_loader_options_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_webpack_uni_mp_loader_lib_style_js_player_vue_vue_type_style_index_0_lang_css___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../HBuilderX/plugins/uniapp-cli/node_modules/mini-css-extract-plugin/dist/loader.js??ref--6-oneOf-1-0!../../../../../HBuilderX/plugins/uniapp-cli/node_modules/css-loader/dist/cjs.js??ref--6-oneOf-1-1!../../../../../HBuilderX/plugins/uniapp-cli/node_modules/@dcloudio/vue-cli-plugin-uni/packages/vue-loader/lib/loaders/stylePostLoader.js!../../../../../HBuilderX/plugins/uniapp-cli/node_modules/@dcloudio/vue-cli-plugin-uni/packages/webpack-preprocess-loader??ref--6-oneOf-1-2!../../../../../HBuilderX/plugins/uniapp-cli/node_modules/postcss-loader/src??ref--6-oneOf-1-3!../../../../../HBuilderX/plugins/uniapp-cli/node_modules/@dcloudio/vue-cli-plugin-uni/packages/vue-loader/lib??vue-loader-options!../../../../../HBuilderX/plugins/uniapp-cli/node_modules/@dcloudio/webpack-uni-mp-loader/lib/style.js!./player.vue?vue&type=style&index=0&lang=css& */ 89);
+/* harmony import */ var _HBuilderX_plugins_uniapp_cli_node_modules_mini_css_extract_plugin_dist_loader_js_ref_6_oneOf_1_0_HBuilderX_plugins_uniapp_cli_node_modules_css_loader_dist_cjs_js_ref_6_oneOf_1_1_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_vue_loader_lib_loaders_stylePostLoader_js_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_webpack_preprocess_loader_index_js_ref_6_oneOf_1_2_HBuilderX_plugins_uniapp_cli_node_modules_postcss_loader_src_index_js_ref_6_oneOf_1_3_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_vue_loader_lib_index_js_vue_loader_options_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_webpack_uni_mp_loader_lib_style_js_player_vue_vue_type_style_index_0_lang_css___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../HBuilderX/plugins/uniapp-cli/node_modules/mini-css-extract-plugin/dist/loader.js??ref--6-oneOf-1-0!../../../../../HBuilderX/plugins/uniapp-cli/node_modules/css-loader/dist/cjs.js??ref--6-oneOf-1-1!../../../../../HBuilderX/plugins/uniapp-cli/node_modules/@dcloudio/vue-cli-plugin-uni/packages/vue-loader/lib/loaders/stylePostLoader.js!../../../../../HBuilderX/plugins/uniapp-cli/node_modules/@dcloudio/vue-cli-plugin-uni/packages/webpack-preprocess-loader??ref--6-oneOf-1-2!../../../../../HBuilderX/plugins/uniapp-cli/node_modules/postcss-loader/src??ref--6-oneOf-1-3!../../../../../HBuilderX/plugins/uniapp-cli/node_modules/@dcloudio/vue-cli-plugin-uni/packages/vue-loader/lib??vue-loader-options!../../../../../HBuilderX/plugins/uniapp-cli/node_modules/@dcloudio/webpack-uni-mp-loader/lib/style.js!./player.vue?vue&type=style&index=0&lang=css& */ 97);
 /* harmony import */ var _HBuilderX_plugins_uniapp_cli_node_modules_mini_css_extract_plugin_dist_loader_js_ref_6_oneOf_1_0_HBuilderX_plugins_uniapp_cli_node_modules_css_loader_dist_cjs_js_ref_6_oneOf_1_1_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_vue_loader_lib_loaders_stylePostLoader_js_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_webpack_preprocess_loader_index_js_ref_6_oneOf_1_2_HBuilderX_plugins_uniapp_cli_node_modules_postcss_loader_src_index_js_ref_6_oneOf_1_3_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_vue_loader_lib_index_js_vue_loader_options_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_webpack_uni_mp_loader_lib_style_js_player_vue_vue_type_style_index_0_lang_css___WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_HBuilderX_plugins_uniapp_cli_node_modules_mini_css_extract_plugin_dist_loader_js_ref_6_oneOf_1_0_HBuilderX_plugins_uniapp_cli_node_modules_css_loader_dist_cjs_js_ref_6_oneOf_1_1_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_vue_loader_lib_loaders_stylePostLoader_js_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_webpack_preprocess_loader_index_js_ref_6_oneOf_1_2_HBuilderX_plugins_uniapp_cli_node_modules_postcss_loader_src_index_js_ref_6_oneOf_1_3_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_vue_loader_lib_index_js_vue_loader_options_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_webpack_uni_mp_loader_lib_style_js_player_vue_vue_type_style_index_0_lang_css___WEBPACK_IMPORTED_MODULE_0__);
 /* harmony reexport (unknown) */ for(var __WEBPACK_IMPORT_KEY__ in _HBuilderX_plugins_uniapp_cli_node_modules_mini_css_extract_plugin_dist_loader_js_ref_6_oneOf_1_0_HBuilderX_plugins_uniapp_cli_node_modules_css_loader_dist_cjs_js_ref_6_oneOf_1_1_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_vue_loader_lib_loaders_stylePostLoader_js_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_webpack_preprocess_loader_index_js_ref_6_oneOf_1_2_HBuilderX_plugins_uniapp_cli_node_modules_postcss_loader_src_index_js_ref_6_oneOf_1_3_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_vue_loader_lib_index_js_vue_loader_options_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_webpack_uni_mp_loader_lib_style_js_player_vue_vue_type_style_index_0_lang_css___WEBPACK_IMPORTED_MODULE_0__) if(["default"].indexOf(__WEBPACK_IMPORT_KEY__) < 0) (function(key) { __webpack_require__.d(__webpack_exports__, key, function() { return _HBuilderX_plugins_uniapp_cli_node_modules_mini_css_extract_plugin_dist_loader_js_ref_6_oneOf_1_0_HBuilderX_plugins_uniapp_cli_node_modules_css_loader_dist_cjs_js_ref_6_oneOf_1_1_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_vue_loader_lib_loaders_stylePostLoader_js_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_webpack_preprocess_loader_index_js_ref_6_oneOf_1_2_HBuilderX_plugins_uniapp_cli_node_modules_postcss_loader_src_index_js_ref_6_oneOf_1_3_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_vue_loader_lib_index_js_vue_loader_options_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_webpack_uni_mp_loader_lib_style_js_player_vue_vue_type_style_index_0_lang_css___WEBPACK_IMPORTED_MODULE_0__[key]; }) }(__WEBPACK_IMPORT_KEY__));
  /* harmony default export */ __webpack_exports__["default"] = (_HBuilderX_plugins_uniapp_cli_node_modules_mini_css_extract_plugin_dist_loader_js_ref_6_oneOf_1_0_HBuilderX_plugins_uniapp_cli_node_modules_css_loader_dist_cjs_js_ref_6_oneOf_1_1_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_vue_loader_lib_loaders_stylePostLoader_js_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_webpack_preprocess_loader_index_js_ref_6_oneOf_1_2_HBuilderX_plugins_uniapp_cli_node_modules_postcss_loader_src_index_js_ref_6_oneOf_1_3_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_vue_loader_lib_index_js_vue_loader_options_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_webpack_uni_mp_loader_lib_style_js_player_vue_vue_type_style_index_0_lang_css___WEBPACK_IMPORTED_MODULE_0___default.a); 
 
 /***/ }),
 
-/***/ 89:
+/***/ 97:
 /*!******************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
   !*** ./node_modules/mini-css-extract-plugin/dist/loader.js??ref--6-oneOf-1-0!./node_modules/css-loader/dist/cjs.js??ref--6-oneOf-1-1!./node_modules/@dcloudio/vue-cli-plugin-uni/packages/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/@dcloudio/vue-cli-plugin-uni/packages/webpack-preprocess-loader??ref--6-oneOf-1-2!./node_modules/postcss-loader/src??ref--6-oneOf-1-3!./node_modules/@dcloudio/vue-cli-plugin-uni/packages/vue-loader/lib??vue-loader-options!./node_modules/@dcloudio/webpack-uni-mp-loader/lib/style.js!D:/uniappProjects/miniVideo/front/pages/player/player.vue?vue&type=style&index=0&lang=css& ***!
   \******************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************/
@@ -1371,5 +1342,5 @@ __webpack_require__.r(__webpack_exports__);
 
 /***/ })
 
-},[[82,"common/runtime","common/vendor"]]]);
+},[[90,"common/runtime","common/vendor"]]]);
 //# sourceMappingURL=../../../.sourcemap/mp-weixin/pages/player/player.js.map
