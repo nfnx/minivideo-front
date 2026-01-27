@@ -66,6 +66,24 @@
         </swiper>
       </view>
       
+      <!-- 评论弹窗 -->
+      <view v-if="showCommentModal" class="comment-modal">
+        <view class="comment-modal-content">
+          <view class="comment-header">
+            <text class="comment-title">评论列表</text>
+            <text class="comment-close" @click="closeCommentModal">×</text>
+          </view>
+          <view class="comment-list">
+            <view v-for="(comment, index) in comments" :key="index" class="comment-item">
+              <text class="comment-content">{{ comment.content }}</text>
+            </view>
+            <view v-if="comments.length === 0" class="no-comments">
+              <text>暂无评论</text>
+            </view>
+          </view>
+        </view>
+      </view>
+      
       <!-- Swiper控制区域 -->
       <view class="control-section">
         <text class="section-title">Swiper控制</text>
@@ -104,7 +122,6 @@ export default {
       videoVertical: false,
       videoIndicatorDots: true,
 
-
       originVideoDatas: [],
 
       // 视频Swiper显示数据（只显示3个item）
@@ -128,6 +145,9 @@ export default {
 
       // 当前集是否收藏
       episodeIsCollect: false,
+      
+      // 评论弹窗显示状态
+      showCommentModal: false,
     }
   },
   onLoad() {
@@ -325,13 +345,14 @@ export default {
     },
     
     // 处理评论
-    handleComment(episodeId) {
-      // 这里可以打开评论弹窗或页面
-      uni.showToast({
-        title: `打开第${episodeId}集的评论`,
-        icon: 'none'
-      });
-      // 后续可以实现评论功能
+    handleComment() {
+      // 打开评论弹窗
+      this.showCommentModal = true;
+    },
+
+    // 关闭评论弹窗
+    closeCommentModal() {
+      this.showCommentModal = false;
     },
     
     // 处理转发
@@ -538,6 +559,80 @@ export default {
 .action-text {
   font-size: 22rpx;
   color: #333;
+}
+
+/* 评论弹窗样式 */
+.comment-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+}
+
+.comment-modal-content {
+  width: 85%;
+  max-height: 70vh;
+  background-color: #fff;
+  border-radius: 16rpx;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.comment-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+  background-color: #f8f8f8;
+}
+
+.comment-title {
+  font-size: 30rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.comment-close {
+  font-size: 40rpx;
+  color: #999;
+  cursor: pointer;
+  padding: 5rpx;
+}
+
+.comment-close:hover {
+  color: #333;
+}
+
+.comment-list {
+  flex: 1;
+  padding: 20rpx;
+  overflow-y: auto;
+}
+
+.comment-item {
+  padding: 15rpx 0;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.comment-content {
+  font-size: 26rpx;
+  color: #333;
+  line-height: 1.5;
+}
+
+.no-comments {
+  text-align: center;
+  padding: 40rpx 0;
+  color: #999;
+  font-size: 24rpx;
 }
 
 /* 控制区域样式 */
