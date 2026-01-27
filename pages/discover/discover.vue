@@ -33,7 +33,8 @@
                 style="width: 100%; height: 200rpx;"
               />
               <view v-else class="video-placeholder">
-                <image src="http://42.192.102.103/video/0.jpg" mode="aspectFill" class="placeholder-image" />
+                <image src="/static/OIP-C.png" mode="aspectFill" class="placeholder-image" />
+<!--                <text class="video-item-title">{{ item.title }}</text>-->
               </view>
               <!-- 视频信息 -->
               <text class="video-item-title">{{ item.title }}</text>
@@ -166,7 +167,10 @@ export default {
       episodeLikes: [],
 
       // 收藏详情
-      episodeCollects: []
+      episodeCollects: [],
+
+      // 总集数
+      episodeCount: 0,
     }
   },
   onLoad() {
@@ -180,6 +184,7 @@ export default {
         success: (res) => {
           console.log('剧集列表请求成功:', res);
           this.originVideoDatas = res.data.data;
+          this.episodeCount = this.originVideoDatas;
           if (this.episodeLikes.length === 0) {
             this.originVideoDatas.forEach(() => { this.episodeLikes.push(false) })
             console.log('剧集点赞详情:', this.episodeLikes);
@@ -241,10 +246,7 @@ export default {
       // 更新轮播索引
       this.videoCurrent = newIndex;
       // 重新初始化3个渲染用item
-      // 延迟一会再
-      setTimeout(() => {
-        this.initVideoSwiperItems();
-      }, 200)
+      this.initVideoSwiperItems();
 
       console.log('[Video Swiper Change] 切换事件:', e.detail);
       console.log('[Video Swiper Change] videoOriginIndex:', this.videoOriginIndex, 'videoSwiperIndex:', this.videoSwiperIndex);
