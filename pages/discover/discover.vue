@@ -16,21 +16,23 @@
         >
           <swiper-item v-for="(item, index) in videoSwiperItems" :key="index">
             <view class="video-swiper-item">
-              <!-- 视频组件 -->
+                <!-- 视频组件 -->
               <video
                 v-if="index === videoCurrent"
                 :id="'video-' + item.id"
                 :src="item.videoUrl"
-                controls
                 autoplay="false"
                 :loop="false"
                 :muted="false"
                 object-fit="fill"
                 style="width: 100%; height: 200rpx;"
+                @click="toggleVideoPlay(index)"
               />
               <view v-else class="video-placeholder">
                 <image src="/static/OIP-C.png" mode="aspectFill" class="placeholder-image" />
-<!--                <text class="video-item-title">{{ item.title }}</text>-->
+              </view>
+              <view v-if="!isVideoPlaying" class="play-button-overlay" @click="toggleVideoPlay(index)">
+                <image src="/static/icons/播放.png" class="play-button" mode="aspectFit" />
               </view>
               <!-- 视频信息 -->
               <text class="video-item-title">{{ item.title }}</text>
@@ -193,6 +195,9 @@ export default {
 
       // 选集弹窗显示状态
       showEpisodeModal: false,
+
+      // 视频播放状态
+      isVideoPlaying: false,
     }
   },
   onLoad() {
@@ -237,6 +242,8 @@ export default {
       
       this.videoSwiperItems = videoList;
       console.log('初始化videoSwiperItems:', this.videoSwiperItems);
+
+      this.isVideoPlaying = true;
 
       // 加载本集评论
       this.loadComments();
@@ -383,6 +390,22 @@ export default {
       this.inputEpisode = episodeNumber;
       this.jumpToEpisode();
       this.closeEpisodeModal();
+    },
+
+    // 切换视频播放/暂停
+    toggleVideoPlay(index) {
+      if (index !== this.videoCurrent) return;
+
+      const videoId = 'video-' + this.videoSwiperItems[index].id;
+      const videoContext = uni.createVideoContext(videoId);
+
+      if (this.isVideoPlaying) {
+        videoContext.pause();
+        this.isVideoPlaying = false;
+      } else {
+        videoContext.play();
+        this.isVideoPlaying = true;
+      }
     },
 
     // 处理评论
@@ -652,6 +675,35 @@ export default {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+/* 视频容器样式 */
+.video-container {
+  width: 100%;
+  height: 200rpx;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* 播放按钮覆盖层 */
+.play-button-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: rgba(0, 0, 0, 0.3);
+}
+
+/* 播放按钮 */
+.play-button {
+  width: 80rpx;
+  height: 80rpx;
 }
 
 /* 功能按钮样式 */
