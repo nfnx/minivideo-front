@@ -24,6 +24,7 @@
                 :loop="false"
                 :muted="false"
                 object-fit="fill"
+                :controls="false"
                 style="width: 100%; height: 200rpx;"
                 @click="toggleVideoPlay(videoCurrent)"
               />
@@ -41,7 +42,7 @@
                   <image :src="episodeLikes[videoOriginIndex] ? '/static/icons/爱心 -已爱.png' : '/static/icons/爱心.png'" class="action-icon" mode="aspectFit" />
                   <text class="action-text">{{ episodeLikeCount || 0 }}</text>
                 </view>
-                <view class="action-button" @click="handleComment">
+                <view class="action-button" @click="showCommentModal = true;">
                   <image src="/static/icons/评论.png" class="action-icon" mode="aspectFit" />
                   <text class="action-text">{{ comments.length || 0 }}</text>
                 </view>
@@ -66,7 +67,7 @@
         <view class="comment-modal-content">
           <view class="comment-header">
             <text class="comment-title">评论列表</text>
-            <text class="comment-close" @click="this.showCommentModal = false; this.newComment = '';">×</text>
+            <text class="comment-close" @click="showCommentModal = false; newComment = '';">×</text>
           </view>
           <view class="comment-list">
             <view v-for="(comment, index) in comments" :key="index" class="comment-item">
@@ -101,7 +102,7 @@
               :key="n" 
               class="episode-item"
               :class="{ 'episode-item-active': n === videoOriginIndex }"
-              @click="this.jumpToEpisode(n); this.showEpisodeModal = false;"
+              @click="jumpToEpisode(n); showEpisodeModal = false;"
             >
               <text class="episode-number">第{{ n + 1 }}集</text>
             </view>
@@ -290,12 +291,6 @@ export default {
         this.isVideoPlaying = true;
       }
       console.log('切换视频播放/暂停:', index);
-    },
-
-    // 处理评论
-    handleComment() {
-      // 打开评论弹窗
-      this.showCommentModal = true;
     },
 
     // 提交新评论
