@@ -858,6 +858,9 @@ page {
   font-weight: 500;
   box-shadow: 0 4rpx 12rpx rgba(0, 122, 255, 0.3);
   transition: all 0.3s ease;
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
 
 .comment-submit:active {
