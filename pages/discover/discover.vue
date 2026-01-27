@@ -577,7 +577,7 @@ export default {
   align-items: center;
   justify-content: center;
   position: absolute;
-  right: 40rpx;
+  right: 20rpx;
   bottom: 80rpx;
   z-index: 20;
 }
@@ -605,14 +605,15 @@ export default {
 }
 
 .action-icon {
-  width: 32rpx;
-  height: 32rpx;
-  margin-bottom: 5rpx;
+  width: 56rpx;
+  height: 56rpx;
+  margin-bottom: 8rpx;
 }
 
 .action-text {
-  font-size: 22rpx;
-  color: #333;
+  font-size: 28rpx;
+  color: #f5f5f5;
+  font-weight: 500;
 }
 
 /* 评论弹窗样式 */
