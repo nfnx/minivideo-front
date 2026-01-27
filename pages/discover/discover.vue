@@ -6,12 +6,11 @@
         <swiper
           class="swiper video-swiper"
           :current="videoCurrent"
-          :autoplay="videoAutoplay"
-          :interval="videoInterval"
-          :duration="videoDuration"
-          :circular="videoCircular"
-          :vertical="videoVertical"
-          :indicator-dots="videoIndicatorDots"
+          interval="3000"
+          duration="500"
+          circular
+          vertical
+          :indicator-dots="false"
           @change="onVideoSwiperChange"
         >
           <swiper-item v-for="(item, index) in videoSwiperItems" :key="index">
@@ -67,7 +66,7 @@
         <view class="comment-modal-content">
           <view class="comment-header">
             <text class="comment-title">评论列表</text>
-            <text class="comment-close" @click="closeCommentModal">×</text>
+            <text class="comment-close" @click="this.showCommentModal = false; this.newComment = '';">×</text>
           </view>
           <view class="comment-list">
             <view v-for="(comment, index) in comments" :key="index" class="comment-item">
@@ -124,12 +123,6 @@ export default {
 
       // 视频Swiper属性
       videoCurrent: 0,
-      videoAutoplay: false,
-      videoInterval: 3000,
-      videoDuration: 500,
-      videoCircular: true,
-      videoVertical: true,
-      videoIndicatorDots: false,
 
       originVideoDatas: [],
 
@@ -311,13 +304,6 @@ export default {
       this.showCommentModal = true;
     },
 
-    // 关闭评论弹窗
-    closeCommentModal() {
-      this.showCommentModal = false;
-      // 清空新评论输入
-      this.newComment = '';
-    },
-    
     // 提交新评论
     submitComment() {
       if (!this.newComment.trim()) {
