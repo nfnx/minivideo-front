@@ -101,7 +101,7 @@
               :key="n" 
               class="episode-item"
               :class="{ 'episode-item-active': n === videoOriginIndex }"
-              @click="selectEpisode(n)"
+              @click="this.jumpToEpisode(n); this.showEpisodeModal = false;"
             >
               <text class="episode-number">第{{ n + 1 }}集</text>
             </view>
@@ -259,12 +259,6 @@ export default {
           console.log('评论数据加载失败:', err);
         }
       });
-    },
-
-    // 选择集数
-    selectEpisode(episodeNumber) {
-      this.jumpToEpisode(episodeNumber);
-      this.showEpisodeModal = false;
     },
 
     // 直接跳转到指定集数
@@ -476,18 +470,6 @@ export default {
   flex-direction: column;
 }
 
-.discover-header {
-  padding: 20rpx;
-  background-color: #fff;
-  border-bottom: 1rpx solid #eee;
-}
-
-.discover-title {
-  font-size: 32rpx;
-  font-weight: bold;
-  color: #333;
-}
-
 .discover-content {
   flex: 1;
   display: flex;
@@ -560,16 +542,6 @@ export default {
   width: 100%;
   height: 100%;
   object-fit: cover;
-}
-
-/* 视频容器样式 */
-.video-container {
-  width: 100%;
-  height: 200rpx;
-  position: relative;
-  display: flex;
-  justify-content: center;
-  align-items: center;
 }
 
 /* 播放按钮覆盖层 */
@@ -829,127 +801,6 @@ export default {
 .episode-number {
   font-size: 26rpx;
   font-weight: 500;
-}
-
-/* 控制区域样式 */
-.control-section {
-  margin-bottom: 30rpx;
-  padding: 20rpx;
-  background-color: #fff;
-  border-radius: 10rpx;
-  box-shadow: 0 2rpx 10rpx rgba(0, 0, 0, 0.05);
-}
-
-.control-group {
-  display: flex;
-  align-items: center;
-  margin-bottom: 20rpx;
-  flex-wrap: wrap;
-}
-
-.control-label {
-  font-size: 26rpx;
-  color: #333;
-  margin-right: 15rpx;
-  min-width: 200rpx;
-}
-
-.control-input {
-  flex: 1;
-  height: 60rpx;
-  border: 2rpx solid #e0e0e0;
-  border-radius: 8rpx;
-  padding: 0 15rpx;
-  font-size: 26rpx;
-  margin-right: 15rpx;
-  margin-bottom: 10rpx;
-}
-
-.control-button {
-  height: 60rpx;
-  padding: 0 30rpx;
-  background-color: #007aff;
-  color: white;
-  border: none;
-  border-radius: 8rpx;
-  font-size: 26rpx;
-  margin-bottom: 10rpx;
-}
-
-.control-button:hover {
-  background-color: #0066cc;
-}
-
-
-
-.swiper-item-info {
-  font-size: 26rpx;
-  font-weight: 500;
-  color: rgba(0, 0, 0, 0.7);
-  background-color: rgba(255, 255, 255, 0.8);
-  padding: 10rpx 18rpx;
-  border-radius: 20rpx;
-  backdrop-filter: blur(10rpx);
-  margin-bottom: 12rpx;
-  display: block;
-  text-align: center;
-  max-width: 300rpx;
-  transition: all 0.3s ease;
-}
-
-.swiper-item-info:hover {
-  background-color: rgba(255, 255, 255, 0.9);
-  transform: translateY(-2rpx);
-}
-
-/* Swiper信息样式 */
-.swiper-info {
-  flex: 1;
-  background-color: #fff;
-  border-radius: 16rpx;
-  padding: 30rpx;
-  overflow-y: auto;
-  margin-top: 20rpx;
-  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.08);
-  border: 1rpx solid #f0f0f0;
-}
-
-.info-title {
-  font-size: 32rpx;
-  font-weight: bold;
-  color: #333;
-  margin-bottom: 25rpx;
-  padding-bottom: 15rpx;
-  border-bottom: 2rpx solid #f0f0f0;
-  display: flex;
-  align-items: center;
-}
-
-.info-title::before {
-  content: "";
-  display: inline-block;
-  width: 8rpx;
-  height: 28rpx;
-  background-color: #007aff;
-  border-radius: 4rpx;
-  margin-right: 12rpx;
-}
-
-.info-item {
-  font-size: 26rpx;
-  color: #666;
-  margin-bottom: 18rpx;
-  line-height: 40rpx;
-  display: flex;
-  justify-content: space-between;
-  padding: 0 10rpx;
-  border-radius: 8rpx;
-  transition: all 0.3s ease;
-}
-
-.info-item:hover {
-  background-color: #f8f8f8;
-  padding-left: 20rpx;
 }
 
 .info-item span:first-child {
