@@ -32,7 +32,7 @@
                 <image src="/static/OIP-C.png" mode="aspectFill" class="placeholder-image" />
               </view>
               <view v-if="!isVideoPlaying" class="play-button-overlay" @click="toggleVideoPlay(index)">
-                <image src="/static/icons/播放.png" class="play-button" mode="aspectFit" />
+                <image src="/static/icons/播放 线性 (1).png" class="play-button" mode="aspectFit" />
               </view>
               <!-- 视频信息 -->
               <text class="video-item-title">{{ item.title }}</text>
@@ -243,6 +243,7 @@ export default {
       this.videoSwiperItems = videoList;
       console.log('初始化videoSwiperItems:', this.videoSwiperItems);
 
+      // 视频播放
       this.isVideoPlaying = true;
 
       // 加载本集评论
