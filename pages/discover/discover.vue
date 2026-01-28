@@ -31,6 +31,23 @@
               <view v-else class="video-placeholder">
                 <image src="/static/0.jpg" mode="aspectFill" class="placeholder-image" />
               </view>
+              
+              <!-- 弹幕容器 -->
+              <view class="danmaku-container" :key="'danmaku-' + videoOriginIndex">
+                <view 
+                  v-for="(danmaku, index) in danmakuList" 
+                  :key="index" 
+                  class="danmaku-item"
+                  :style="{ 
+                    top: danmaku.top + '%', 
+                    animationDuration: danmaku.duration + 's',
+                    animationDelay: danmaku.delay + 's'
+                  }"
+                >
+                  <text class="danmaku-text">{{ danmaku.text }}</text>
+                </view>
+              </view>
+              
               <view v-if="!isVideoPlaying" class="play-button-overlay" @click="toggleVideoPlay(videoCurrent)">
                 <image src="/static/icons/播放 线性 (1).png" class="play-button" mode="aspectFit" />
               </view>
@@ -164,6 +181,10 @@ export default {
 
       // 当前分享数
       episodeShareCount: 0,
+
+      // 弹幕列表
+      danmakuList: [],
+      danmakuTexts: [],
       
       // 评论弹窗显示状态
       showCommentModal: false,
@@ -262,6 +283,9 @@ export default {
 
       // 获取本集分享数
       this.episodeShareCount = this.originVideoDatas[this.videoOriginIndex].shareCount;
+
+      // 初始化弹幕
+      this.danmakuList = [];
     },
 
     // 视频Swiper切换事件
@@ -295,6 +319,10 @@ export default {
         success: (res) => {
           console.log('评论数据加载成功:', res);
           this.comments = res.data.data;
+          // 加载弹幕
+          this.danmakuList = [];
+          this.comments.forEach(itme => this.danmakuTexts.push(itme.content));
+          this.initDanmaku();
           console.log(`第${this.videoOriginIndex + 1}集的评论数据:`, this.comments)
         },
         fail: (err) => {
@@ -564,6 +592,23 @@ export default {
         this.isClosing = false;
         this.touchOffset = 0;
       }, 300);
+    },
+
+    // 初始化弹幕
+    initDanmaku() {
+      this.danmakuList = [];
+      const trackCount = 5;
+      const trackHeight = 30 / trackCount;
+      this.danmakuList = this.danmakuTexts.map((text, index) => {
+        const trackIndex = index % trackCount;
+        return {
+          text: text,
+          top: trackIndex * trackHeight,
+          duration: 8 + Math.random() * 4,
+          delay: index * 1.5
+        };
+      });
+      console.log("弹幕列表",this.danmakuList)
     }
   }
 }
@@ -628,6 +673,44 @@ page {
   text-align: center;
   text-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.5);
   z-index: 10;
+}
+
+/* 弹幕容器 */
+.danmaku-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.danmaku-item {
+  position: absolute;
+  white-space: nowrap;
+  animation: danmakuMove linear forwards;
+  animation-fill-mode: forwards;
+  transform: translateX(100vw);
+}
+
+.danmaku-text {
+  font-size: 28rpx;
+  color: #fff;
+  text-shadow: 0 2rpx 4rpx rgba(0, 0, 0, 0.8);
+  padding: 4rpx 12rpx;
+  background-color: rgba(0, 0, 0, 0.3);
+  border-radius: 20rpx;
+}
+
+@keyframes danmakuMove {
+  from {
+    transform: translateX(100vw);
+  }
+  to {
+    transform: translateX(-100%);
+  }
 }
 
 /* 视频占位符样式 */
