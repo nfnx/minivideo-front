@@ -280,7 +280,7 @@ var _default = {
       }
     },
     goToSearch: function goToSearch() {
-      uni.switchTab({
+      uni.redirectTo({
         url: '/pages/search/search'
       });
     },
@@ -290,7 +290,7 @@ var _default = {
         id: categoryId,
         name: categoryName
       });
-      uni.switchTab({
+      uni.redirectTo({
         url: '/pages/category/category'
       });
     },

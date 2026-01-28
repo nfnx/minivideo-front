@@ -931,7 +931,7 @@ var _default = {
      */
     goBackHome: function goBackHome() {
       this.resetHideControlsTimer();
-      uni.switchTab({
+      uni.redirectTo({
         url: '/pages/index/index'
       });
     },
