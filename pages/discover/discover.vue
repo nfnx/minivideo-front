@@ -33,7 +33,7 @@
               </view>
               
               <!-- 弹幕容器 -->
-              <view class="danmaku-container" :key="'danmaku-' + videoOriginIndex">
+              <view class="danmaku-container" :class="{ 'paused': !isVideoPlaying }" :key="'danmaku-' + videoOriginIndex">
                 <view 
                   v-for="(danmaku, index) in danmakuList" 
                   :key="index" 
@@ -320,7 +320,7 @@ export default {
           console.log('评论数据加载成功:', res);
           this.comments = res.data.data;
           // 加载弹幕
-          this.danmakuList = [];
+          this.danmakuTexts = [];
           this.comments.forEach(itme => this.danmakuTexts.push(itme.content));
           this.initDanmaku();
           console.log(`第${this.videoOriginIndex + 1}集的评论数据:`, this.comments)
@@ -396,8 +396,26 @@ export default {
         },
         success: (res) => {
           if (res.data && res.data.success) {
-            // 发送成功则重新加载评论
-            this.loadComments();
+            // 将新评论添加到弹幕列表
+            const trackCount = 5;
+            const trackHeight = 30 / trackCount;
+            const trackIndex = this.danmakuList.length % trackCount;
+            
+            const newDanmaku = {
+              text: this.newComment,
+              top: trackIndex * trackHeight,
+              duration: 8 + Math.random() * 4,
+              delay: 0
+            };
+            
+            this.danmakuList.push(newDanmaku);
+            this.danmakuTexts.push(this.newComment);
+
+            // 手动添加到评论列表
+            this.comments.push({
+              content: this.newComment,
+              userName: "当前用户"
+            });
 
             // 清空输入框
             this.newComment = '';
@@ -685,6 +703,10 @@ page {
   overflow: hidden;
   z-index: 5;
   pointer-events: none;
+}
+
+.danmaku-container.paused .danmaku-item {
+  animation-play-state: paused;
 }
 
 .danmaku-item {
