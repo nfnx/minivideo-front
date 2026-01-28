@@ -5,7 +5,7 @@
 		min-height: 100vh;
 		background-color: #fafafa;
 		overflow: hidden;
-		padding-bottom: 100rpx;
+		padding-bottom: 120rpx;
 }
 
 /* 分类导航 */

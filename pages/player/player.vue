@@ -765,7 +765,7 @@ export default {
      */
     goBackHome() {
       this.resetHideControlsTimer();
-      uni.switchTab({
+      uni.redirectTo({
         url: '/pages/index/index'
       });
     },

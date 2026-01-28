@@ -1,5 +1,8 @@
 <template>
 	<view class="search-container">
+		<!-- 自定义底部栏 -->
+		<tab-bar :current-index="3" />
+		
 		<!-- 搜索栏 -->
 		<view class="search-bar">
 			<view class="search-input">
@@ -79,7 +82,8 @@
 </template>
 
 <script>
-import { mapState, mapGetters, mapActions } from 'vuex';
+	import { mapState, mapGetters, mapActions } from 'vuex';
+	import tabBar from '../../components/tab-bar/tab-bar.vue';
 import DramaCard from '../../components/DramaCard.vue';
 import Loading from '../../components/Loading.vue';
 import EmptyState from '../../components/EmptyState.vue';
@@ -89,7 +93,8 @@ export default {
 	components: {
 		DramaCard,
 		Loading,
-		EmptyState
+		EmptyState,
+		tabBar
 	},
 	data() {
 		return {
@@ -259,8 +264,8 @@ export default {
 
 <style scoped>
 	.search-container {
-		padding: 20rpx;
-		background-color: #f5f5f5;
+		padding: 20rpx 20rpx 140rpx;
+		background-color: #fafafa;
 		min-height: 100vh;
 	}
 	

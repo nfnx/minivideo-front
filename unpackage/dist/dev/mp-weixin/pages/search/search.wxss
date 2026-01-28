@@ -1,6 +1,6 @@
 
 .search-container.data-v-4cedc0c6 {
-	padding: 20rpx 20rpx 120rpx;
+	padding: 20rpx 20rpx 140rpx;
 	background-color: #fafafa;
 	min-height: 100vh;
 }

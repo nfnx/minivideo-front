@@ -1,5 +1,8 @@
 <template>
 	<view class="category-container">
+		<!-- 自定义底部栏 -->
+		<tab-bar :current-index="1" />
+		
 		<!-- 分类导航 -->
 		<scroll-view scroll-x class="category-nav">
 			<view 
@@ -51,13 +54,15 @@ import { mapState, mapGetters, mapActions } from 'vuex';
 import DramaCard from '../../components/DramaCard.vue';
 import Loading from '../../components/Loading.vue';
 import EmptyState from '../../components/EmptyState.vue';
+import tabBar from '../../components/tab-bar/tab-bar.vue';
 
 export default {
 	name: 'Category',
 	components: {
 		DramaCard,
 		Loading,
-		EmptyState
+		EmptyState,
+		tabBar
 	},
 	computed: {
 			...mapState('category', ['error']),
@@ -154,12 +159,13 @@ export default {
 
 <style scoped>
 .category-container {
-	display: flex;
-	flex-direction: column;
-	height: 100vh;
-	background-color: #fafafa;
-	overflow: hidden;
-}
+		display: flex;
+		flex-direction: column;
+		min-height: 100vh;
+		background-color: #fafafa;
+		overflow: hidden;
+		padding-bottom: 120rpx;
+	}
 
 /* 分类导航 */
 .category-nav {

@@ -1,5 +1,8 @@
 <template>
 	<view class="index-container">
+		<!-- 自定义底部栏 -->
+		<tab-bar :current-index="0" />
+		
 		
 		<view class="search-input" @click="goToSearch">
 			<text class="search-icon">🔍</text>
@@ -58,7 +61,11 @@
 <script>
 	import { mapState, mapGetters, mapActions } from 'vuex';
 	import { API_BASE_URL } from '../../api/index.js';
+	import tabBar from '../../components/tab-bar/tab-bar.vue';
 	export default {
+		components: {
+			tabBar
+		},
 		computed: {
 			...mapState('category', ['categories']),
 			...mapState('drama', ['loading']),
@@ -149,7 +156,7 @@
 				}
 			},
 			goToSearch() {
-				uni.switchTab({
+				uni.redirectTo({
 					url: '/pages/search/search'
 				});
 			},
@@ -159,7 +166,7 @@
 					id: categoryId,
 					name: categoryName
 				});
-				uni.switchTab({
+				uni.redirectTo({
 					url: '/pages/category/category'
 				});
 			},
@@ -181,7 +188,7 @@
 
 <style>
 	.index-container {
-		padding: 0 20rpx 20rpx;
+		padding: 0 20rpx 140rpx;
 		background-color: #fafafa;
 		min-height: 100vh;
 	}

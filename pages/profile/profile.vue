@@ -1,5 +1,8 @@
 <template>
 	<view class="profile-container">
+		<!-- 自定义底部栏 -->
+		<tab-bar :current-index="4" />
+		
 		<view class="user-info">
 			<view class="avatar">
 				<text class="avatar-text">用户</text>
@@ -90,7 +93,11 @@
 
 <script>
 	import { mapState, mapGetters, mapActions } from 'vuex';
+	import tabBar from '../../components/tab-bar/tab-bar.vue';
 	export default {
+		components: {
+			tabBar
+		},
 		computed: {
 			...mapState('history', ['history', 'loading']),
 			...mapState('favorite', ['favorites']),
@@ -185,8 +192,8 @@
 
 <style>
 	.profile-container {
-		padding: 20rpx;
-		background-color: #f5f5f5;
+		padding: 20rpx 20rpx 140rpx;
+		background-color: #fafafa;
 		min-height: 100vh;
 	}
 	

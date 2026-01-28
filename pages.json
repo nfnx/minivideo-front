@@ -17,7 +17,7 @@
 			}
 		},
 		{
-			"path": "pages/discover/discover",
+			"path": "pages/watch/watch",
 			"style": {
 				"navigationBarTitleText": "发现",
 				"enablePullDownRefresh": false,
@@ -59,43 +59,5 @@
 		"navigationBarBackgroundColor": "#F8F8F8",
 		"backgroundColor": "#F8F8F8"
 	},
-	"tabBar": {
-			"color": "#666666",
-			"selectedColor": "#007AFF",
-			"backgroundColor": "#FFFFFF",
-			"borderStyle": "black",
-			"list": [
-				{
-					"pagePath": "pages/index/index",
-					"text": "首页",
-					"iconPath": "static/OIP-C.png",
-					"selectedIconPath": "static/OIP-C.png"
-				},
-				{
-					"pagePath": "pages/category/category",
-					"text": "分类",
-					"iconPath": "static/OIP-C (1).png",
-					"selectedIconPath": "static/OIP-C (1).png"
-				},
-				{
-					"pagePath": "pages/discover/discover",
-					"text": "发现",
-					"iconPath": "static/OIP-C (2).png",
-					"selectedIconPath": "static/OIP-C (2).png"
-				},
-				{
-					"pagePath": "pages/search/search",
-					"text": "搜索",
-					"iconPath": "static/OIP-C (2).png",
-					"selectedIconPath": "static/OIP-C (2).png"
-				},
-				{
-					"pagePath": "pages/profile/profile",
-					"text": "我的",
-					"iconPath": "static/OIP-C (3).png",
-					"selectedIconPath": "static/OIP-C (3).png"
-				}
-			]
-		},
 	"uniIdRouter": {}
 }

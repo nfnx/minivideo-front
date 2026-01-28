@@ -1,6 +1,6 @@
 
 .profile-container {
-	padding: 20rpx 20rpx 120rpx;
+	padding: 20rpx 20rpx 140rpx;
 	background-color: #fafafa;
 	min-height: 100vh;
 }
