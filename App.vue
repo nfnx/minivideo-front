@@ -129,18 +129,33 @@
 		width: 6rpx;
 		height: 6rpx;
 	}
-	
+
 	::-webkit-scrollbar-track {
 		background: #f1f1f1;
 		border-radius: 3rpx;
 	}
-	
+
 	::-webkit-scrollbar-thumb {
 		background: #c1c1c1;
 		border-radius: 3rpx;
 	}
-	
+
 	::-webkit-scrollbar-thumb:hover {
 		background: #a8a8a8;
+	}
+
+	/* TabBar样式覆盖 */
+	.uni-tab-bar .uni-tab-item-text {
+		font-size: 36rpx !important;
+	}
+
+	/* 微信小程序TabBar样式覆盖 */
+	.tabbar .tabbar-item .tabbar-icon-text {
+		font-size: 36rpx !important;
+	}
+
+	/* 支付宝小程序TabBar样式覆盖 */
+	.tab-bar .tab-item .tab-item-label {
+		font-size: 36rpx !important;
 	}
 </style>
