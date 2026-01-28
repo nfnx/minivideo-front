@@ -689,14 +689,14 @@ page {
 /* Swiper样式 */
 .swiper {
   width: 100%;
-  height: 100vh;
+  height: 92.59vh;
   background-color: #000;
   overflow: hidden;
 }
 
 /* 视频Swiper样式 */
 .video-swiper {
-  height: 100vh;
+  height: 92.59vh;
 }
 
 .video-swiper-item {

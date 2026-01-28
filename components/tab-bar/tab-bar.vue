@@ -1,5 +1,5 @@
 <template>
-  <view class="tab-bar">
+  <view class="tab-bar" :class="{ 'watch-mode': currentIndex === 2 }">
     <view 
       v-for="(item, index) in tabList" 
       :key="index"
@@ -76,6 +76,20 @@ export default {
 
 .tab-item.active .tab-text {
   color: #000000;
+  font-weight: bold;
+}
+
+/* 看剧模式样式 */
+.watch-mode {
+  background-color: #110d0d;
+}
+
+.watch-mode .tab-text {
+  color: #666666;
+}
+
+.watch-mode .tab-item.active .tab-text {
+  color: #FFFFFF;
   font-weight: bold;
 }
 </style>
