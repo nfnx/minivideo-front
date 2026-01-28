@@ -366,6 +366,12 @@ var _favorite = __webpack_require__(/*! ../../api/favorite */ 44);
 //
 //
 //
+//
+//
+//
+//
+//
+//
 var tabBar = function tabBar() {
   __webpack_require__.e(/*! require.ensure | components/tab-bar/tab-bar */ "components/tab-bar/tab-bar").then((function () {
     return resolve(__webpack_require__(/*! ../../components/tab-bar/tab-bar.vue */ 106));
@@ -424,7 +430,9 @@ var _default = {
       // 评论列表滚动位置
       commentScrollTop: 0,
       // 评论列表初始滚动位置
-      commentInitialScrollTop: 0
+      commentInitialScrollTop: 0,
+      // 视频加载状态
+      isVideoLoading: true
     };
   },
   onLoad: function onLoad() {
@@ -510,6 +518,9 @@ var _default = {
         this.videoSwiperIndex = this.videoSwiperIndex - 1 === -1 ? 2 : this.videoSwiperIndex - 1;
       }
 
+      // 重置加载状态
+      this.isVideoLoading = true;
+
       // 更新轮播索引
       this.videoCurrent = newIndex;
       // 重新初始化3个渲染用item
@@ -545,6 +556,9 @@ var _default = {
       // 重置swiper索引到中间位置
       this.videoSwiperIndex = 1;
       this.videoCurrent = 1;
+
+      // 重置加载状态
+      this.isVideoLoading = true;
 
       // 重新初始化swiper items
       this.initVideoSwiperItems();
@@ -818,6 +832,11 @@ var _default = {
         };
       });
       console.log("弹幕列表", this.danmakuList);
+    },
+    // 视频加载完成
+    handleVideoLoaded: function handleVideoLoaded() {
+      this.isVideoLoading = false;
+      console.log('视频加载完成');
     }
   }
 };

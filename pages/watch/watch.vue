@@ -30,9 +30,15 @@
                 style="width: 100%; height: 100%;"
                 @click="toggleVideoPlay(videoCurrent)"
                 @ended="handleVideoEnded"
+                @loadedmetadata="handleVideoLoaded"
               />
               <view v-else class="video-placeholder">
                 <image src="/static/0.jpg" mode="aspectFill" class="placeholder-image" />
+              </view>
+              
+              <!-- 加载指示器 -->
+              <view v-if="isVideoLoading" class="loading-indicator">
+                <view class="loading-spinner"></view>
               </view>
               
               <!-- 弹幕容器 -->
@@ -253,6 +259,8 @@ export default {
 
       // 评论列表初始滚动位置
       commentInitialScrollTop: 0,
+      // 视频加载状态
+      isVideoLoading: true,
     }
   },
   onLoad() {
@@ -336,6 +344,9 @@ export default {
         this.videoSwiperIndex = this.videoSwiperIndex - 1 === -1 ? 2 : this.videoSwiperIndex - 1;
       }
 
+      // 重置加载状态
+      this.isVideoLoading = true;
+
       // 更新轮播索引
       this.videoCurrent = newIndex;
       // 重新初始化3个渲染用item
@@ -371,6 +382,9 @@ export default {
       // 重置swiper索引到中间位置
       this.videoSwiperIndex = 1;
       this.videoCurrent = 1;
+
+      // 重置加载状态
+      this.isVideoLoading = true;
 
       // 重新初始化swiper items
       this.initVideoSwiperItems();
@@ -656,6 +670,12 @@ export default {
         };
       });
       console.log("弹幕列表",this.danmakuList)
+    },
+    
+    // 视频加载完成
+    handleVideoLoaded() {
+      this.isVideoLoading = false;
+      console.log('视频加载完成');
     }
   }
 }
@@ -799,6 +819,31 @@ page {
 .play-button {
   width: 80rpx;
   height: 80rpx;
+}
+
+/* 加载指示器样式 */
+.loading-indicator {
+  position: absolute;
+  top: 80rpx;
+  left: 20rpx;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 20;
+}
+
+.loading-spinner {
+  width: 60rpx;
+  height: 60rpx;
+  border: 6rpx solid rgba(255, 255, 255, 0.3);
+  border-top: 6rpx solid #fff;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
 }
 
 /* 功能按钮样式 */
