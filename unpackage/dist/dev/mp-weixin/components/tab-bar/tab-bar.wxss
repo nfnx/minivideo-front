@@ -1,0 +1,45 @@
+
+.tab-bar.data-v-6dc8a5bc {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  height: 120rpx;
+  background-color: #FFFFFF;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 999;
+}
+.tab-item.data-v-6dc8a5bc {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  flex: 1;
+  height: 100%;
+  cursor: pointer;
+  padding-top: 10rpx;
+}
+.tab-text.data-v-6dc8a5bc {
+  font-size: 29rpx;
+  color: #999999;
+  transition: all 0.3s ease;
+}
+.tab-item.active .tab-text.data-v-6dc8a5bc {
+  color: #000000;
+  font-weight: bold;
+}
+
+/* 看剧模式样式 */
+.watch-mode.data-v-6dc8a5bc {
+  background-color: #110d0d;
+}
+.watch-mode .tab-text.data-v-6dc8a5bc {
+  color: #666666;
+}
+.watch-mode .tab-item.active .tab-text.data-v-6dc8a5bc {
+  color: #FFFFFF;
+  font-weight: bold;
+}
+
