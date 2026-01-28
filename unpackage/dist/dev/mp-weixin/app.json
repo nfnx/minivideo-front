@@ -2,7 +2,7 @@
   "pages": [
     "pages/index/index",
     "pages/category/category",
-    "pages/discover/discover",
+    "pages/watch/watch",
     "pages/search/search",
     "pages/detail/detail",
     "pages/player/player",
@@ -14,44 +14,6 @@
     "navigationBarTitleText": "云端微剧",
     "navigationBarBackgroundColor": "#F8F8F8",
     "backgroundColor": "#F8F8F8"
-  },
-  "tabBar": {
-    "color": "#666666",
-    "selectedColor": "#007AFF",
-    "backgroundColor": "#FFFFFF",
-    "borderStyle": "black",
-    "list": [
-      {
-        "pagePath": "pages/index/index",
-        "text": "首页",
-        "iconPath": "static/OIP-C.png",
-        "selectedIconPath": "static/OIP-C.png"
-      },
-      {
-        "pagePath": "pages/category/category",
-        "text": "分类",
-        "iconPath": "static/OIP-C (1).png",
-        "selectedIconPath": "static/OIP-C (1).png"
-      },
-      {
-        "pagePath": "pages/discover/discover",
-        "text": "发现",
-        "iconPath": "static/OIP-C (2).png",
-        "selectedIconPath": "static/OIP-C (2).png"
-      },
-      {
-        "pagePath": "pages/search/search",
-        "text": "搜索",
-        "iconPath": "static/OIP-C (2).png",
-        "selectedIconPath": "static/OIP-C (2).png"
-      },
-      {
-        "pagePath": "pages/profile/profile",
-        "text": "我的",
-        "iconPath": "static/OIP-C (3).png",
-        "selectedIconPath": "static/OIP-C (3).png"
-      }
-    ]
   },
   "usingComponents": {}
 }

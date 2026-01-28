@@ -1,7 +1,7 @@
 
 .profile-container {
-	padding: 20rpx;
-	background-color: #f5f5f5;
+	padding: 20rpx 20rpx 120rpx;
+	background-color: #fafafa;
 	min-height: 100vh;
 }
 .user-info {

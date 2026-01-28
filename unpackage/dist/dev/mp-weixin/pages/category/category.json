@@ -3,6 +3,7 @@
   "enablePullDownRefresh": true,
   "backgroundTextStyle": "dark",
   "usingComponents": {
+    "tab-bar": "/components/tab-bar/tab-bar",
     "drama-card": "/components/DramaCard",
     "loading": "/components/Loading",
     "empty-state": "/components/EmptyState"

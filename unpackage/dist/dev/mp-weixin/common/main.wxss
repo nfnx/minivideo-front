@@ -190,3 +190,41 @@ input {
 	background: #a8a8a8;
 }
 
+/* TabBar样式覆盖 */
+.uni-tab-bar .uni-tab-item-text {
+	font-size: 36rpx !important;
+	color: #999999 !important;
+	font-weight: normal !important;
+}
+
+/* TabBar选中状态样式 */
+.uni-tab-bar .uni-tab-item.uni-tab-item-active .uni-tab-item-text {
+	font-size: 40rpx !important;
+	color: #000000 !important;
+	font-weight: bold !important;
+}
+
+/* 微信小程序TabBar样式覆盖 */
+.tabbar .tabbar-item .tabbar-icon-text {
+	font-size: 36rpx !important;
+	color: #999999 !important;
+	font-weight: normal !important;
+}
+.tabbar .tabbar-item.active .tabbar-icon-text {
+	font-size: 40rpx !important;
+	color: #000000 !important;
+	font-weight: bold !important;
+}
+
+/* 支付宝小程序TabBar样式覆盖 */
+.tab-bar .tab-item .tab-item-label {
+	font-size: 36rpx !important;
+	color: #999999 !important;
+	font-weight: normal !important;
+}
+.tab-bar .tab-item.active .tab-item-label {
+	font-size: 40rpx !important;
+	color: #000000 !important;
+	font-weight: bold !important;
+}
+
