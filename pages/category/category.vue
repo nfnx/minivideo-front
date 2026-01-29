@@ -159,13 +159,13 @@ export default {
 
 <style scoped>
 .category-container {
-		display: flex;
-		flex-direction: column;
-		min-height: 100vh;
-		background-color: #fafafa;
-		overflow: hidden;
-		padding-bottom: 120rpx;
-	}
+			display: flex;
+			flex-direction: column;
+			min-height: 100vh;
+			background-color: #ffffff;
+			overflow: hidden;
+			padding-bottom: 120rpx;
+		}
 
 /* 分类导航 */
 .category-nav {

@@ -189,7 +189,7 @@
 <style>
 	.index-container {
 		padding: 0 20rpx 140rpx;
-		background-color: #fafafa;
+		background-color: #ffffff;
 		min-height: 100vh;
 	}
 	

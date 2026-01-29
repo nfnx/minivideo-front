@@ -89,7 +89,7 @@
 		font-size: 28rpx;
 		line-height: 1.5;
 		color: #4a4a4a;
-		background-color: #fafafa;
+		background-color: #ffffff;
 	}
 	
 	/* 全局链接样式 */

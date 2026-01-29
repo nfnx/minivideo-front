@@ -264,10 +264,10 @@ export default {
 
 <style scoped>
 	.search-container {
-		padding: 20rpx 20rpx 140rpx;
-		background-color: #fafafa;
-		min-height: 100vh;
-	}
+			padding: 20rpx 20rpx 140rpx;
+			background-color: #ffffff;
+			min-height: 100vh;
+		}
 	
 	.search-bar {
 		display: flex;

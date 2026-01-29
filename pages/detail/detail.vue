@@ -234,11 +234,11 @@
 
 <style>
 	.detail-container {
-		padding: 20rpx;
-		min-height: 100vh;
-		background-color: #fafafa;
-		padding-bottom: 120rpx;
-	}
+			padding: 20rpx;
+			min-height: 100vh;
+			background-color: #ffffff;
+			padding-bottom: 120rpx;
+		}
 	
 	.drama-header {
 		display: flex;
