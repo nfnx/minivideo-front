@@ -32,8 +32,8 @@
 			<text class="search-title">搜索</text>
 			<!-- 带返回按钮的搜索页面头部 -->
 			<view v-if="showBack" class="search-header-with-back">
-				<view class="back-btn" @click="handleBack">
-					<text class="back-icon">←</text>
+				<view v-if="showBack" class="back-btn" @click="handleBack">
+					<image src="../../static/icons/左箭头 (1).png" class="back-icon" mode="aspectFit"></image>
 				</view>
 			</view>
 			<view class="search-bar">
@@ -59,7 +59,7 @@
 			<!-- 带返回按钮的详情页面头部 -->
 			<view v-if="showBack" class="detail-header-with-back">
 				<view class="back-btn" @click="handleBack">
-					<text class="back-icon">←</text>
+					<image src="../../static/icons/左箭头 (1).png" class="back-icon" mode="aspectFit"></image>
 				</view>
 			</view>
 			<view class="drama-header">
@@ -100,7 +100,7 @@
 			<!-- 带返回按钮的默认页面头部 -->
 			<view v-if="showBack" class="default-header-with-back">
 				<view class="back-btn" @click="handleBack">
-					<text class="back-icon">←</text>
+					<image src="../../static/icons/左箭头 (1).png" class="back-icon" mode="aspectFit"></image>
 				</view>
 			</view>
 			<text class="page-title">{{ title }}</text>
@@ -197,8 +197,9 @@ export default {
 }
 
 .back-icon {
-	font-size: 36rpx;
-	color: #4a4a4a;
+	width: 40rpx;
+	height: 40rpx;
+	vertical-align: middle;
 }
 
 /* 带返回按钮的头部容器 */

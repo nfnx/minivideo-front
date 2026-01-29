@@ -1,6 +1,6 @@
 
 .detail-container {
-		padding: 500rpx 0 120rpx;
+		padding: 370rpx 0 120rpx;
 		background-color: #ffffff;
 		min-height: 100vh;
 }

@@ -14,8 +14,9 @@
 	padding: 20rpx;
 }
 .back-icon.data-v-12d396e6 {
-	font-size: 36rpx;
-	color: #4a4a4a;
+	width: 40rpx;
+	height: 40rpx;
+	vertical-align: middle;
 }
 
 /* 带返回按钮的头部容器 */

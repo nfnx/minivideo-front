@@ -5,7 +5,7 @@
 			min-height: 100vh;
 			background-color: #ffffff;
 			overflow: hidden;
-			padding: 200rpx 0 120rpx;
+			padding: 270rpx 0 120rpx;
 }
 
 /* 分类导航样式已移至顶部栏组件 */

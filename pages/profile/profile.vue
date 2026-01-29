@@ -5,6 +5,7 @@
 		
 		<!-- 自定义底部栏 -->
 		<tab-bar :current-index="4" />
+
 		<view class="profile-menu">
 			<view class="menu-section">
 				<text class="section-title">我的内容</text>
@@ -33,6 +34,7 @@
 				</view>
 			</view>
 		</view>
+
 		<view class="favorites-list" v-if="showFavorites">
 			<text class="list-title">我的收藏</text>
 			<view v-if="favorites.length > 0" class="drama-list">
@@ -57,6 +59,7 @@
 				<text>已加载全部内容</text>
 			</view>
 		</view>
+
 		<view class="history-list" v-if="showHistory">
 			<text class="list-title">观看历史</text>
 			<view v-if="history.length > 0" class="drama-list">
@@ -187,7 +190,7 @@
 
 <style>
 	.profile-container {
-			padding: 200rpx 20rpx 140rpx;
+			padding: 270rpx 20rpx 140rpx;
 			background-color: #ffffff;
 			min-height: 100vh;
 		}

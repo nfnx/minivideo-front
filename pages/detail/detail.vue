@@ -9,20 +9,23 @@
 			@playEpisode="playEpisode"
 			@toggleFavorite="toggleFavorite"
 		/>
-		
+
+    <!-- 自定义底部栏 -->
+    <tab-bar :current-index="1" />
+
 		<!-- 加载中状态 -->
 		<view v-if="loading" class="loading-container">
 			<view class="loading-icon"></view>
 			<text>加载中...</text>
 		</view>
-		
+
 		<!-- 错误状态 -->
 		<view v-else-if="error" class="error-container">
 			<text class="error-icon">⚠️</text>
 			<text class="error-message">{{ error }}</text>
 			<button class="retry-btn" @click="reloadData">重试</button>
 		</view>
-		
+
 		<!-- 详情内容 -->
 		<scroll-view v-else-if="Object.keys(dramaInfo).length > 0" class="scrollable-content" scroll-y>
 			<view class="episodes-section">
@@ -39,15 +42,12 @@
 				</view>
 			</view>
 		</scroll-view>
-		
+
 		<!-- 空状态 -->
 		<view v-else class="empty-container">
 			<text class="empty-icon">📺</text>
 			<text class="empty-message">暂无短剧信息</text>
 		</view>
-		
-		<!-- 自定义底部栏 -->
-		<tab-bar :current-index="1" />
 	</view>
 </template>
 
@@ -228,7 +228,7 @@
 
 <style>
 	.detail-container {
-			padding: 500rpx 0 120rpx;
+			padding: 370rpx 0 120rpx;
 			background-color: #ffffff;
 			min-height: 100vh;
 		}
