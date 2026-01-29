@@ -24,7 +24,6 @@
 						<text class="meta-item">{{ dramaInfo.category }}</text>
 						<text class="meta-item">{{ dramaInfo.totalEpisodes }}集</text>
 						<text class="meta-item">{{ dramaInfo.playCount }}次播放</text>
-						<text class="meta-item">评分 {{ dramaInfo.rate }}</text>
 					</view>
 					<view class="drama-actions">
 						<button class="action-btn play-btn" @click="playEpisode(1)">立即播放</button>
@@ -54,6 +53,9 @@
 			<text class="empty-icon">📺</text>
 			<text class="empty-message">暂无短剧信息</text>
 		</view>
+		
+		<!-- 自定义底部栏 -->
+		<tab-bar :current-index="1" />
 	</view>
 </template>
 
@@ -62,7 +64,11 @@
 	import { getEpisodes } from '../../api/episode.js';
 	import { isFavorited, addFavorite, removeFavorite } from '../../api/favorite.js';
 	import { addHistory } from '../../api/history.js';
+	import tabBar from '../../components/tab-bar/tab-bar.vue';
 	export default {
+		components: {
+			tabBar
+		},
 		data() {
 			return {
 				dramaId: '',
@@ -231,6 +237,7 @@
 		padding: 20rpx;
 		min-height: 100vh;
 		background-color: #fafafa;
+		padding-bottom: 120rpx;
 	}
 	
 	.drama-header {

@@ -1,5 +1,7 @@
 {
   "navigationBarTitleText": "短剧详情",
   "navigationStyle": "custom",
-  "usingComponents": {}
+  "usingComponents": {
+    "tab-bar": "/components/tab-bar/tab-bar"
+  }
 }

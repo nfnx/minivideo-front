@@ -538,12 +538,8 @@ var _default = {
     // 获取传进来的剧集id 和集数
     this.dramaId = option.dramaId;
     this.episodeId = option.episodeId;
+    this.videoOriginIndex = option.episodeId - 1;
     this.loadOriginVideoDatas();
-    console.log("episoxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxdeId", this.episodeId);
-  },
-  // reday生命周期
-  ready: function ready() {
-    console.log("episoxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxdeId", this.episodeId);
   },
   methods: {
     loadOriginVideoDatas: function loadOriginVideoDatas() {
