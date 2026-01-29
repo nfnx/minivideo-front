@@ -341,7 +341,7 @@ var _default = {
     playEpisode: function playEpisode(episodeNumber) {
       // 跳转到播放页
       uni.navigateTo({
-        url: "/pages/player/player?id=".concat(this.dramaId, "&episodeNumber=").concat(episodeNumber)
+        url: "/pages/player/player?dramaId=".concat(this.dramaId, "&episodeId=").concat(episodeNumber)
       });
 
       // 记录播放历史

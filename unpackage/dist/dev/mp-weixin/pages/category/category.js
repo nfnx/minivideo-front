@@ -101,7 +101,7 @@ var components
 try {
   components = {
     tabBar: function () {
-      return __webpack_require__.e(/*! import() | components/tab-bar/tab-bar */ "components/tab-bar/tab-bar").then(__webpack_require__.bind(null, /*! @/components/tab-bar/tab-bar.vue */ 106))
+      return __webpack_require__.e(/*! import() | components/tab-bar/tab-bar */ "components/tab-bar/tab-bar").then(__webpack_require__.bind(null, /*! @/components/tab-bar/tab-bar.vue */ 96))
     },
   }
 } catch (e) {
@@ -214,7 +214,7 @@ var EmptyState = function EmptyState() {
 };
 var tabBar = function tabBar() {
   __webpack_require__.e(/*! require.ensure | components/tab-bar/tab-bar */ "components/tab-bar/tab-bar").then((function () {
-    return resolve(__webpack_require__(/*! ../../components/tab-bar/tab-bar.vue */ 106));
+    return resolve(__webpack_require__(/*! ../../components/tab-bar/tab-bar.vue */ 96));
   }).bind(null, __webpack_require__)).catch(__webpack_require__.oe);
 };
 var _default = {

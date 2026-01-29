@@ -375,7 +375,6 @@ export default {
 
     // 直接跳转到指定集数
     jumpToEpisode(episodeNumber) {
-
       // 更新源数据索引（集数从1开始，索引从0开始）
       this.videoOriginIndex = episodeNumber;
 

@@ -1,4 +1,5 @@
 {
   "navigationBarTitleText": "短剧详情",
+  "navigationStyle": "custom",
   "usingComponents": {}
 }

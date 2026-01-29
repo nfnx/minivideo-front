@@ -196,7 +196,7 @@
 			playEpisode(episodeNumber) {
 				// 跳转到播放页
 				uni.navigateTo({
-					url: `/pages/player/player?id=${this.dramaId}&episodeNumber=${episodeNumber}`
+					url: `/pages/player/player?dramaId=${this.dramaId}&episodeId=${episodeNumber}`
 				});
 				
 				// 记录播放历史
