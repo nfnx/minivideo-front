@@ -313,11 +313,11 @@
 	}
 	
 	.drama-cover {
-		width: 120rpx;
-		height: 160rpx;
-		border-radius: 10rpx;
-		margin-right: 20rpx;
-	}
+			width: 120rpx;
+			height: 160rpx;
+			border-radius: 16rpx;
+			margin-right: 20rpx;
+		}
 	
 	.drama-info {
 		flex: 1;

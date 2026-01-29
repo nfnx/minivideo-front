@@ -360,12 +360,12 @@
 	}
 	
 	.drama-cover {
-		width: 100%;
-		height: 300rpx;
-		border-radius: 8rpx;
-		margin-bottom: 12rpx;
-		overflow: hidden;
-	}
+			width: 100%;
+			height: 360rpx;
+			border-radius: 16rpx;
+			margin-bottom: 12rpx;
+			overflow: hidden;
+		}
 	
 	.drama-title {
 		font-size: 28rpx;

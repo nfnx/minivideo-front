@@ -250,13 +250,13 @@
 	}
 	
 	.drama-cover {
-		width: 200rpx;
-		height: 280rpx;
-		border-radius: 12rpx;
-		margin-right: 20rpx;
-		box-shadow: 0 4rpx 12rpx rgba(0,0,0,0.1);
-		overflow: hidden;
-	}
+			width: 200rpx;
+			height: 280rpx;
+			border-radius: 16rpx;
+			margin-right: 20rpx;
+			box-shadow: 0 4rpx 12rpx rgba(0,0,0,0.1);
+			overflow: hidden;
+		}
 	
 	.drama-info {
 		flex: 1;
