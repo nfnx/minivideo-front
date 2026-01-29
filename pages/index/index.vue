@@ -26,8 +26,8 @@
 					class="category-nav-item"
 					@click="goToCategory(category.id, category.name)"
 				>
-					<view class="category-icon">{{ category.icon }}</view>
-					<text class="category-name">{{ category.name }}</text>
+					<image :src="getCategoryIcon(category.name)" class="category-icon" mode="aspectFit"></image>
+					<text class="category-name">{{ category.name.substring(0, 3) }}</text>
 				</view>
 			</scroll-view>
 		</view>
@@ -110,22 +110,43 @@
       this.loadRecommendedDramas();
 	  },
 		methods: {
-			...mapActions('drama', ['fetchRecommendedDramas', 'fetchDramasByCategory', 'loadMoreRecommendedDramas', 'loadMoreCategoryDramas']),
-			...mapActions('category', ['fetchCategories', 'selectCategory']),
-			
-			loadRecommendedDramas() {
-				// 使用Vuex action获取推荐短剧
-				this.fetchRecommendedDramas({ page: 1, pageSize: 10 });
-			},
-			
-			loadDramasByCategory() {
-				// 使用Vuex action获取分类短剧
-				this.fetchDramasByCategory({
-					categoryId: this.activeCategory,
-					page: 1,
-					pageSize: 10
-				});
-			},
+		...mapActions('drama', ['fetchRecommendedDramas', 'fetchDramasByCategory', 'loadMoreRecommendedDramas', 'loadMoreCategoryDramas']),
+		...mapActions('category', ['fetchCategories', 'selectCategory']),
+		
+		// 获取分类图标路径
+		getCategoryIcon(categoryName) {
+			// 定义分类名称到图标文件名的映射
+			const iconMap = {
+				'动作': '动作.png',
+				'古装': '古装 汉服 - 袄裙.png',
+				'奇幻': '奇幻.png',
+				'悬疑': '悬疑.png',
+				'喜剧': '爆笑喜剧.png',
+				'爱情': '爱情，情侣.png',
+				'科幻': '科幻.png',
+				'记录片': '记录片.png',
+				'都市': '都市.png'
+			};
+      console.log("categoryName",categoryName)
+			// 获取图标文件名，如果没有匹配的则使用默认图标
+			const iconFileName = iconMap[categoryName.substring(0, 3)] || '记录片.png';
+      console.log("iconFileName",iconFileName);
+			return `/static/categories/${iconFileName}`;
+		},
+		
+		loadRecommendedDramas() {
+			// 使用Vuex action获取推荐短剧
+			this.fetchRecommendedDramas({ page: 1, pageSize: 10 });
+		},
+		
+		loadDramasByCategory() {
+			// 使用Vuex action获取分类短剧
+			this.fetchDramasByCategory({
+				categoryId: this.activeCategory,
+				page: 1,
+				pageSize: 10
+			});
+		},
 			
 			// 触底加载更多
 			onReachBottom() {
@@ -320,7 +341,8 @@
 	}
 
 	.category-icon {
-		font-size: 60rpx;
+		width: 60rpx;
+		height: 60rpx;
 		margin-bottom: 12rpx;
 	}
 

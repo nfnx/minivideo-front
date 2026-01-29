@@ -8,11 +8,15 @@
 	padding: 20rpx;
 	height: 100%;
 	overflow-y: auto;
+	width: 100%;
+	max-width: 100%;
 }
 
 /* drama-header 样式已移至顶部栏组件 */
 .episodes-section {
 	margin-top: 30rpx;
+	width: 100%;
+	max-width: 100%;
 }
 .section-title {
 	font-size: 32rpx;
@@ -39,6 +43,9 @@
 	display: grid;
 	grid-template-columns: repeat(3, 1fr);
 	gap: 16rpx;
+	width: 100%;
+	max-width: 100%;
+	overflow: hidden;
 }
 .episode-item {
 	padding: 20rpx;

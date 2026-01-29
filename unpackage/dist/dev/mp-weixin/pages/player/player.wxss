@@ -61,6 +61,19 @@ page {
   flex-direction: column;
 }
 
+/* 返回按钮样式 */
+.back-button {
+  position: absolute;
+  top: 40rpx;
+  left: 30rpx;
+  z-index: 100;
+  padding: 10rpx;
+}
+.back-icon {
+  width: 40rpx;
+  height: 40rpx;
+}
+
 /* 通用section样式 */
 .section {
   margin-bottom: 30rpx;
@@ -193,7 +206,7 @@ to {
 /* 加载指示器样式 */
 .loading-indicator {
   position: absolute;
-  top: 80rpx;
+  bottom: 60rpx;
   left: 20rpx;
   display: flex;
   justify-content: center;

@@ -120,7 +120,8 @@
 	box-shadow: 0 4rpx 12rpx rgba(138, 159, 209, 0.3);
 }
 .category-icon {
-	font-size: 60rpx;
+	width: 60rpx;
+	height: 60rpx;
 	margin-bottom: 12rpx;
 }
 .category-name {

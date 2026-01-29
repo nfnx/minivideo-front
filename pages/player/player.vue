@@ -1,6 +1,11 @@
 <template>
   <view class="discover-container">
     <view class="discover-content">
+      <!-- 返回按钮 -->
+      <view class="back-button" @click="handleBack">
+        <image src="/static/icons/左箭头.png" class="back-icon" mode="aspectFit" />
+      </view>
+      
       <!-- 视频Swiper -->
       <view class="section">
         <swiper
@@ -270,6 +275,9 @@ export default {
 
   },
   methods: {
+    handleBack() {
+      uni.navigateBack()
+    },
     loadOriginVideoDatas() {
       uni.request({
         url: `${API_BASE_URL}/episode/list/${this.dramaId}`,
@@ -703,6 +711,20 @@ page {
   flex-direction: column;
 }
 
+/* 返回按钮样式 */
+.back-button {
+  position: absolute;
+  top: 40rpx;
+  left: 30rpx;
+  z-index: 100;
+  padding: 10rpx;
+}
+
+.back-icon {
+  width: 40rpx;
+  height: 40rpx;
+}
+
 /* 通用section样式 */
 .section {
   margin-bottom: 30rpx;
@@ -826,7 +848,7 @@ page {
 /* 加载指示器样式 */
 .loading-indicator {
   position: absolute;
-  top: 80rpx;
+  bottom: 60rpx;
   left: 20rpx;
   display: flex;
   justify-content: center;

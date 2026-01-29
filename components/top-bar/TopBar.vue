@@ -20,8 +20,8 @@
 					:class="{ 'active': isCategorySelected(category.id) }"
 					@click="$emit('selectCategory', category)"
 				>
-					<view class="category-icon">{{ category.icon }}</view>
-					<text class="category-name">{{ category.name }}</text>
+					<image :src="getCategoryIcon(category.name)" class="category-icon" mode="aspectFit"></image>
+					<text class="category-name">{{ category.name.substring(0, 3) }}</text>
 				</view>
 			</scroll-view>
 		</view>
@@ -124,13 +124,9 @@ export default {
 			type: Boolean,
 			default: false
 		},
-		categories: {
-			type: Array,
-			default: () => []
-		},
-		selectedCategory: {
-			type: Object,
-			default: null
+		keyword: {
+			type: String,
+			default: ''
 		},
 		dramaInfo: {
 			type: Object,
@@ -140,22 +136,46 @@ export default {
 			type: Boolean,
 			default: false
 		},
-		keyword: {
-			type: String,
-			default: ''
+		categories: {
+			type: Array,
+			default: () => []
+		},
+		selectedCategory: {
+			type: Object,
+			default: null
 		}
 	},
 	data() {
 		return {
-			localKeyword: this.keyword || ''
-		}
+			localKeyword: this.keyword
+		};
 	},
 	watch: {
 		keyword(newVal) {
-			this.localKeyword = newVal
+			this.localKeyword = newVal;
 		}
 	},
 	methods: {
+		// 获取分类图标路径
+		getCategoryIcon(categoryName) {
+			// 定义分类名称到图标文件名的映射
+			const iconMap = {
+				'动作': '动作.png',
+				'古装': '古装 汉服 - 袄裙.png',
+				'奇幻': '奇幻.png',
+				'悬疑': '悬疑.png',
+				'喜剧': '爆笑喜剧.png',
+				'爱情': '爱情，情侣.png',
+				'科幻': '科幻.png',
+				'记录片': '记录片.png',
+				'都市': '都市.png'
+			};
+			
+			// 获取图标文件名，如果没有匹配的则使用默认图标
+			const iconFileName = iconMap[categoryName.substring(0, 3)] || '记录片.png';
+			return `/static/categories/${iconFileName}`;
+		},
+
 		handleBack() {
 			uni.navigateBack()
 		},
@@ -197,8 +217,8 @@ export default {
 }
 
 .back-icon {
-	width: 40rpx;
-	height: 40rpx;
+	width: 30rpx;
+	height: 30rpx;
 	vertical-align: middle;
 }
 
@@ -296,9 +316,10 @@ export default {
 }
 
 .category-icon {
-	font-size: 50rpx;
-	margin-bottom: 8rpx;
-}
+		width: 50rpx;
+		height: 50rpx;
+		margin-bottom: 8rpx;
+	}
 
 .category-name {
 	font-size: 24rpx;

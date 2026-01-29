@@ -86,9 +86,13 @@ var render = function () {
       ? _vm.__map(_vm.categories, function (category, __i0__) {
           var $orig = _vm.__get_orig(category)
           var m0 = _vm.isCategorySelected(category.id)
+          var m1 = _vm.getCategoryIcon(category.name)
+          var g0 = category.name.substring(0, 3)
           return {
             $orig: $orig,
             m0: m0,
+            m1: m1,
+            g0: g0,
           }
         })
       : null
@@ -264,15 +268,9 @@ var _default2 = {
       type: Boolean,
       default: false
     },
-    categories: {
-      type: Array,
-      default: function _default() {
-        return [];
-      }
-    },
-    selectedCategory: {
-      type: Object,
-      default: null
+    keyword: {
+      type: String,
+      default: ''
     },
     dramaInfo: {
       type: Object,
@@ -284,14 +282,20 @@ var _default2 = {
       type: Boolean,
       default: false
     },
-    keyword: {
-      type: String,
-      default: ''
+    categories: {
+      type: Array,
+      default: function _default() {
+        return [];
+      }
+    },
+    selectedCategory: {
+      type: Object,
+      default: null
     }
   },
   data: function data() {
     return {
-      localKeyword: this.keyword || ''
+      localKeyword: this.keyword
     };
   },
   watch: {
@@ -300,6 +304,25 @@ var _default2 = {
     }
   },
   methods: {
+    // 获取分类图标路径
+    getCategoryIcon: function getCategoryIcon(categoryName) {
+      // 定义分类名称到图标文件名的映射
+      var iconMap = {
+        '动作': '动作.png',
+        '古装': '古装 汉服 - 袄裙.png',
+        '奇幻': '奇幻.png',
+        '悬疑': '悬疑.png',
+        '喜剧': '爆笑喜剧.png',
+        '爱情': '爱情，情侣.png',
+        '科幻': '科幻.png',
+        '记录片': '记录片.png',
+        '都市': '都市.png'
+      };
+
+      // 获取图标文件名，如果没有匹配的则使用默认图标
+      var iconFileName = iconMap[categoryName.substring(0, 3)] || '记录片.png';
+      return "/static/categories/".concat(iconFileName);
+    },
     handleBack: function handleBack() {
       uni.navigateBack();
     },

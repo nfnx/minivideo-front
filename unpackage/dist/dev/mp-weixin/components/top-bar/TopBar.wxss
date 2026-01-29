@@ -14,8 +14,8 @@
 	padding: 20rpx;
 }
 .back-icon.data-v-12d396e6 {
-	width: 40rpx;
-	height: 40rpx;
+	width: 30rpx;
+	height: 30rpx;
 	vertical-align: middle;
 }
 
@@ -104,8 +104,9 @@
 	box-shadow: 0 4rpx 12rpx rgba(138, 159, 209, 0.3);
 }
 .category-icon.data-v-12d396e6 {
-	font-size: 50rpx;
-	margin-bottom: 8rpx;
+		width: 50rpx;
+		height: 50rpx;
+		margin-bottom: 8rpx;
 }
 .category-name.data-v-12d396e6 {
 	font-size: 24rpx;

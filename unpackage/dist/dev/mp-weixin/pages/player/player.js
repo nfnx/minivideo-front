@@ -477,6 +477,11 @@ var _tabBar = _interopRequireDefault(__webpack_require__(/*! ../../components/ta
 //
 //
 //
+//
+//
+//
+//
+//
 var _default = {
   data: function data() {
     return {
@@ -542,6 +547,9 @@ var _default = {
     this.loadOriginVideoDatas();
   },
   methods: {
+    handleBack: function handleBack() {
+      uni.navigateBack();
+    },
     loadOriginVideoDatas: function loadOriginVideoDatas() {
       var _this = this;
       uni.request({

@@ -27,7 +27,7 @@
 		</view>
 
 		<!-- 详情内容 -->
-		<scroll-view v-else-if="Object.keys(dramaInfo).length > 0" class="scrollable-content" scroll-y>
+		<scroll-view v-else-if="Object.keys(dramaInfo).length > 0" class="scrollable-content" scroll-y scroll-x="false">
 			<view class="episodes-section">
 				<text class="section-title">剧集列表</text>
 				<view v-if="episodes.length > 0" class="episode-list">
@@ -237,12 +237,16 @@
 		padding: 20rpx;
 		height: 100%;
 		overflow-y: auto;
+		width: 100%;
+		max-width: 100%;
 	}
 	
 	/* drama-header 样式已移至顶部栏组件 */
 	
 	.episodes-section {
 		margin-top: 30rpx;
+		width: 100%;
+		max-width: 100%;
 	}
 	
 	.section-title {
@@ -271,6 +275,9 @@
 		display: grid;
 		grid-template-columns: repeat(3, 1fr);
 		gap: 16rpx;
+		width: 100%;
+		max-width: 100%;
+		overflow: hidden;
 	}
 	
 	.episode-item {

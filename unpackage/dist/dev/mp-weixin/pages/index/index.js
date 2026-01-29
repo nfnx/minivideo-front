@@ -125,14 +125,25 @@ var render = function () {
   var _vm = this
   var _h = _vm.$createElement
   var _c = _vm._self._c || _h
-  var g0 = _vm.loading && _vm.recommendedDramas.length > 0
-  var g1 = !g0 ? !_vm.hasMoreResults && _vm.recommendedDramas.length > 0 : null
+  var l0 = _vm.__map(_vm.categories, function (category, __i0__) {
+    var $orig = _vm.__get_orig(category)
+    var m0 = _vm.getCategoryIcon(category.name)
+    var g0 = category.name.substring(0, 3)
+    return {
+      $orig: $orig,
+      m0: m0,
+      g0: g0,
+    }
+  })
+  var g1 = _vm.loading && _vm.recommendedDramas.length > 0
+  var g2 = !g1 ? !_vm.hasMoreResults && _vm.recommendedDramas.length > 0 : null
   _vm.$mp.data = Object.assign(
     {},
     {
       $root: {
-        g0: g0,
+        l0: l0,
         g1: g1,
+        g2: g2,
       },
     }
   )
@@ -241,6 +252,26 @@ var _default = {
     this.loadRecommendedDramas();
   },
   methods: _objectSpread(_objectSpread(_objectSpread({}, (0, _vuex.mapActions)('drama', ['fetchRecommendedDramas', 'fetchDramasByCategory', 'loadMoreRecommendedDramas', 'loadMoreCategoryDramas'])), (0, _vuex.mapActions)('category', ['fetchCategories', 'selectCategory'])), {}, {
+    // 获取分类图标路径
+    getCategoryIcon: function getCategoryIcon(categoryName) {
+      // 定义分类名称到图标文件名的映射
+      var iconMap = {
+        '动作': '动作.png',
+        '古装': '古装 汉服 - 袄裙.png',
+        '奇幻': '奇幻.png',
+        '悬疑': '悬疑.png',
+        '喜剧': '爆笑喜剧.png',
+        '爱情': '爱情，情侣.png',
+        '科幻': '科幻.png',
+        '记录片': '记录片.png',
+        '都市': '都市.png'
+      };
+      console.log("categoryName", categoryName);
+      // 获取图标文件名，如果没有匹配的则使用默认图标
+      var iconFileName = iconMap[categoryName.substring(0, 3)] || '记录片.png';
+      console.log("iconFileName", iconFileName);
+      return "/static/categories/".concat(iconFileName);
+    },
     loadRecommendedDramas: function loadRecommendedDramas() {
       // 使用Vuex action获取推荐短剧
       this.fetchRecommendedDramas({

@@ -1,7 +1,7 @@
 <template>
   <view class="category-item" @click="handleClick">
-    <view class="category-icon">{{ category.icon }}</view>
-    <text class="category-name">{{ category.name }}</text>
+    <image :src="getCategoryIcon(category.name)" class="category-icon" mode="aspectFit"></image>
+    <text class="category-name">{{ category.name.substring(0, 3) }}</text>
   </view>
 </template>
 
@@ -17,6 +17,26 @@ export default {
   methods: {
     handleClick() {
       this.$emit('click', this.category);
+    },
+    
+    // 获取分类图标路径
+    getCategoryIcon(categoryName) {
+      // 定义分类名称到图标文件名的映射
+      const iconMap = {
+        '动作': '动作.png',
+        '古装': '古装 汉服 - 袄裙.png',
+        '奇幻': '奇幻.png',
+        '悬疑': '悬疑.png',
+        '喜剧': '爆笑喜剧.png',
+        '爱情': '爱情，情侣.png',
+        '科幻': '科幻.png',
+        '记录片': '记录片.png',
+        '都市': '都市.png'
+      };
+      
+      // 获取图标文件名，如果没有匹配的则使用默认图标
+      const iconFileName = iconMap[categoryName.substring(0, 3)] || '动作.png';
+      return `/static/categories/${iconFileName}`;
     }
   }
 };
@@ -48,7 +68,8 @@ export default {
 }
 
 .category-icon {
-  font-size: 60rpx;
+  width: 60rpx;
+  height: 60rpx;
   margin-bottom: 12rpx;
 }
 
