@@ -1,13 +1,10 @@
 <template>
 	<view class="index-container">
+		<!-- 顶部栏 -->
+		<top-bar type="home" />
+		
 		<!-- 自定义底部栏 -->
 		<tab-bar :current-index="0" />
-		
-		
-		<view class="search-input" @click="goToSearch">
-			<text class="search-icon">🔍</text>
-			<text class="search-placeholder">搜索短剧名称</text>
-		</view>
 		
 		<view class="banner-section">
 			<swiper class="banner-swiper" autoplay interval="3000" circular>
@@ -62,10 +59,12 @@
 	import { mapState, mapGetters, mapActions } from 'vuex';
 	import { API_BASE_URL } from '../../api/index.js';
 	import tabBar from '../../components/tab-bar/tab-bar.vue';
+	import TopBar from '../../components/top-bar/TopBar.vue';
 	export default {
 		components: {
-			tabBar
-		},
+		tabBar,
+		TopBar
+	},
 		computed: {
 			...mapState('category', ['categories']),
 			...mapState('drama', ['loading']),
@@ -188,7 +187,7 @@
 
 <style>
 	.index-container {
-		padding: 0 20rpx 140rpx;
+		padding: 200rpx 20rpx 140rpx;
 		background-color: #ffffff;
 		min-height: 100vh;
 	}

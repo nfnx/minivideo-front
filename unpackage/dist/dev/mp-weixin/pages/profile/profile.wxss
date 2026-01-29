@@ -1,46 +1,11 @@
 
 .profile-container {
-		padding: 20rpx 20rpx 140rpx;
+		padding: 200rpx 20rpx 140rpx;
 		background-color: #ffffff;
 		min-height: 100vh;
 }
-.user-info {
-	display: flex;
-	align-items: center;
-	padding: 30rpx;
-	background-color: white;
-	border-radius: 20rpx;
-	margin-bottom: 20rpx;
-}
-.avatar {
-	width: 120rpx;
-	height: 120rpx;
-	border-radius: 60rpx;
-	background-color: #007AFF;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	margin-right: 30rpx;
-}
-.avatar-text {
-	font-size: 48rpx;
-	color: white;
-	font-weight: bold;
-}
-.user-details {
-	flex: 1;
-}
-.user-name {
-	font-size: 36rpx;
-	font-weight: bold;
-	margin-bottom: 10rpx;
-	display: block;
-}
-.user-id {
-	font-size: 24rpx;
-	color: #999;
-	display: block;
-}
+
+/* 用户信息样式已移至顶部栏组件 */
 .profile-menu {
 	background-color: white;
 	border-radius: 20rpx;

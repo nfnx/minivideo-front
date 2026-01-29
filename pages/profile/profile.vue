@@ -1,17 +1,10 @@
 <template>
 	<view class="profile-container">
+		<!-- 顶部栏 -->
+		<top-bar type="profile" />
+		
 		<!-- 自定义底部栏 -->
 		<tab-bar :current-index="4" />
-		
-		<view class="user-info">
-			<view class="avatar">
-				<text class="avatar-text">用户</text>
-			</view>
-			<view class="user-details">
-				<text class="user-name">微信用户</text>
-				<text class="user-id">ID: 123456789</text>
-			</view>
-		</view>
 		<view class="profile-menu">
 			<view class="menu-section">
 				<text class="section-title">我的内容</text>
@@ -94,10 +87,12 @@
 <script>
 	import { mapState, mapGetters, mapActions } from 'vuex';
 	import tabBar from '../../components/tab-bar/tab-bar.vue';
+	import TopBar from '../../components/top-bar/TopBar.vue';
 	export default {
 		components: {
-			tabBar
-		},
+		tabBar,
+		TopBar
+	},
 		computed: {
 			...mapState('history', ['history', 'loading']),
 			...mapState('favorite', ['favorites']),
@@ -192,53 +187,12 @@
 
 <style>
 	.profile-container {
-			padding: 20rpx 20rpx 140rpx;
+			padding: 200rpx 20rpx 140rpx;
 			background-color: #ffffff;
 			min-height: 100vh;
 		}
 	
-	.user-info {
-		display: flex;
-		align-items: center;
-		padding: 30rpx;
-		background-color: white;
-		border-radius: 20rpx;
-		margin-bottom: 20rpx;
-	}
-	
-	.avatar {
-		width: 120rpx;
-		height: 120rpx;
-		border-radius: 60rpx;
-		background-color: #007AFF;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		margin-right: 30rpx;
-	}
-	
-	.avatar-text {
-		font-size: 48rpx;
-		color: white;
-		font-weight: bold;
-	}
-	
-	.user-details {
-		flex: 1;
-	}
-	
-	.user-name {
-		font-size: 36rpx;
-		font-weight: bold;
-		margin-bottom: 10rpx;
-		display: block;
-	}
-	
-	.user-id {
-		font-size: 24rpx;
-		color: #999;
-		display: block;
-	}
+	/* 用户信息样式已移至顶部栏组件 */
 	
 	.profile-menu {
 		background-color: white;

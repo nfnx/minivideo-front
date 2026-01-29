@@ -1,21 +1,15 @@
 <template>
 	<view class="category-container">
+		<!-- 顶部栏 -->
+		<top-bar 
+			type="category" 
+			:categories="categories" 
+			:selectedCategory="selectedCategory"
+			@selectCategory="handleSelectCategory"
+		/>
+		
 		<!-- 自定义底部栏 -->
 		<tab-bar :current-index="1" />
-		
-		<!-- 分类导航 -->
-		<scroll-view scroll-x class="category-nav">
-			<view 
-				v-for="category in categories" 
-				:key="category.id" 
-				class="category-nav-item"
-				:class="{ 'active': isCategorySelected(category.id) }"
-				@click="handleSelectCategory(category)"
-			>
-				<view class="category-icon">{{ category.icon }}</view>
-				<text class="category-name">{{ category.name }}</text>
-			</view>
-		</scroll-view>
 		
 		<!-- 分类短剧列表 -->
 		<view class="category-content">
@@ -55,6 +49,7 @@ import DramaCard from '../../components/DramaCard.vue';
 import Loading from '../../components/Loading.vue';
 import EmptyState from '../../components/EmptyState.vue';
 import tabBar from '../../components/tab-bar/tab-bar.vue';
+import TopBar from '../../components/top-bar/TopBar.vue';
 
 export default {
 	name: 'Category',
@@ -62,7 +57,8 @@ export default {
 		DramaCard,
 		Loading,
 		EmptyState,
-		tabBar
+		tabBar,
+		TopBar
 	},
 	computed: {
 			...mapState('category', ['error']),
@@ -164,55 +160,10 @@ export default {
 			min-height: 100vh;
 			background-color: #ffffff;
 			overflow: hidden;
-			padding-bottom: 120rpx;
+			padding: 200rpx 0 120rpx;
 		}
 
-/* 分类导航 */
-.category-nav {
-	white-space: nowrap;
-	padding: 16rpx;
-	background-color: #fff;
-	border-bottom: 1rpx solid #e8e8e8;
-	box-shadow: 0 2rpx 8rpx rgba(0,0,0,0.05);
-}
-
-.category-nav-item {
-	display: inline-flex;
-	flex-direction: column;
-	align-items: center;
-	padding: 18rpx 28rpx;
-	margin-right: 20rpx;
-	cursor: pointer;
-	border-radius: 12rpx;
-	transition: all 0.3s ease;
-	background-color: #fff;
-	box-shadow: 0 2rpx 8rpx rgba(0,0,0,0.05);
-}
-
-.category-nav-item:active {
-	transform: translateY(2rpx);
-	box-shadow: 0 1rpx 4rpx rgba(0,0,0,0.05);
-}
-
-.category-nav-item.active {
-	background-color: #8a9fd1;
-	color: #fff;
-	box-shadow: 0 4rpx 12rpx rgba(138, 159, 209, 0.3);
-}
-
-.category-icon {
-	font-size: 50rpx;
-	margin-bottom: 8rpx;
-}
-
-.category-name {
-	font-size: 24rpx;
-	color: #4a4a4a;
-}
-
-.category-nav-item.active .category-name {
-	color: #fff;
-}
+/* 分类导航样式已移至顶部栏组件 */
 
 /* 分类内容 */
 .category-content {

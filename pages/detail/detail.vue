@@ -1,5 +1,15 @@
 <template>
 	<view class="detail-container">
+		<!-- 顶部栏 -->
+		<top-bar 
+			type="detail" 
+			:dramaInfo="dramaInfo" 
+			:isFavorited="isFavorited"
+			:showBack="true"
+			@playEpisode="playEpisode"
+			@toggleFavorite="toggleFavorite"
+		/>
+		
 		<!-- 加载中状态 -->
 		<view v-if="loading" class="loading-container">
 			<view class="loading-icon"></view>
@@ -14,25 +24,7 @@
 		</view>
 		
 		<!-- 详情内容 -->
-		<view v-else-if="Object.keys(dramaInfo).length > 0">
-			<view class="drama-header">
-				<image :src="dramaInfo.cover" class="drama-cover" mode="aspectFill"></image>
-				<view class="drama-info">
-					<text class="drama-title">{{ dramaInfo.title }}</text>
-					<text class="drama-desc">{{ dramaInfo.description }}</text>
-					<view class="drama-meta">
-						<text class="meta-item">{{ dramaInfo.category }}</text>
-						<text class="meta-item">{{ dramaInfo.totalEpisodes }}集</text>
-						<text class="meta-item">{{ dramaInfo.playCount }}次播放</text>
-					</view>
-					<view class="drama-actions">
-						<button class="action-btn play-btn" @click="playEpisode(1)">立即播放</button>
-						<button class="action-btn favorite-btn" @click="toggleFavorite" :class="{ 'favorited': isFavorited }">
-							{{ isFavorited ? '已收藏' : '收藏' }}
-						</button>
-					</view>
-				</view>
-			</view>
+		<scroll-view v-else-if="Object.keys(dramaInfo).length > 0" class="scrollable-content" scroll-y>
 			<view class="episodes-section">
 				<text class="section-title">剧集列表</text>
 				<view v-if="episodes.length > 0" class="episode-list">
@@ -46,7 +38,7 @@
 					<text>暂无剧集信息</text>
 				</view>
 			</view>
-		</view>
+		</scroll-view>
 		
 		<!-- 空状态 -->
 		<view v-else class="empty-container">
@@ -65,10 +57,12 @@
 	import { isFavorited, addFavorite, removeFavorite } from '../../api/favorite.js';
 	import { addHistory } from '../../api/history.js';
 	import tabBar from '../../components/tab-bar/tab-bar.vue';
+	import TopBar from '../../components/top-bar/TopBar.vue';
 	export default {
 		components: {
-			tabBar
-		},
+		tabBar,
+		TopBar
+	},
 		data() {
 			return {
 				dramaId: '',
@@ -234,107 +228,18 @@
 
 <style>
 	.detail-container {
-			padding: 20rpx;
-			min-height: 100vh;
+			padding: 500rpx 0 120rpx;
 			background-color: #ffffff;
-			padding-bottom: 120rpx;
+			min-height: 100vh;
 		}
-	
-	.drama-header {
-		display: flex;
-		margin-bottom: 30rpx;
-		background-color: #fff;
-		border-radius: 16rpx;
+
+	.scrollable-content {
 		padding: 20rpx;
-		box-shadow: 0 4rpx 12rpx rgba(0,0,0,0.08);
+		height: 100%;
+		overflow-y: auto;
 	}
 	
-	.drama-cover {
-			width: 200rpx;
-			height: 280rpx;
-			border-radius: 16rpx;
-			margin-right: 20rpx;
-			box-shadow: 0 4rpx 12rpx rgba(0,0,0,0.1);
-			overflow: hidden;
-		}
-	
-	.drama-info {
-		flex: 1;
-		display: flex;
-		flex-direction: column;
-	}
-	
-	.drama-title {
-		font-size: 36rpx;
-		font-weight: 600;
-		margin-bottom: 15rpx;
-		color: #4a4a4a;
-		line-height: 1.3;
-	}
-	
-	.drama-desc {
-		font-size: 24rpx;
-		color: #6a6a6a;
-		margin-bottom: 20rpx;
-		line-height: 1.4;
-		flex: 1;
-	}
-	
-	.drama-meta {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 12rpx;
-		margin-bottom: 20rpx;
-	}
-	
-	.meta-item {
-		font-size: 20rpx;
-		color: #9a9a9a;
-		background-color: #f0f0f0;
-		padding: 6rpx 16rpx;
-		border-radius: 18rpx;
-		transition: all 0.3s ease;
-	}
-	
-	.drama-actions {
-		display: flex;
-		gap: 15rpx;
-		margin-top: 10rpx;
-	}
-	
-	.action-btn {
-		flex: 1;
-		height: 64rpx;
-		border-radius: 32rpx;
-		font-size: 28rpx;
-		transition: all 0.3s ease;
-		box-shadow: 0 2rpx 8rpx rgba(0,0,0,0.1);
-		display: flex;
-		align-items: center;
-		justify-content: center;
-	}
-	
-	.action-btn:active {
-		transform: translateY(2rpx);
-		box-shadow: 0 1rpx 4rpx rgba(0,0,0,0.1);
-	}
-	
-	.play-btn {
-		background-color: #8a9fd1;
-		color: white;
-		box-shadow: 0 4rpx 12rpx rgba(138, 159, 209, 0.3);
-	}
-	
-	.favorite-btn {
-		background-color: #f0f0f0;
-		color: #4a4a4a;
-	}
-	
-	.favorite-btn.favorited {
-		background-color: #e8a87c;
-		color: white;
-		box-shadow: 0 4rpx 12rpx rgba(232, 168, 124, 0.3);
-	}
+	/* drama-header 样式已移至顶部栏组件 */
 	
 	.episodes-section {
 		margin-top: 30rpx;

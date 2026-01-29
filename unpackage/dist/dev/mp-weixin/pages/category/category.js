@@ -125,14 +125,6 @@ var render = function () {
   var _vm = this
   var _h = _vm.$createElement
   var _c = _vm._self._c || _h
-  var l0 = _vm.__map(_vm.categories, function (category, __i0__) {
-    var $orig = _vm.__get_orig(category)
-    var m0 = _vm.isCategorySelected(category.id)
-    return {
-      $orig: $orig,
-      m0: m0,
-    }
-  })
   var g0 = _vm.loading && _vm.categoryDramas.length === 0
   var g1 = g0 ? _vm.loading && _vm.categoryDramas.length === 0 : null
   var g2 = !g0 ? _vm.categoryDramas.length : null
@@ -142,7 +134,6 @@ var render = function () {
     {},
     {
       $root: {
-        l0: l0,
         g0: g0,
         g1: g1,
         g2: g2,
@@ -217,13 +208,19 @@ var tabBar = function tabBar() {
     return resolve(__webpack_require__(/*! ../../components/tab-bar/tab-bar.vue */ 96));
   }).bind(null, __webpack_require__)).catch(__webpack_require__.oe);
 };
+var TopBar = function TopBar() {
+  __webpack_require__.e(/*! require.ensure | components/top-bar/TopBar */ "components/top-bar/TopBar").then((function () {
+    return resolve(__webpack_require__(/*! ../../components/top-bar/TopBar.vue */ 147));
+  }).bind(null, __webpack_require__)).catch(__webpack_require__.oe);
+};
 var _default = {
   name: 'Category',
   components: {
     DramaCard: DramaCard,
     Loading: Loading,
     EmptyState: EmptyState,
-    tabBar: tabBar
+    tabBar: tabBar,
+    TopBar: TopBar
   },
   computed: _objectSpread(_objectSpread(_objectSpread(_objectSpread(_objectSpread({}, (0, _vuex.mapState)('category', ['error'])), (0, _vuex.mapState)('drama', ['loading'])), (0, _vuex.mapGetters)('category', ['getCategories', 'getSelectedCategory'])), (0, _vuex.mapGetters)('drama', ['getCategoryDramas', 'getPagination', 'hasMoreResults'])), {}, {
     // 别名，方便在模板中使用

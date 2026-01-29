@@ -4,6 +4,7 @@
   "backgroundTextStyle": "dark",
   "navigationStyle": "custom",
   "usingComponents": {
-    "tab-bar": "/components/tab-bar/tab-bar"
+    "tab-bar": "/components/tab-bar/tab-bar",
+    "top-bar": "/components/top-bar/TopBar"
   }
 }

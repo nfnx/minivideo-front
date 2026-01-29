@@ -1,23 +1,15 @@
 <template>
 	<view class="search-container">
+		<!-- 顶部栏 -->
+		<top-bar 
+			type="search"
+			:keyword="keyword"
+			@search="search"
+			@clearSearch="clearKeyword"
+		/>
+		
 		<!-- 自定义底部栏 -->
 		<tab-bar :current-index="3" />
-		
-		<!-- 搜索栏 -->
-		<view class="search-bar">
-			<view class="search-input">
-				<text class="search-icon">🔍</text>
-				<input 
-					type="text" 
-					v-model="keyword" 
-					placeholder="搜索短剧名称" 
-					class="input" 
-					@confirm="search"
-				/>
-				<text v-if="keyword" class="clear-btn" @click="clearKeyword">×</text>
-			</view>
-			<button class="search-btn" @click="search">搜索</button>
-		</view>
 		
 		<!-- 搜索历史 -->
 		<view v-if="searchHistory.length > 0 && !isSearching" class="search-history">
@@ -87,6 +79,7 @@
 import DramaCard from '../../components/DramaCard.vue';
 import Loading from '../../components/Loading.vue';
 import EmptyState from '../../components/EmptyState.vue';
+import TopBar from '../../components/top-bar/TopBar.vue';
 
 export default {
 	name: 'Search',
@@ -94,7 +87,8 @@ export default {
 		DramaCard,
 		Loading,
 		EmptyState,
-		tabBar
+		tabBar,
+		TopBar
 	},
 	data() {
 		return {
@@ -264,61 +258,12 @@ export default {
 
 <style scoped>
 	.search-container {
-			padding: 20rpx 20rpx 140rpx;
+			padding: 200rpx 20rpx 140rpx;
 			background-color: #ffffff;
 			min-height: 100vh;
 		}
 	
-	.search-bar {
-		display: flex;
-		align-items: center;
-		margin-bottom: 20rpx;
-		padding: 20rpx 0;
-		background-color: #fff;
-		border-radius: 10rpx;
-		padding: 20rpx;
-	}
-	
-	.search-input {
-		flex: 1;
-		display: flex;
-		align-items: center;
-		background-color: #f5f5f5;
-		border-radius: 25rpx;
-		padding: 0 20rpx;
-		height: 60rpx;
-		margin-right: 10rpx;
-		position: relative;
-	}
-	
-	.search-icon {
-		font-size: 24rpx;
-		margin-right: 10rpx;
-		color: #999;
-	}
-	
-	.input {
-		flex: 1;
-		height: 100%;
-		font-size: 28rpx;
-	}
-	
-	.clear-btn {
-		font-size: 30rpx;
-		color: #999;
-		padding: 0 10rpx;
-	}
-	
-	.search-btn {
-		width: 100rpx;
-		height: 60rpx;
-		line-height: 60rpx;
-		text-align: center;
-		background-color: #007AFF;
-		color: white;
-		border-radius: 25rpx;
-		font-size: 28rpx;
-	}
+	/* 搜索栏样式已移至顶部栏组件 */
 	
 	/* 搜索历史 */
 	.search-history {

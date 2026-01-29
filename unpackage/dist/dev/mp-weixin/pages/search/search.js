@@ -211,13 +211,19 @@ var EmptyState = function EmptyState() {
     return resolve(__webpack_require__(/*! ../../components/EmptyState.vue */ 127));
   }).bind(null, __webpack_require__)).catch(__webpack_require__.oe);
 };
+var TopBar = function TopBar() {
+  __webpack_require__.e(/*! require.ensure | components/top-bar/TopBar */ "components/top-bar/TopBar").then((function () {
+    return resolve(__webpack_require__(/*! ../../components/top-bar/TopBar.vue */ 147));
+  }).bind(null, __webpack_require__)).catch(__webpack_require__.oe);
+};
 var _default = {
   name: 'Search',
   components: {
     DramaCard: DramaCard,
     Loading: Loading,
     EmptyState: EmptyState,
-    tabBar: tabBar
+    tabBar: tabBar,
+    TopBar: TopBar
   },
   data: function data() {
     return {

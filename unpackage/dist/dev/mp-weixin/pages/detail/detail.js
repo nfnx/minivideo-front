@@ -232,22 +232,20 @@ var _history = __webpack_require__(/*! ../../api/history.js */ 46);
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
 var tabBar = function tabBar() {
   __webpack_require__.e(/*! require.ensure | components/tab-bar/tab-bar */ "components/tab-bar/tab-bar").then((function () {
     return resolve(__webpack_require__(/*! ../../components/tab-bar/tab-bar.vue */ 96));
   }).bind(null, __webpack_require__)).catch(__webpack_require__.oe);
 };
+var TopBar = function TopBar() {
+  __webpack_require__.e(/*! require.ensure | components/top-bar/TopBar */ "components/top-bar/TopBar").then((function () {
+    return resolve(__webpack_require__(/*! ../../components/top-bar/TopBar.vue */ 147));
+  }).bind(null, __webpack_require__)).catch(__webpack_require__.oe);
+};
 var _default = {
   components: {
-    tabBar: tabBar
+    tabBar: tabBar,
+    TopBar: TopBar
   },
   data: function data() {
     return {

@@ -1,6 +1,6 @@
 
 .index-container {
-	padding: 0 20rpx 140rpx;
+	padding: 200rpx 20rpx 140rpx;
 	background-color: #ffffff;
 	min-height: 100vh;
 }

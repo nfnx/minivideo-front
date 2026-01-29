@@ -188,9 +188,15 @@ var tabBar = function tabBar() {
     return resolve(__webpack_require__(/*! ../../components/tab-bar/tab-bar.vue */ 96));
   }).bind(null, __webpack_require__)).catch(__webpack_require__.oe);
 };
+var TopBar = function TopBar() {
+  __webpack_require__.e(/*! require.ensure | components/top-bar/TopBar */ "components/top-bar/TopBar").then((function () {
+    return resolve(__webpack_require__(/*! ../../components/top-bar/TopBar.vue */ 147));
+  }).bind(null, __webpack_require__)).catch(__webpack_require__.oe);
+};
 var _default = {
   components: {
-    tabBar: tabBar
+    tabBar: tabBar,
+    TopBar: TopBar
   },
   computed: _objectSpread(_objectSpread(_objectSpread(_objectSpread({}, (0, _vuex.mapState)('category', ['categories'])), (0, _vuex.mapState)('drama', ['loading'])), (0, _vuex.mapGetters)('drama', ['getRecommendedDramas', 'getPagination', 'hasMoreResults'])), {}, {
     // 别名，方便在模板中使用
