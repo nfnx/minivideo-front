@@ -213,6 +213,19 @@
 		min-height: 100vh;
 	}
 	
+	.index-container::-webkit-scrollbar {
+		display: none;
+		width: 0;
+		height: 0;
+	}
+	
+	/* 隐藏滚动条 */
+	::-webkit-scrollbar {
+		display: none;
+		width: 0;
+		height: 0;
+	}
+	
 	.search-input {
 		display: flex;
 		align-items: center;
@@ -314,6 +327,12 @@
 	.category-nav {
 		white-space: nowrap;
 		padding: 16rpx 0;
+	}
+	
+	.category-nav::-webkit-scrollbar {
+		display: none;
+		width: 0;
+		height: 0;
 	}
 
 	.category-nav-item {

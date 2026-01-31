@@ -81,6 +81,11 @@
 	white-space: nowrap;
 	padding: 16rpx 0;
 }
+.category-nav.data-v-12d396e6::-webkit-scrollbar {
+	display: none;
+	width: 0;
+	height: 0;
+}
 .category-nav-item.data-v-12d396e6 {
 	display: inline-flex;
 	flex-direction: column;

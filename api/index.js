@@ -2,7 +2,7 @@
 
 // 基础配置
 // 注意：在真机调试时，请将 localhost 改为开发机的实际 IP 地址
-const API_BASE_URL = 'http://172.20.10.12:8081/api/v1';
+const API_BASE_URL = 'http://42.192.102.103:8081/api/v1';
 // const API_BASE_URL = 'http://localhost:8081/api/v1';
 
 // 请求封装

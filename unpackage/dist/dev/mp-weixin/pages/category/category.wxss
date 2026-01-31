@@ -8,6 +8,13 @@
 			padding: 270rpx 0 120rpx;
 }
 
+/* 隐藏滚动条 */
+.data-v-682a9774::-webkit-scrollbar {
+	display: none;
+	width: 0;
+	height: 0;
+}
+
 /* 分类导航样式已移至顶部栏组件 */
 
 /* 分类内容 */
@@ -15,6 +22,11 @@
 	flex: 1;
 	padding: 20rpx;
 	overflow-y: auto;
+}
+.category-content.data-v-682a9774::-webkit-scrollbar {
+	display: none;
+	width: 0;
+	height: 0;
 }
 
 /* 短剧列表 */

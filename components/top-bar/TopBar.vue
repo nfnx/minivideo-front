@@ -291,6 +291,12 @@ export default {
 	padding: 16rpx 0;
 }
 
+.category-nav::-webkit-scrollbar {
+	display: none;
+	width: 0;
+	height: 0;
+}
+
 .category-nav-item {
 	display: inline-flex;
 	flex-direction: column;

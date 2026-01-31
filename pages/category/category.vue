@@ -163,6 +163,13 @@ export default {
 			padding: 270rpx 0 120rpx;
 		}
 
+/* 隐藏滚动条 */
+::-webkit-scrollbar {
+	display: none;
+	width: 0;
+	height: 0;
+}
+
 /* 分类导航样式已移至顶部栏组件 */
 
 /* 分类内容 */
@@ -170,6 +177,12 @@ export default {
 	flex: 1;
 	padding: 20rpx;
 	overflow-y: auto;
+}
+
+.category-content::-webkit-scrollbar {
+	display: none;
+	width: 0;
+	height: 0;
 }
 
 /* 短剧列表 */

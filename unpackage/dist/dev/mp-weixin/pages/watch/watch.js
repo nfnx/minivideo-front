@@ -436,8 +436,8 @@ var _default = {
     };
   },
   onLoad: function onLoad() {
-    //dramaI初始化为1~30的随机值
-    this.dramaId = 3;
+    //dramaI初始化为1~50的随机值
+    this.dramaId = Math.floor(Math.random() * 50) + 1;
     this.loadOriginVideoDatas();
   },
   methods: {

@@ -195,6 +195,13 @@
 			min-height: 100vh;
 		}
 	
+	/* 隐藏滚动条 */
+	::-webkit-scrollbar {
+		display: none;
+		width: 0;
+		height: 0;
+	}
+	
 	/* 用户信息样式已移至顶部栏组件 */
 	
 	.profile-menu {

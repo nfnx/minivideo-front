@@ -1,11 +1,10 @@
 {
-    "name" : "front",
-    "appid" : "",
-    "description" : "",
+    "name" : "云端微剧",
+    "appid" : "__UNI__F0ADBEC",
+    "description" : "云端微剧",
     "versionName" : "1.0.0",
     "versionCode" : "100",
     "transformPx" : false,
-
     "app-plus" : {
         "usingComponents" : true,
         "nvueStyleCompiler" : "uni-app",
@@ -61,5 +60,15 @@
     "uniStatistics" : {
         "enable" : false
     },
-    "vueVersion" : "2"
+    "vueVersion" : "2",
+    "h5" : {
+        "title" : "云端微剧",
+        "router" : {
+            "mode" : "hash",
+            "base" : "/"
+        },
+        "devServer" : {
+            "port" : ""
+        }
+    }
 }
